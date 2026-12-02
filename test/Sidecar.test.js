@@ -145,6 +145,49 @@ TEST( 'a taken port steps up to the next one in the range', async function ()
 } );
 
 
+// Windows refuses a port inside a range it has reserved (Hyper-V and WSL exclude ranges at boot) with EACCES, not
+// EADDRINUSE. The refusal is made here by standing in for listen on the folder's own port, since no test can count
+// on a reserved range.
+TEST( 'a port the system has reserved (EACCES) is stepped over like a taken one', async function ()
+{
+	const NET = require( 'net' );
+	let folder = temporary_folder();
+	let reserved = SIDECAR.Port( folder, SIDECAR.SIDECAR_APP_RANGE );
+	let original_listen = NET.Server.prototype.listen;
+	NET.Server.prototype.listen = function ( Port )
+	{
+		if ( Port !== reserved )
+		{
+			return original_listen.apply( this, arguments );
+		}
+		let server = this;
+		process.nextTick( function ()
+		{
+			let error = new Error( 'listen EACCES: permission denied 127.0.0.1:' + Port );
+			error.code = 'EACCES';
+			server.emit( 'error', error );
+		} );
+		return this;
+	};
+	let running = null;
+	try
+	{
+		running = await start( folder );
+		ASSERT.notEqual( running.Address.Port, reserved );
+		ASSERT.ok( running.Address.Port >= 52000 && running.Address.Port <= 52999, String( running.Address.Port ) );
+		ASSERT.equal( running.PortTaken, reserved );
+	}
+	finally
+	{
+		NET.Server.prototype.listen = original_listen;
+		if ( running )
+		{
+			await running.Close();
+		}
+	}
+} );
+
+
 //---------------------------------------------------------------------
 // sidecar.json (plan Sidecar Edition, Step 2)
 

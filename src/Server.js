@@ -215,7 +215,7 @@ async function Start( Options )
 			}
 			catch ( error )
 			{
-				if ( error.code !== 'EADDRINUSE' )
+				if ( !port_unavailable( error ) )
 				{
 					throw error;
 				}
@@ -237,7 +237,7 @@ async function Start( Options )
 		{
 			// The configured port in use (another instance, plan Run Shapes, Step 4): a free one is taken instead; a port
 			// asked for on the command line is not given up.
-			if ( error.code !== 'EADDRINUSE' || options.Port !== undefined )
+			if ( !port_unavailable( error ) || options.Port !== undefined )
 			{
 				throw error;
 			}
@@ -422,6 +422,16 @@ function url_host( host )
 		return '127.0.0.1';
 	}
 	return host.includes( ':' ) ? '[' + host + ']' : host;
+}
+
+
+// A port this process cannot have: in use by another (EADDRINUSE), or inside a range Windows has reserved, as
+// Hyper-V and WSL do at boot (EACCES; netsh interface ipv4 show excludedportrange protocol=tcp lists them). Either
+// way another port is tried.
+
+function port_unavailable( error )
+{
+	return error.code === 'EADDRINUSE' || error.code === 'EACCES';
 }
 
 
