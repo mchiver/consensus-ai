@@ -1,0 +1,34 @@
+{
+	"User": "andre@cube12",
+	"Theme": "paper",
+	"Scale": "normal",
+	"Remembered": {
+		"consensus.w:/code-projects/orgs/mchiver/consensus.git.project": "prj-it2-sbq-gmm",
+		"consensus.w:/code-projects/orgs/mchiver/consensus.git.folded": [
+			"pln-jvc-db6-e0r",
+			"fld-7te-6rc-hpl",
+			"fld-c5p-119-ks1",
+			"pln-rw5-vko-1n7"
+		],
+		"consensus.tabs": {
+			"Tabs": [
+				{
+					"Key": "local|p:pln-xiy-aag-s1f",
+					"Kind": "p",
+					"Id": "pln-xiy-aag-s1f",
+					"Root": "local",
+					"Hash": "#/s/local/p/pln-xiy-aag-s1f",
+					"Title": "Parameters of Interaction",
+					"Place": {
+						"Read": 0,
+						"Scroll": 6359,
+						"Anchor": 221,
+						"Head": 221
+					}
+				}
+			],
+			"Active": "local|p:pln-xiy-aag-s1f"
+		},
+		"consensus.comment-height": 81
+	}
+}
