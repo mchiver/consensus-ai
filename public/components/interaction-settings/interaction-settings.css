@@ -1,0 +1,26 @@
+/* interaction-settings - a project's switches of interaction as a form (plan Parameters of Interaction, Step 3). */
+
+.interaction-settings
+{
+	margin: 0.4rem 0;
+}
+
+.interaction-settings .interaction-switch
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.2rem 0.7rem;
+	margin: 0.25rem 0;
+}
+
+.interaction-settings .interaction-switch label
+{
+	flex: 0 0 11rem;
+	white-space: nowrap;
+}
+
+.interaction-settings .interaction-help
+{
+	flex: 1 1 16rem;
+}

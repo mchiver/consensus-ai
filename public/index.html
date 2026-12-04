@@ -11,6 +11,7 @@
 	<link rel="stylesheet" href="/components/title-bar/title-bar.css">
 	<link rel="stylesheet" href="/components/look-controls/look-controls.css">
 	<link rel="stylesheet" href="/components/view-settings/view-settings.css">
+	<link rel="stylesheet" href="/components/interaction-settings/interaction-settings.css">
 	<link rel="stylesheet" href="/components/project-tree/project-tree.css">
 	<link rel="stylesheet" href="/components/server-row/server-row.css">
 	<link rel="stylesheet" href="/components/project-view/project-view.css">
@@ -302,6 +303,11 @@
 					<span class="muted small" ng-show="!Panel.Form.Tasks.length">the server has no tasks</span>
 				</div>
 			</div>
+			<!-- How the project is worked in (plan Parameters of Interaction, Step 3): its switches, saved as they are changed. -->
+			<div id="project-interaction" ng-if="Panel.Project">
+				<div class="settings-label">Interaction <span class="muted small fw-normal">what an agent is told to do in this project; each plan has a Personality of its own, in its heading</span></div>
+				<interaction-settings project="Panel.Project"></interaction-settings>
+			</div>
 			<!-- The project's look (plan Project settings, Step 3): in the Desktop, kept in project.json View. -->
 			<div id="project-view" ng-if="Panel.View">
 				<div class="settings-label">The look <span class="muted small fw-normal">the project's, kept in its project.json and shared with everyone who clones it</span></div>
@@ -489,6 +495,7 @@
 	<script src="/components/title-bar/title-bar.js"></script>
 	<script src="/components/look-controls/look-controls.js"></script>
 	<script src="/components/view-settings/view-settings.js"></script>
+	<script src="/components/interaction-settings/interaction-settings.js"></script>
 	<script src="/components/project-tree/project-tree.js"></script>
 	<script src="/components/server-row/server-row.js"></script>
 	<script src="/components/project-view/project-view.js"></script>

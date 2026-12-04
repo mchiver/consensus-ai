@@ -33,6 +33,7 @@ const TOOLS = require( './Tools.js' );
 const RULES = require( './Rules.js' );
 const PARTICIPANTS = require( './Participants.js' );
 const TREE = require( './Tree.js' );
+const INTERACTION = require( './Interaction.js' );
 
 const SHAPE_RUNS = 20;		// the runs the Project switch packages (Step 4)
 
@@ -267,7 +268,7 @@ function Runner( Options )
 			{
 				return { Error: 'no plan with the id ' + request.Plan };
 			}
-			plan = { Id: read.Plan.Id, Title: read.Plan.Title, State: read.Plan.State };
+			plan = { Id: read.Plan.Id, Title: read.Plan.Title, State: read.Plan.State, Personality: read.Plan.Personality };
 			if ( task.Package.Threads )
 			{
 				threads = waiting_threads( read, participant ).filter( function ( thread ) { return !llm.Unchecked.Threads.includes( thread.Id ); } );
@@ -279,12 +280,20 @@ function Runner( Options )
 		}
 		let text = ( task.Package.Box && typeof request.Text === 'string' ) ? request.Text.trim() : '';
 		let shape = task.Package.Project ? await shape_of( project ) : null;
+		// The parameters of interaction (plan Parameters of Interaction, Step 2): a run is told the project's switches
+		// and, with a plan at hand, that plan's Personality, as an agent session is by the project and the plan.
+		let interaction = INTERACTION.Lines( project.Interaction );
+		if ( plan )
+		{
+			interaction = interaction + '\n\n' + INTERACTION.PersonalityLines( plan.Personality );
+		}
 		let prompt = PACKAGE.Build( {
 			Task: task,
 			Text: text,
 			Llm: llm,
 			Server: { Name: settings.Name },
 			Project: { Id: project.Id, Name: project.Name },
+			Interaction: interaction,
 			Plan: plan,
 			Folder: folder ? folder.Path : null,
 			Owner: presser,

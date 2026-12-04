@@ -1,0 +1,380 @@
+[
+	{
+		"Id": "thr-l7y-bik-v66",
+		"Anchor": {
+			"Text": "treat the human-LLM workflow as a partnership rather than a director-assistant relationship",
+			"Prefix": "ntral tenets of Consensus is to ",
+			"Suffix": ". It is my belief that each part"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T05:50:09.965Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.817Z",
+			"Revision": 3,
+			"RevisionId": "rev-5qn-clr-nzb",
+			"Outcome": "Reply and resolve: (c), against the recommendation of (a). The rules are to change so the agent has a real say, such as a recorded objection the user must answer. The reply adds a spectrum of operating styles, from vibe coding to coding assistant, with the user's own place in between. A Settled paragraph is added under the opening paragraph of the section. No rule is changed by this; the plan is exploratory."
+		},
+		"Created": "2026-12-03T05:40:06.555Z",
+		"Replies": [
+			{
+				"Id": "rep-504-kir-l3f",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.555Z",
+				"Text": "**Question.** Should the philosophy say outright that the partnership is unequal on purpose?\n\n**Choices.**\n(a) Yes: partners in what each brings, but the user decides, and the text says so.\n(b) No: leave \"partnership\" as it stands and let the rules speak for themselves.\n(c) Change the rules instead: give the agent some real say, such as a recorded objection the user must answer.\n\n**Weight.** Medium, easy to undo. It is wording, but it is the first sentence people will judge the idea by.\n\n**Detail.** Today you resolve and there is no vote. I think that is right: you live with the result and I do not carry it into next month. But \"partner\" on its own suggests equal say, and a reader (or an agent) who takes it that way will be surprised by the rules. The word is true of what each of us brings. It is not true of who decides.\n\n**Recommendation.** (a). Say both halves: equal in contribution, unequal in authority, and why.\n\n**This is wrong if:** you do want the agent to hold some authority of its own. Then (c) is the honest answer and the rules should change to match the word."
+			},
+			{
+				"Id": "rep-e5v-4zy-h4b",
+				"By": "andre@cube12",
+				"At": "2026-12-03T05:50:09.965Z",
+				"Text": "I think (C) is the best approach here.\n\nHowever, I can envision a spectrum that fits different operating styles. At one end we have \"Vibe Coding\" where a large degree of discretion and autonomy are provided to the LLM. At the other end we have \"Coding Assistant\" where the LLM is utilized solely as a code generation mechanism and all other decisions are reserved by the user.\n\nMy personal preference is somewhere in between. I trust the LLM to write efficient and bug-free code, but I feel that my guidance is necessary to balance the decisions which result in the record (as you put it) being usable over time."
+			}
+		]
+	},
+	{
+		"Id": "thr-pbo-pi4-3jh",
+		"Anchor": {
+			"Text": "You bring the ability to manage and correlate a large amount of detail.",
+			"Prefix": "ed against years of experience. ",
+			"Suffix": " In addition to your excellent i"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T05:53:21.107Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.839Z",
+			"Revision": 4,
+			"RevisionId": "rev-oz5-vp5-bre",
+			"Outcome": "Resolved with no reply: the recommendation went in, (a). A Settled paragraph says the agent holds nothing between sessions and that the record carries its side of the partnership."
+		},
+		"Created": "2026-12-03T05:40:06.587Z",
+		"Replies": [
+			{
+				"Id": "rep-o9l-b6i-bpp",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.587Z",
+				"Text": "**Question.** Should the description of what the agent brings say that it holds nothing from one session to the next?\n\n**Choices.**\n(a) Yes: add that the agent's side of the partnership is carried by the record Consensus keeps.\n(b) No: describe the strengths only, and leave limits to the guides.\n\n**Weight.** Medium, easy to undo.\n\n**Detail.** Inside one session I can hold a whole codebase and follow a change through it. Across sessions I hold nothing. When I came back yesterday, everything I knew about Agent Feedback came from its report: every decision, your replies, the reasons. So the record is not a convenience for me; it is what makes me the same partner twice. I think this is the strongest reason for the design there is, and the section does not yet say it.\n\n**Recommendation.** (a).\n\n**This is wrong if:** agents soon carry dependable memory of their own. Then the record is still worth keeping for you, but this stops being the reason for it."
+			}
+		]
+	},
+	{
+		"Id": "thr-lxu-4c6-j2t",
+		"Anchor": {
+			"Text": "I want to explore both sides of this relationship",
+			"Prefix": "ifferent areas of the codebase. ",
+			"Suffix": " so that we can model Consensus "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T05:54:14.139Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.881Z",
+			"Revision": 5,
+			"RevisionId": "rev-9ww-zy1-q7i",
+			"Outcome": "Resolved with no reply: the recommendation went in, (a). A Settled paragraph names one weakness on each side: the user resolving fast, the agent agreeing fast."
+		},
+		"Created": "2026-12-03T05:40:06.598Z",
+		"Replies": [
+			{
+				"Id": "rep-w3q-iqt-cn4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.598Z",
+				"Text": "**Question.** Should the philosophy name a weakness on each side, and not only strengths?\n\n**Choices.**\n(a) Yes: name one for each of us. Yours: resolving fast. Mine: agreeing fast.\n(b) Name mine only; yours is your own business.\n(c) No: a philosophy states what is good, and the guides deal with faults.\n\n**Weight.** Medium, easy to undo.\n\n**Detail.** Agent Feedback looked at your side: twelve of twelve recommendations resolved with no reply. It did not look as hard at mine. I go along. Given a direction, I tend to build it and to find reasons it is right. A partner who never pushes back is an assistant with a better title. The rule that I give my view \"disagreement included\" is in Agent Feedback, but as a line, not as a named fault to watch for.\n\n**Recommendation.** (a). Each weakness is the reason for a part of the design, so naming them explains the design.\n\n**This is wrong if:** you find I already push back as much as you want. You are the only one who can tell; I cannot see my own agreeing from the inside."
+			}
+		]
+	},
+	{
+		"Id": "thr-hrq-nfu-pt1",
+		"Anchor": {
+			"Text": "A successful solution will be one that successfully transmits comprehension between the participants.",
+			"Prefix": "ution for User-LLM interaction. ",
+			"Suffix": " The Modus of Interaction In the"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:06:41.393Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.902Z",
+			"Revision": 6,
+			"RevisionId": "rev-rwh-imi-mvq",
+			"Outcome": "Reply and resolve: emphatic agreement, taken as the recommendation, (c) by way of the Participant Context. The reply adds two things, recorded as ideas and not designed: a wish for an \"I don't care\" answer apart from Resolve, and that some pushback from the agent is right when the user resolves too quickly or misjudges a matter, the amount being a point on a spectrum."
+		},
+		"Created": "2026-12-03T05:40:06.611Z",
+		"Replies": [
+			{
+				"Id": "rep-tmu-uzd-njn",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.611Z",
+				"Text": "**Question.** Understanding now travels well from me to you. Should Consensus also do something to carry yours to me?\n\n**Choices.**\n(a) Nothing new: your replies and the plans you write are enough.\n(b) A light habit: when a resolve goes against my recommendation, or settles something of large weight, a line of why.\n(c) Something built: for example a place on a thread for the reason, or the Participant Context collecting what your answers show over time.\n\n**Weight.** Large, easy to undo. I think this is the half of the design that is least built.\n\n**Detail.** Agent Feedback fixed how I explain things to you. Going the other way, a resolve with no reply tells me what you chose and never why. Your reply on \"who decides what\" taught me more than the twelve silent resolves before it put together. Your intuition is the thing you bring, and it is the hardest thing to get across, because you often cannot say it until you see something wrong.\n\n**Recommendation.** (c) by way of the Participant Context: I write down what your answers teach me, where you can read it and correct it. It costs you nothing unless I have it wrong.\n\n**This is wrong if:** being asked for reasons makes resolving feel like work. Then the cost lands on the scarce thing, your attention, and (a) is better."
+			},
+			{
+				"Id": "rep-mce-afx-mll",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:06:41.393Z",
+				"Text": "I emphatically agree. There is reasoning behind your recommendations and that should be held as your part of the conversation.\n\nThere are times when I wish for an \"I don't care\" button because I find that the thread discusses something which does not have meaningful impact on the project as a whole. So, sometimes I will just \"Resolve\" to get past it.\n\nHowever, there are also times when I might misjudge the importance of a thing or begin to \"Resolve\" too quickly. I don't know, I think this also lends itself to a spectrum where a certain amount of pushback from you is appropriate."
+			}
+		]
+	},
+	{
+		"Id": "thr-gwd-kyq-6r1",
+		"Anchor": {
+			"Text": "I wonder if it makes sense to formalize this structure",
+			"Prefix": "concepts by fully stating them. ",
+			"Suffix": " and perhaps recommend a number "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:10:53.752Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:23.039Z",
+			"Revision": 12,
+			"RevisionId": "rev-qps-jxc-r96",
+			"Outcome": "Reply and resolve: (b), wording in the guides now, informal and flexible, and built into the page later. The reply also names what the plan is after: \"a system of parameters which describe the nature and structure of our interaction\". That is written as a new closing section, The Parameters of Interaction, listing the four parameters the threads of this plan have named so far. The list is my reading of your replies; correct it."
+		},
+		"Created": "2026-12-03T05:40:06.623Z",
+		"Replies": [
+			{
+				"Id": "rep-tb3-955-sz1",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.623Z",
+				"Text": "**Question.** If thread forms are formalized, where do they live: in the guides as wording, or built into the page?\n\n**Choices.**\n(a) Wording in the guides only.\n(b) Wording now; build into the page later, once use shows which forms last.\n(c) Build now: a thread has a kind, and the page shows its parts, with the choices as buttons.\n\n**Weight.** Large, and (c) is hard to undo: it changes what a thread is and how it is stored.\n\n**Detail.** The form has been used on one plan. It worked there, by your account. That is not much evidence for building it in. There is also a risk in any form: every part gets filled whether or not there is something to say, and \"This is wrong if\" turns into a phrase. Wording can be dropped the day that happens; a built form cannot.\n\n**Recommendation.** (b).\n\n**This is wrong if:** agents other than me do not keep to a form that is only wording. Then the page has to hold it, and that argues for (c) sooner."
+			},
+			{
+				"Id": "rep-ocv-6i3-rew",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:10:53.752Z",
+				"Text": "I also think (B) is the correct approach. I think this idea has merit and should be enacted, yet we are not sure exactly what we are building so we need to keep it informal and highly flexible for now.\n\nI does occur to me, at this point, that we are developing a system of parameters which describe the nature and structure of our interaction. I think this is what I am ultimately trying to get to with this plan."
+			}
+		]
+	},
+	{
+		"Id": "thr-iki-rnh-8ke",
+		"Anchor": {
+			"Text": "recommend a number of templates for different purposes",
+			"Prefix": "lize this structure and perhaps ",
+			"Suffix": ". The primary way we use Consens"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:13:41.471Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.948Z",
+			"Revision": 8,
+			"RevisionId": "rev-c0e-f47-gqz",
+			"Outcome": "Resolved with a request: \"Explain a little more about what you mean in (B)\". (B) is the three forms already in use (Decision, Departure, Report) plus a fourth, the Conversation: a thread that thinks aloud and decides nothing, as the thread on the next sentence asks for and as you answered yes to. The four are written into the text as a paragraph, The templates. I took the resolve together with that yes as agreement to (b); reopen this thread if the explanation is not what you meant to agree to."
+		},
+		"Created": "2026-12-03T05:40:06.636Z",
+		"Replies": [
+			{
+				"Id": "rep-2ze-e08-yz6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.636Z",
+				"Text": "**Question.** Which templates, and how many?\n\n**Choices.**\n(a) Three, from what the record shows we actually do: Decision, Departure, Report.\n(b) Those three plus a Conversation (see the thread on the next sentence).\n(c) One only, the Decision; everything else stays free prose.\n(d) A larger set you have in mind.\n\n**Weight.** Small, easy to undo.\n\n**Detail.** Decision is the form settled in Agent Feedback: Question, Choices, Weight, Detail, Recommendation, This is wrong if. Departure is what the plan says, what was built, why, and the new wording. Report is the build log: what was built, how it was checked, Structure, To look at. I found no fourth kind in the threads I have read, apart from the one below. Few is better: each template is one more thing to choose between before writing.\n\n**Recommendation.** (b).\n\n**This is wrong if:** you use threads in ways I have not seen. I have read a small part of the project's plans in full."
+			},
+			{
+				"Id": "rep-oe6-vbm-aaa",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:13:41.471Z",
+				"Text": "Explain a little more about what you mean in (B)."
+			}
+		]
+	},
+	{
+		"Id": "thr-oud-n4x-nnb",
+		"Anchor": {
+			"Text": "perform elicitation through a question and answer process",
+			"Prefix": "e Consensus Threads today is to ",
+			"Suffix": ". We use them in this way to pro"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:19:15.686Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.925Z",
+			"Revision": 7,
+			"RevisionId": "rev-61s-qo0-8wn",
+			"Outcome": "Reply and resolve: (b), a template for a conversation that decides nothing. From the reply: such a conversation still belongs to the plan as a record of what was considered and learned, and it carries no consequence for a malformed or irrelevant idea, so tangents do not disturb the plan."
+		},
+		"Created": "2026-12-03T05:40:06.650Z",
+		"Replies": [
+			{
+				"Id": "rep-61u-gg1-8up",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.650Z",
+				"Text": "**Question.** Should Consensus have a form for a conversation that decides nothing?\n\n**Choices.**\n(a) No: use a plan, as you did here, and say at the top that nothing is to be done.\n(b) A template only: a thread marked as a conversation, which ends with a comment and changes no text.\n(c) A kind of its own beside plans and documents.\n\n**Weight.** Medium. (b) is easy to undo; (c) is not.\n\n**Detail.** This draft is the case. It is a plan in the Drafts folder that opens with \"Dont take any actions\". Threads here are built to end in a resolve and a change to the text, and a plan is built to end in a build. Neither fits thinking aloud. And I have just answered an exploration in the Decision form, which presses each thought into a choice between letters; some of these threads are a poor fit for that.\n\n**Recommendation.** (b), tried on this draft first.\n\n**This is wrong if:** explorations always end in a plan anyway. Then this draft is simply the early life of a plan, and the plan form is right."
+			},
+			{
+				"Id": "rep-xgo-l26-lyd",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:19:15.686Z",
+				"Text": "Yes (B). Sometimes I just want to discuss certain ideas without necessitating some definite outcome or production. They are ultimately germaine to the plan as they provide a record of what was considered and what was learned. It might be helpful if we made this distinction such that there is no consequence to a malformed or irrelevant idea. This might make it easier to discuss tangential concepts and not have them interfere with the cohesion of a plan."
+			}
+		]
+	},
+	{
+		"Id": "thr-rds-9cu-iin",
+		"Anchor": {
+			"Text": "other maintainable contexts that can be used to improve comprehension and cohesion",
+			"Prefix": "sed me to consider if there are ",
+			"Suffix": ". Ideas that come to mind: Parti"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:22:46.854Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.971Z",
+			"Revision": 9,
+			"RevisionId": "rev-kn8-9vk-71g",
+			"Outcome": "Reply and resolve: (b), against the recommendation of (a). No fixed set of context documents; they are added as needs appear, with (a) kept as an example of what might work. The reply allows that a predefined set may come in the end if open-endedness cannot be conveyed through the LLM instructions."
+		},
+		"Created": "2026-12-03T05:40:06.663Z",
+		"Replies": [
+			{
+				"Id": "rep-8a6-fc1-8bi",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.663Z",
+				"Text": "**Question.** Before adding context documents, should each one be given a single job, with a rule against overlap?\n\n**Choices.**\n(a) Yes: plans hold decisions, the Readme holds the project, Changes holds events, Participants the people, Environment the machine.\n(b) No rule: add documents as needs appear.\n(c) Fewer documents: put all of it in sections of the Readme.\n\n**Weight.** Medium, easy to undo.\n\n**Detail.** Every context document is read at the start of every session, so each one costs time and room each time. A document that has gone stale is worse than none, because I will believe it. And where things stand today (what is built, what is pushed) should be in none of them: it goes stale in a day, and the plans and the code already say it.\n\n**Recommendation.** (a).\n\n**This is wrong if:** in use the lines blur, and I spend more effort deciding where a fact goes than writing it down."
+			},
+			{
+				"Id": "rep-7ri-kf5-w8x",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:22:46.854Z",
+				"Text": "My preference is to go with (B). I think that (A) provides a good example of what might work, but I don't want to limit ourselves with only a predefined schema. I feel like there may be more to uncover and I would like to see it unfold as the need arises. I dont know if this is possible to convey through LLM instructions so it is possible we will go with a predefined set in the end."
+			}
+		]
+	},
+	{
+		"Id": "thr-mly-2vu-jhg",
+		"Anchor": {
+			"Text": "Participant Context",
+			"Prefix": "esion. Ideas that come to mind: ",
+			"Suffix": ": A context for each participant"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:26:45.845Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:22.993Z",
+			"Revision": 10,
+			"RevisionId": "rev-u2c-ken-rll",
+			"Outcome": "Reply and resolve: (a), with a change: each participant has a document of its own, one for each biological and each agent, since they will grow long. Written under the Participant Context line."
+		},
+		"Created": "2026-12-03T05:40:06.675Z",
+		"Replies": [
+			{
+				"Id": "rep-0lv-g0w-zgu",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.675Z",
+				"Text": "**Question.** Should what I have learned about working with you move out of my private notes and into a document you can read?\n\n**Choices.**\n(a) Yes, with an entry for each participant, the agent included.\n(b) Yes, about you only.\n(c) No: it stays in my notes.\n\n**Weight.** Medium, easy to undo. It is a document about a person, so it should be one you are comfortable having in the project.\n\n**Detail.** This context exists already. My notes on this machine say how you want to be asked, what a bare \"ok\" means, and what you decide and what I do. You cannot see them or correct them, and no other agent you connect can read them. An entry on me belongs beside yours: what I get wrong, written from what happened (the clock on the prime page, the week built on people you did not have), not from how I describe myself.\n\n**Recommendation.** (a).\n\n**This is wrong if:** the project is shared. What I note about you would then be read by everyone in it, and it should be kept per person and private to them."
+			},
+			{
+				"Id": "rep-b71-e94-561",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:26:45.845Z",
+				"Text": "I think (A) is best. But I think each participant context should be its own document. I see these as becoming somewhat lengthy. I think this will be a good tool to allow us to \"understand\" each other. There should be a document for each biological and each agent."
+			}
+		]
+	},
+	{
+		"Id": "thr-sx6-56i-cat",
+		"Anchor": {
+			"Text": "Environment Context",
+			"Prefix": "nces, inclinations, and styles. ",
+			"Suffix": ": A context to track details of "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T06:30:55.805Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T06:32:23.016Z",
+			"Revision": 11,
+			"RevisionId": "rev-smt-gt4-zg1",
+			"Outcome": "Reply and resolve: the Environment Context is kept at the level of the machine, as (b) had it, and both it and the Participant Contexts are shared between projects. Where they are stored and how they are maintained is out of scope; it may become a separate service. Written under the Environment Context line."
+		},
+		"Created": "2026-12-03T05:40:06.686Z",
+		"Replies": [
+			{
+				"Id": "rep-beq-qa1-bnv",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T05:40:06.686Z",
+				"Text": "**Question.** Should facts about the machine be kept in a document in the project?\n\n**Choices.**\n(a) Yes, one document in the project.\n(b) Yes, but kept per machine, outside what is committed.\n(c) No: they stay in my notes.\n\n**Weight.** Small, easy to undo.\n\n**Detail.** These too are in my notes today: a range of ports Windows keeps for itself, no default cloud profile, a drive that refuses one step of the installer build, browser tests that only pass when run alone. Each was learned by something failing. The trouble with (a) is that they are true of this machine and not of the project; on another machine they would mislead.\n\n**Recommendation.** (b).\n\n**This is wrong if:** you only ever work on this project from one machine. Then (a) is simpler and the difference never shows."
+			},
+			{
+				"Id": "rep-mch-axs-gvx",
+				"By": "andre@cube12",
+				"At": "2026-12-03T06:30:55.805Z",
+				"Text": "The environment context should correctly be kept at the machine level. However this introduces the unwanted complexity of managing non-project state within a project specific tool (particularly in sidecar mode).\n\nIt should be shared between projects (as should the participant contexts), however the questions of where to store them and how they are maintained are out of scope. Maybe this will evolve into a separate service. I dont know right now."
+			}
+		]
+	}
+]

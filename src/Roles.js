@@ -53,6 +53,9 @@ const RULES = [
 	[ 'POST', /^\/mcp$/, 'open', null ],	// the MCP transport (plan MCP Server, Step 2): each operation is checked on its own action inside
 	[ 'GET', /^\/instructions$/, 'open', null ],	// the instructions as an operation (Step 3)
 	[ 'GET|PUT', /^\/view$/, 'open', null ],	// the look (plan Project settings, Step 2): the write checks the Administrator and the Managers inside
+	[ 'GET', /^\/interaction$/, 'read', 'query' ],	// a project's switches of interaction (plan Parameters of Interaction, Step 1): anyone with a role in it
+	[ 'PUT', /^\/interaction$/, 'settings', 'body' ],	// changed as the project's settings are: its Owners, the Administrator and the Managers
+	[ 'PUT', /^\/plans\/([^/]+)\/personality$/, 'state', 'plan' ],	// a plan's Personality: those who set its State, the Owners
 	[ 'POST', /^\/instructions\/token$/, 'read', 'body' ],	// an LLM session's token (plan The Server, Step 5): a role in the project
 	[ 'GET', /^\/(projects|plans|waiting)$/, 'list', null ],
 	[ 'GET', /^\/trash$/, 'admin', null ],

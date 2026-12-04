@@ -63,7 +63,34 @@ function Make( Settings, Base, Guide, Run, Project, People )
 		}
 	}
 	lines.push( '- These instructions: ' + Base + '/instructions', '', '' );
-	return lines.join( '\n' ) + Guide;
+	return lines.join( '\n' ) + ThisProject( Project ) + Guide;
+}
+
+
+//---------------------------------------------------------------------
+// ThisProject( Project ): the section after This server where the instructions belong to one project, a sidecar's
+// (plan Parameters of Interaction, Step 2): what the project's switches of interaction tell the agent to do, the same
+// text GET /api/projects answers with the project in every edition. Empty with no project. A plan's Personality is
+// not here: it is told with the plan, by read_plan.
+
+const INTERACTION = require( './Interaction.js' );
+
+function ThisProject( Project )
+{
+	if ( !Project )
+	{
+		return '';
+	}
+	let lines = [
+		'# This project',
+		'',
+		'How ' + Project.Name + ' is worked in, as its user set it in the project\'s Settings. Each plan also has a Personality of its own (Discretion and Pushback), which GET /api/plans/<id> answers with what it asks of you: read it at the start of each turn on a plan.',
+		'',
+		INTERACTION.Lines( Project.Interaction ),
+		'',
+		'',
+	];
+	return lines.join( '\n' );
 }
 
 

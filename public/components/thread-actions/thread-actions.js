@@ -57,6 +57,53 @@ angular.module( 'Consensus' ).component( 'threadActions', {
 		};
 
 
+		// The agent's say (plan Parameters of Interaction, Step 4). After an objection, the last reply being one, Resolve
+		// waits for an answer in the box. No preference stands beside Resolve where the last word is an agent's (a reply
+		// made through a service) and the box is empty: it takes the recommendation, and it is the one way past an
+		// objection with no reply.
+		function last_reply()
+		{
+			let replies = controller.thread.Replies || [];
+			return replies.length ? replies[ replies.length - 1 ] : null;
+		}
+
+
+		controller.AfterObjection = function ()
+		{
+			let last = last_reply();
+			return controller.thread.Status === 'contested' && !!last && last.Objection === true;
+		};
+
+
+		controller.ResolveWaits = function ()
+		{
+			return controller.AfterObjection() && !controller.HasDraft();
+		};
+
+
+		controller.ResolveTitle = function ()
+		{
+			if ( controller.ResolveWaits() )
+			{
+				return 'the last reply is an objection: answer it in the box, then resolve; or press No preference';
+			}
+			return controller.HasDraft() ? 'post your reply as the outcome and resolve the thread' : 'accept the outcome or recommendation in the last reply';
+		};
+
+
+		controller.CanNoPreference = function ()
+		{
+			let last = last_reply();
+			return controller.CanResolve() && controller.thread.Status === 'contested' && !!last && !!last.Service && !controller.HasDraft();
+		};
+
+
+		controller.NoPreference = function ()
+		{
+			Threads.Resolve( controller.thread, true );
+		};
+
+
 		// The primary button, for Ctrl+Enter in the box.
 		controller.Primary = function ()
 		{

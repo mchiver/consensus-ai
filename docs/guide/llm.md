@@ -36,6 +36,8 @@ The loop you will use most, in **sidecar mode**: an agent session such as Claude
 
 Two words of yours have a fixed meaning for the session. "Check consensus" means report what changed and act on nothing. A message holding a question is answered only; its instructions wait for a message with no question.
 
+How much the session decides alone, and when it may object to what you resolved, is set per project and per plan and told to it with each: the project's three switches and the plan's Personality. See [Parameters of interaction](ways-of-working.html#parameters-of-interaction) and [Objections and No preference](threads.html#objections-and-no-preference).
+
 ## The build loop
 
 When every thread of a plan is resolved and applied, you say "build it". The session sets the plan's state to Working, implements what the plan says, runs the tests, and posts one thread on the whole plan: the **build log**, saying what was built, where, how it was checked, and which model built it.

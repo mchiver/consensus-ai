@@ -6,10 +6,11 @@
 <div class="reply" ng-repeat="reply in $ctrl.thread.Replies track by reply.Id" ng-class="{ collapsed: $ctrl.IsCollapsed(reply) }">
 	<div class="reply-head">
 		<span class="reply-badge" ng-click="$ctrl.ToggleReply(reply, $event)" title="{{ reply.At | fullstamp }}"><span class="caret">{{ $ctrl.IsCollapsed(reply) ? '&#9656;' : '&#9662;' }}</span> <span class="by">{{ reply | byline }}</span> <span class="at">{{ reply.At | stamp }}</span></span>
+		<span class="reply-mark objection-mark" ng-show="reply.Objection" title="an objection: made in place of applying the resolved thread, and answered in words before the thread is resolved again">objection</span>
 	</div>
 	<div class="reply-text" ng-hide="$ctrl.IsCollapsed(reply)" ng-bind-html="reply.Text | markdown"></div>
 </div>
 
-<div class="record" ng-show="$ctrl.thread.Resolved">resolved by {{ $ctrl.thread.Resolved | byline }} {{ $ctrl.thread.Resolved.At | when }}</div>
+<div class="record" ng-show="$ctrl.thread.Resolved">resolved by {{ $ctrl.thread.Resolved | byline }} {{ $ctrl.thread.Resolved.At | when }}<span class="reply-mark" ng-show="$ctrl.thread.Resolved.NoPreference" title="resolved with No preference: the recommendation in the last reply is taken">no preference</span></div>
 <div class="record record-git" ng-show="$ctrl.thread.Git">{{ $ctrl.GitLine() }}</div>
 <div class="record" ng-show="$ctrl.thread.Applied">applied by {{ $ctrl.thread.Applied | byline }} at revision {{ $ctrl.thread.Applied.Revision }}: {{ $ctrl.thread.Applied.Outcome }}</div>

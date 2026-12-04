@@ -3,7 +3,8 @@
 // main - Sidecar's main process (plan Sidecar Edition, Step 1): a new app beside Desktop and the Server, simpler than
 // Desktop. A window holds one local project folder and nothing else: no Server, no sign-in, no license, no users, no
 // LLM connections, tasks or runs. The window's server is the sidecar over the folder (src/Server.js with the settings
-// given, its port hashed from the folder into 52000 to 52999, no address file); the LLM session beside it connects
+// given, its port hashed from the folder into 52000 to 52999, its address in the folder's .consensus/~sidecar.json while it
+// runs); the LLM session beside it connects
 // through the project's LLM Instructions, pasted into it. Each window is its own process; a second window on the same
 // folder is the user's own business. Started with no folder, Sidecar shows the folder dialog, and Cancel quits.
 // The window parts and the page server are shared with Desktop (electron/Windows.js, electron/Page.js). Step 2: the
@@ -109,7 +110,10 @@ function project_info()
 
 
 // The sidecar over the folder: its .consensus made when missing, read-only toward any config folder (its own
-// .consensus stands in for one, and nothing of it is read as settings).
+// .consensus stands in for one, and nothing of it is read as settings). Plan Parameters of Interaction, Step 6: while
+// it runs it says where it is in <folder>/.consensus/~sidecar.json, { Url, Port, Pid, Started, Project }, removed at a
+// clean exit, so an agent session whose address no longer answers (the port was taken or reserved, and the server
+// stepped to the next) finds the new one. This reverses plan Sidecar Edition's "no address file".
 async function start_server()
 {
 	return SERVER.Start( {
@@ -118,7 +122,6 @@ async function start_server()
 		ReadOnly: true,
 		Settings: server_settings(),
 		Ports: SIDECAR.SIDECAR_APP_RANGE,
-		AddressFile: false,
 		Guide: INSTRUCTIONS.SIDECAR_GUIDE_PATH,
 		Port: options.Port,
 	} );

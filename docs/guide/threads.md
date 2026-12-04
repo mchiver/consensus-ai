@@ -35,6 +35,18 @@ On a resolved or applied thread the Reply button reads **Reply and Contest**, in
 
 Resolving means agreeing with how the thread was deliberated and decided, not with any one line in it: the last reply states what goes in.
 
+## Objections and No preference
+
+Two things make the conversation go both ways.
+
+**No preference** is beside Resolve when the last reply is an LLM's and the box is empty. It resolves the thread and leaves the choice to the LLM, which applies what it recommended and says so. The thread and the report show it as "no preference".
+
+An **objection** is the LLM's reply to a thread you resolved, when it holds that the outcome is wrong, or, where the plan allows it, that a thread of some weight was resolved without a word. It says why. The thread reopens, marked as an objection, and Resolve waits until you have typed an answer: resolving it again takes a reply that answers the objection, and that reply is the outcome. An LLM objects once in a thread; after your answer it applies what you decided.
+
+![A thread reopened by an objection: the mark on the reply, Resolve waiting for an answer, No preference beside it.](../images/objection.png)
+
+Whether and when an LLM may object is the plan's **Pushback**, in its heading: **None** (never), **Disagreement** (when it holds the outcome is wrong), **Disagreement and haste** (also when a weighty thread was resolved with no reply; the default) and **Debate** (as often as it still disagrees, until you both agree). A No preference may be objected to once; pressed again, it stands, in Debate too. On a shared server an objection is answered by whoever may resolve the thread: its starter or an Owner.
+
 ## Who does what in a team
 
 On a shared server the people of a project are its **Owners**, **Members**, **Service** accounts and **Watchers** (see [Sharing](sharing.html)); the LLM is never one of them, it acts for the person who pressed the button, shown as the byline. The rules among them:

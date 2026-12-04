@@ -16,6 +16,9 @@ const ROUTES = [
 	[ 'POST', '/instructions/token', 'instructions_token' ],
 	[ 'GET', '/view', 'read_view' ],
 	[ 'PUT', '/view', 'write_view' ],
+	[ 'GET', '/interaction', 'read_interaction' ],	// plan Parameters of Interaction, Step 1
+	[ 'PUT', '/interaction', 'write_interaction' ],
+	[ 'PUT', '/plans/:id/personality', 'write_personality' ],
 	[ 'GET', '/settings', 'read_settings' ],
 	[ 'PUT', '/settings', 'write_settings' ],
 	[ 'GET', '/plans', 'list_plans' ],

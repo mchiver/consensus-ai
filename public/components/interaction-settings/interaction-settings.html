@@ -1,0 +1,7 @@
+<div class="interaction-settings" ng-if="$ctrl.Shape">
+	<div class="interaction-switch" ng-repeat="item in $ctrl.Shape.Switches track by item.Name">
+		<label><input type="checkbox" class="interaction-field" id="interaction-{{ item.Name }}" ng-model="$ctrl.Form[ item.Name ]" ng-change="$ctrl.Set( item.Name )" ng-disabled="$ctrl.Busy"> {{ item.Label }}</label>
+		<span class="muted small interaction-help">{{ item.Help }}</span>
+	</div>
+	<div class="port-error" id="interaction-problem" ng-show="$ctrl.Problem">{{ $ctrl.Problem }}</div>
+</div>

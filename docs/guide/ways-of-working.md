@@ -40,6 +40,34 @@ A plan starts as a sketch: a title and a few lines of what you want. From there:
 
 Nothing is committed unless you switch the project's **Work options** on, and then only when you resolve a build log. An agent session does the same loop with the same words: "build it" where you would press Work.
 
+## Parameters of interaction
+
+Consensus mediates between a person and an agent, each doing what they are better at. Every agent is told so, in these words, before anything else:
+
+1. **The decision is the product.** Code is cheap to write and to write again. What a project cannot rebuild is why it is the way it is. Consensus keeps that, and the code follows from it.
+2. **The user's attention is the scarce thing.** Everything the agent writes into Consensus is judged by what it costs the user to read. A thread that has to be studied to find its question has already failed.
+3. **The user decides because the user lives with the result.** The agent has a view and a say: it gives its view before the decision, in writing, disagreement included; where the plan allows, it may object after; then it builds what was decided.
+4. **The agent adds; the user shapes.** An agent does not tire of a long file, so it never gets the signal that tells a person it is time to restructure. Stopping to refactor is a normal part of a build and the user's call; the agent's part is to report the facts that inform it.
+5. **The record is the agent's memory.** An agent holds nothing from one session to the next. The plans, their threads and the reports are what make it the same partner twice.
+6. **Each side has a weakness.** The user's is resolving fast. The agent's is agreeing fast. The forms, the weights and the objection are there for these two.
+
+How much the LLM decides alone, and how much it says back, is set where the work is, and told to the LLM with the project and with each plan.
+
+A **project** has three switches, in its settings under **Interaction**, all on to begin with:
+
+![A project's settings: the Interaction section, one line for each switch.](../images/interaction.png)
+
+- **Departures.** Where a build departs from its plan, the LLM opens a thread for each departure, on the passage it departs from, and applying it corrects the plan's text. Off, departures are listed in the build log.
+- **Structure.** Each build log has a part named Structure: which files grew most and to what size, what was written more than once, and where a component could be cut out. The LLM reports these as facts for your judgement and does not act on them; whether to stop and refactor is yours to say.
+- **Changes.** Work done with no plan, a fix asked for in passing, is recorded in a **Changes** document in the project's Context folder: what, why, how it was checked.
+
+A **plan** has a **Personality**, two choices in its heading beside the State, which you may change at any time; a Subplan starts with its parent's.
+
+- **Discretion**, how much the LLM settles on its own. **Assistant**: it writes the code, and every other decision is a thread put to you first. **Partner**, the default: your matters and anything of structure (a new component, a new dependency, a change to an interface or a stored format) are threads; what lies inside one component it settles itself and lists. **Autonomous**: only what the work is for, what a person using it sees and does, and anything that reaches outside the machine are threads; the rest it settles and lists.
+- **Pushback**: when the LLM may object to what you resolved, from **None** to **Debate**; see [Threads](threads.html#objections-and-no-preference).
+
+A sketch you want turned around quickly can be Autonomous with no pushback; a plan that sets the shape of the product can be an Assistant's, in Debate. The project's LLM Instructions show the switches as the LLM is told them.
+
 ## Explain
 
 Explain is a conversation with the project, and the one task every role has, a Watcher included. It opens a tab of its own, from the project's menu: your question at the bottom, the exchange above. A question runs the project's connection once with the project packaged read-only, the Readme and documents, the plans with their states, the threads with who said what and when, the revisions, the run records and the folder's files, and the answer goes into the tab and nowhere else. It is for anyone who needs to know what the project is, who did what and when, what is planned, or why a thread was resolved the way it was.

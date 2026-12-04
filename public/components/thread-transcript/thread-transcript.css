@@ -46,6 +46,25 @@
 	margin-bottom: 0;
 }
 
+/* The marks of plan Parameters of Interaction, Step 4: an objection on a reply, no preference on a resolve. */
+.reply-mark
+{
+	display: inline-block;
+	margin-left: 0.4rem;
+	padding: 0.05rem 0.4rem;
+	border-radius: 0.25rem;
+	border: 1px solid var(--border);
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+
+.reply-mark.objection-mark
+{
+	border-color: var(--contested-edge);
+	background: var(--contested-bg);
+	color: var(--text);
+}
+
 .reply-controls
 {
 	display: flex;

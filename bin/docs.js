@@ -484,11 +484,29 @@ async function open_plan( Page, Url, Id )
 // The pictures of the page, in the order they are made, for one theme. Each takes the page, the server's Url, the
 // demo and the output folder, and makes one picture.
 
+// A thread with an objection (plan Parameters of Interaction, Step 4), added to the Shopping list once, before the
+// first picture, so every picture of both themes shows the same plan: the owner asks, the LLM recommends, the owner
+// resolves with no reply, and the LLM asks "are you sure" in place of applying. Returns the thread's id.
+async function seed_objection( Url, Demo )
+{
+	let base = '/api/plans/' + Demo.Plans[ 'Shopping list' ] + '/threads';
+	let thread = ( await api( Url, 'POST', base, { Text: 'One list per week, or one per shop we go to?', Anchor: { Text: 'one list per week' } } ) ).Thread;
+	await api( Url, 'POST', base + '/' + thread.Id + '/replies', { Text: 'One per week. I recommend against a list per shop: it needs the app to know which shop sells what, which nothing else in the plan asks for.' }, true );
+	await api( Url, 'POST', base + '/' + thread.Id + '/resolve', {} );
+	await api( Url, 'POST', base + '/' + thread.Id + '/replies', { Text: 'Are you sure? This one decides how the list is stored, and it was resolved without a word. Two households in the Readme shop at a market and a supermarket in the same week: with one list they carry both. I would still keep one list, with a filter by shop later; a line from you that the market case can wait would settle it.', Objection: true }, true );
+	return thread.Id;
+}
+
+
 const PAGE_PICTURES = [
 	{
 		Name: 'plan',
 		Make: async function ( Page, Url, Demo, Folder, Theme )
 		{
+			if ( !Demo.Objection )
+			{
+				Demo.Objection = await seed_objection( Url, Demo );
+			}
 			await open_plan( Page, Url, Demo.Plans[ 'Shopping list' ] );
 			return capture( Page, Folder, 'plan', Theme );
 		},
@@ -498,6 +516,38 @@ const PAGE_PICTURES = [
 		Make: async function ( Page, Url, Demo, Folder, Theme )
 		{
 			return capture( Page, Folder, 'threads', Theme, { Selector: '.threads' } );
+		},
+	},
+	{
+		// The objection (plan Parameters of Interaction, Step 4): its thread selected, so the mark, the reply box and a
+		// Resolve that waits for an answer are in the picture; the selection is cleared after.
+		Name: 'objection',
+		Make: async function ( Page, Url, Demo, Folder, Theme )
+		{
+			await Page.Evaluate( '( function () { let injector = angular.element( document.body ).injector(); injector.get( "State" ).Selected = ' + JSON.stringify( Demo.Objection ) + '; injector.get( "$rootScope" ).$apply(); return true; } )()' );
+			await Page.WaitFor( count_of( '.thread.selected .resolve-button' ) + ' === 1', 20000 );
+			await Page.Evaluate( 'document.querySelector( ".thread.selected" ).scrollIntoView( { block: "start" } ); true' );
+			await wait( 400 );
+			let file = await capture( Page, Folder, 'objection', Theme, { Selector: '.thread.selected' } );
+			await Page.Evaluate( '( function () { let injector = angular.element( document.body ).injector(); injector.get( "State" ).Selected = null; injector.get( "$rootScope" ).$apply(); document.querySelector( ".thread" ).scrollIntoView( { block: "start" } ); return true; } )()' );
+			await wait( 300 );
+			return file;
+		},
+	},
+	{
+		// A project's switches (plan Parameters of Interaction, Step 3): the Interaction section of its settings.
+		Name: 'interaction',
+		Make: async function ( Page, Url, Demo, Folder, Theme )
+		{
+			await Page.Evaluate( 'document.querySelector( ".project.open .project-head .row-menu" ).click(); true' );
+			await Page.WaitFor( visible( '#popup-menu' ) );
+			await Page.Evaluate( '[ ...document.querySelectorAll( "#popup-menu .menu-button" ) ].find( function ( entry ) { return entry.textContent.trim().startsWith( "Project settings" ); } ).click(); true' );
+			await Page.WaitFor( count_of( '#project-interaction .interaction-field' ) + ' === 3', 20000 );
+			await wait( 300 );
+			let file = await capture( Page, Folder, 'interaction', Theme, { Selector: '.project-settings-popup .settings-form' } );
+			await Page.Evaluate( 'document.getElementById( "project-settings-close" ).click(); true' );
+			await wait( 300 );
+			return file;
 		},
 	},
 	{

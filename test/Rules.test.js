@@ -275,3 +275,65 @@ TEST( 'threads filter by status', function ()
 	ASSERT.deepEqual( RULES.Filter( threads, 'mine', PARTICIPANTS, 'user' ).map( function ( t ) { return t.Id; } ), [] );
 	ASSERT.equal( RULES.Filter( threads, 'nonsense' ), null );
 } );
+
+
+//---------------------------------------------------------------------
+// The agent's say (plan Parameters of Interaction, Step 4)
+
+const ASKED = { Id: 'r1', By: 'user', Service: 'llm', At: '2026-12-03T00:00:00Z', Text: 'Recommendation: (a).' };
+const OBJECTED = { Id: 'r2', By: 'user', Service: 'llm', At: '2026-12-03T00:02:00Z', Text: 'I hold this to be a mistake.', Objection: true };
+const RESOLVED = { By: 'user', At: '2026-12-03T00:01:00Z' };
+
+
+TEST( 'an objection is made to a resolved thread waiting to be applied, where the plan\'s Pushback allows: none never, one to a thread, more in Debate', function ()
+{
+	let waiting = thread( { Status: 'resolved', Resolved: RESOLVED, Replies: [ ASKED ] } );
+	ASSERT.deepEqual( RULES.CanObject( waiting, 'disagreement' ), { Ok: true } );
+	ASSERT.deepEqual( RULES.CanObject( waiting, 'haste' ), { Ok: true } );
+	ASSERT.deepEqual( RULES.CanObject( waiting, 'debate' ), { Ok: true } );
+	ASSERT.match( RULES.CanObject( waiting, 'none' ).Reason, /Pushback is None/ );
+	// not to a contested thread, nor to one already applied
+	ASSERT.match( RULES.CanObject( thread( { Replies: [ ASKED ] } ), 'haste' ).Reason, /made to a resolved thread/ );
+	let applied = thread( { Status: 'resolved', Resolved: RESOLVED, Applied: { By: 'user', At: '2026-12-03T00:05:00Z' }, Replies: [ ASKED ] } );
+	ASSERT.match( RULES.CanObject( applied, 'haste' ).Reason, /made to a resolved thread/ );
+	// objected to once, answered and resolved again: no second objection, unless the Pushback is Debate
+	let answered = thread( { Status: 'resolved', Resolved: { By: 'user', At: '2026-12-03T00:04:00Z' }, Replies: [ ASKED, OBJECTED, { Id: 'r3', By: 'user', At: '2026-12-03T00:04:00Z', Text: 'It stands, because of the clock.' } ] } );
+	ASSERT.equal( RULES.HasObjection( answered ), true );
+	ASSERT.match( RULES.CanObject( answered, 'haste' ).Reason, /one objection to a thread/ );
+	ASSERT.match( RULES.CanObject( answered, 'disagreement' ).Reason, /one objection to a thread/ );
+	ASSERT.deepEqual( RULES.CanObject( answered, 'debate' ), { Ok: true } );
+} );
+
+
+TEST( 'after an objection a resolve needs an answer in words or No preference; a reply of the user\'s own is that answer', function ()
+{
+	let objected = thread( { Status: 'contested', Reopened: true, Replies: [ ASKED, OBJECTED ] } );
+	ASSERT.equal( RULES.AfterObjection( objected ), true );
+	let bare = RULES.CanSettle( OWNER, objected, false );
+	ASSERT.deepEqual( bare, { Ok: false, Reason: 'the last reply is an objection: answer it with a reply, or with No preference' } );
+	ASSERT.deepEqual( RULES.CanSettle( OWNER, objected, true ), { Ok: true } );
+	// the user answered: the last word is theirs, and a plain resolve goes through
+	let answered = thread( { Status: 'contested', Reopened: true, Replies: [ ASKED, OBJECTED, { Id: 'r3', By: 'user', At: '2026-12-03T00:04:00Z', Text: 'It stands.' } ] } );
+	ASSERT.equal( RULES.AfterObjection( answered ), false );
+	ASSERT.deepEqual( RULES.CanSettle( OWNER, answered, false ), { Ok: true } );
+	// a thread with no objection resolves as before, and the rules of who may resolve still come first
+	ASSERT.deepEqual( RULES.CanSettle( OWNER, thread( { Replies: [ ASKED ] } ), false ), { Ok: true } );
+	ASSERT.equal( RULES.CanSettle( WATCHER, objected, true ).Ok, false );
+} );
+
+
+TEST( 'No preference answers someone else\'s last word, marks the resolve, and pressed after an objection it stands, in Debate too', function ()
+{
+	// on the user's own last word there is no recommendation to take
+	let own = RULES.CanSettle( Object.assign( { Speaker: 'user' }, OWNER ), thread(), true );
+	ASSERT.deepEqual( own, { Ok: false, Reason: 'No preference answers someone else\'s recommendation: the last word here is yours' } );
+	ASSERT.deepEqual( RULES.CanSettle( Object.assign( { Speaker: 'user' }, OWNER ), thread( { Replies: [ ASKED ] } ), true ), { Ok: true } );
+	let effect = RULES.NoPreferenceEffect( OWNER, '2026-12-03T00:06:00Z' );
+	ASSERT.deepEqual( effect, { Status: 'resolved', Reopened: false, Resolved: { By: 'user', At: '2026-12-03T00:06:00Z', NoPreference: true } } );
+	// a first No preference may be objected to; one pressed after an objection may not
+	let first = thread( Object.assign( { Replies: [ ASKED ] }, effect ) );
+	ASSERT.deepEqual( RULES.CanObject( first, 'haste' ), { Ok: true } );
+	let again = thread( Object.assign( { Replies: [ ASKED, OBJECTED ] }, effect ) );
+	ASSERT.match( RULES.CanObject( again, 'haste' ).Reason, /No preference after an objection stands/ );
+	ASSERT.match( RULES.CanObject( again, 'debate' ).Reason, /No preference after an objection stands/ );
+} );

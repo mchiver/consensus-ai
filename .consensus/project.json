@@ -4,8 +4,8 @@
 	"Context": "ctx-263-g6x-2oh",
 	"ContextFolder": "fld-vi6-61j-kzx",
 	"Created": "2026-10-12T16:22:34.882Z",
-	"Updated": "2026-10-30T05:50:32.062Z",
-	"Version": 124,
+	"Updated": "2026-12-04T15:13:58.491Z",
+	"Version": 143,
 	"Items": [
 		{
 			"Kind": "folder",
@@ -15,6 +15,10 @@
 				{
 					"Kind": "document",
 					"Id": "ctx-263-g6x-2oh"
+				},
+				{
+					"Kind": "document",
+					"Id": "doc-5ac-iyc-1u4"
 				}
 			]
 		},
@@ -74,6 +78,14 @@
 				{
 					"Kind": "plan",
 					"Id": "pln-7rj-c79-kh8"
+				},
+				{
+					"Kind": "plan",
+					"Id": "pln-ggf-1l4-u61"
+				},
+				{
+					"Kind": "plan",
+					"Id": "pln-noj-lxc-oed"
 				}
 			]
 		},
@@ -426,6 +438,10 @@
 							]
 						}
 					]
+				},
+				{
+					"Kind": "plan",
+					"Id": "pln-xiy-aag-s1f"
 				}
 			]
 		}
@@ -450,8 +466,9 @@
 	],
 	"Commands": [],
 	"View": {
-		"ThreadsWidth": 697,
+		"ThreadsWidth": 529,
 		"Highlight": "open",
-		"SidebarWidth": 439
+		"SidebarWidth": 439,
+		"ShowUpdated": false
 	}
 }

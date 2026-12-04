@@ -263,11 +263,13 @@ angular.module( 'Consensus' ).factory( 'Threads', [ '$rootScope', 'State', 'Clie
 	}
 
 
-	async function Resolve( thread )
+	// With no_preference (plan Parameters of Interaction, Step 4), the resolve is marked No preference: "take your
+	// recommendation; this one did not matter to me".
+	async function Resolve( thread, no_preference )
 	{
 		let answer = await act( function ()
 		{
-			return Client.Post( path( thread ) + '/resolve' );
+			return Client.Post( path( thread ) + '/resolve', no_preference ? { NoPreference: true } : undefined );
 		} );
 		if ( answer )
 		{

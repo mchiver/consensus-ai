@@ -348,7 +348,8 @@ function Markdown( Report )
 			out.push( entry.Number + '. ' + anchor_words( entry ) + ' — ' + entry.State );
 			for ( let reply of entry.Thread.Replies || [] )
 			{
-				out.push( '    - **' + display_of( Report, reply ) + '** ' + stamp( reply.At ) + ':' );
+				// The marks of plan Parameters of Interaction, Step 4: an objection on a reply, No preference on a resolve.
+				out.push( '    - **' + display_of( Report, reply ) + '** ' + stamp( reply.At ) + ( reply.Objection === true ? ' (objection)' : '' ) + ':' );
 				for ( let line of String( reply.Text || '' ).split( '\n' ) )
 				{
 					out.push( '      ' + line );
@@ -356,7 +357,7 @@ function Markdown( Report )
 			}
 			if ( entry.Thread.Resolved )
 			{
-				out.push( '    - Resolved by ' + display_of( Report, entry.Thread.Resolved ) + ' ' + stamp( entry.Thread.Resolved.At ) );
+				out.push( '    - Resolved by ' + display_of( Report, entry.Thread.Resolved ) + ' ' + stamp( entry.Thread.Resolved.At ) + ( entry.Thread.Resolved.NoPreference === true ? ' (no preference)' : '' ) );
 			}
 			if ( entry.Thread.Applied )
 			{
@@ -455,11 +456,11 @@ function thread_html( Report, entry )
 	out.push( '<header class="thread-head"><span class="number">' + entry.Number + '</span> <span class="anchor-words">' + escape_html( anchor_words( entry ) ) + '</span> <span class="badge ' + entry.State + '">' + entry.State + '</span></header>' );
 	for ( let reply of thread.Replies || [] )
 	{
-		out.push( '<div class="reply"><div class="reply-head"><span class="who">' + escape_html( display_of( Report, reply ) ) + '</span> <time datetime="' + escape_html( reply.At || '' ) + '">' + stamp( reply.At ) + '</time></div><div class="reply-text markdown">' + MARKED.parse( String( reply.Text || '' ) ) + '</div></div>' );
+		out.push( '<div class="reply"><div class="reply-head"><span class="who">' + escape_html( display_of( Report, reply ) ) + '</span> <time datetime="' + escape_html( reply.At || '' ) + '">' + stamp( reply.At ) + '</time>' + ( reply.Objection === true ? ' (objection)' : '' ) + '</div><div class="reply-text markdown">' + MARKED.parse( String( reply.Text || '' ) ) + '</div></div>' );
 	}
 	if ( thread.Resolved )
 	{
-		out.push( '<div class="record">Resolved by <span class="who">' + escape_html( display_of( Report, thread.Resolved ) ) + '</span> <time datetime="' + escape_html( thread.Resolved.At || '' ) + '">' + stamp( thread.Resolved.At ) + '</time></div>' );
+		out.push( '<div class="record">Resolved by <span class="who">' + escape_html( display_of( Report, thread.Resolved ) ) + '</span> <time datetime="' + escape_html( thread.Resolved.At || '' ) + '">' + stamp( thread.Resolved.At ) + '</time>' + ( thread.Resolved.NoPreference === true ? ' (no preference)' : '' ) + '</div>' );
 	}
 	if ( thread.Applied )
 	{

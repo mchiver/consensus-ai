@@ -1,8 +1,9 @@
 'use strict';
 
 // Sidecar (plan Sidecar Edition, Step 1), without Electron: the server the app starts over a project folder, with the
-// settings given (no consensus.json read), its port hashed into Sidecar's range, 52000 to 52999, and no address file.
-// Desktop's range and its address file are unchanged (test/Start.test.js).
+// settings given (no consensus.json read), its port hashed into Sidecar's range, 52000 to 52999, and its address file,
+// <folder>/.consensus/~sidecar.json, written while it runs (plan Parameters of Interaction, Step 6; plan Sidecar Edition
+// had none). Desktop's range and its address file are unchanged (test/Start.test.js).
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
@@ -41,9 +42,31 @@ function start( Folder, Extra )
 		ReadOnly: true,
 		Settings: { Name: 'Consensus Sidecar', States: [ 'Draft', 'Plan', 'Working', 'Finished' ], Owner: { Name: 'andre@cube1', Display: 'andre@cube1' } },
 		Ports: SIDECAR.SIDECAR_APP_RANGE,
-		AddressFile: false,
 	}, Extra || {} ) );
 }
+
+
+// Plan Parameters of Interaction, Step 6: the Sidecar app writes its address file after all.
+TEST( 'the address file: <folder>/.consensus/~sidecar.json says where the server is while it runs, and is removed at Close', async function ()
+{
+	let folder = PATH.join( temporary_folder(), 'addressed' );
+	FS.mkdirSync( folder );
+	let running = await start( folder );
+	let record = null;
+	try
+	{
+		ASSERT.equal( FS.existsSync( SIDECAR.FilePath( folder ) ), true );
+		record = JSON.parse( FS.readFileSync( SIDECAR.FilePath( folder ), 'utf8' ) );
+		ASSERT.deepEqual( [ record.Url, record.Port, record.Pid, record.Project.Name ], [ running.Url, running.Address.Port, process.pid, 'addressed' ] );
+		ASSERT.equal( typeof record.Started, 'string' );
+		ASSERT.equal( ( await fetch( record.Url + '/api/me' ) ).status, 200 );
+	}
+	finally
+	{
+		await running.Close();
+	}
+	ASSERT.equal( FS.existsSync( SIDECAR.FilePath( folder ) ), false );
+} );
 
 
 TEST( 'a range of its own: the folder\'s port hashed into 52000 to 52999, every port of it tried once; the default range unchanged', function ()
@@ -64,7 +87,7 @@ TEST( 'a range of its own: the folder\'s port hashed into 52000 to 52999, every 
 } );
 
 
-TEST( 'the server over a folder: the settings given, the port in Sidecar\'s range, no address file, nothing of a config folder read or written', async function ()
+TEST( 'the server over a folder: the settings given, the port in Sidecar\'s range, its address file written (plan Parameters of Interaction, Step 6), nothing of a config folder read or written', async function ()
 {
 	let folder = PATH.join( temporary_folder(), 'tic-tac-toe' );
 	FS.mkdirSync( folder );
@@ -75,8 +98,8 @@ TEST( 'the server over a folder: the settings given, the port in Sidecar\'s rang
 		ASSERT.equal( running.Project.Name, 'tic-tac-toe' );
 		let port = running.Address.Port;
 		ASSERT.ok( port >= 52000 && port <= 52999, String( port ) );
-		ASSERT.equal( running.Sidecar, null );
-		ASSERT.equal( FS.existsSync( SIDECAR.FilePath( folder ) ), false );
+		ASSERT.equal( running.Sidecar.Record.Url, running.Url );
+		ASSERT.equal( FS.existsSync( SIDECAR.FilePath( folder ) ), true );
 		// the project's .consensus is made; no settings, users or runs are written there
 		ASSERT.ok( FS.existsSync( PATH.join( folder, '.consensus', 'project.json' ) ) );
 		ASSERT.equal( FS.existsSync( PATH.join( folder, '.consensus', 'consensus.json' ) ), false );
@@ -267,7 +290,7 @@ TEST( 'the user renamed in place: the server\'s owner follows at the next reques
 const INSTRUCTIONS = require( '../src/Instructions.js' );
 
 
-TEST( 'the instructions: Sidecar\'s guide on /instructions and the MCP instructions tool, with no Server, token or address file in it; Desktop\'s guide unchanged', async function ()
+TEST( 'the instructions: Sidecar\'s guide on /instructions and the MCP instructions tool, with no Server or token in it, and the address file named (plan Parameters of Interaction, Step 6); Desktop\'s guide unchanged', async function ()
 {
 	let folder = temporary_folder();
 	let running = await start( folder, { Guide: INSTRUCTIONS.SIDECAR_GUIDE_PATH } );
@@ -277,7 +300,8 @@ TEST( 'the instructions: Sidecar\'s guide on /instructions and the MCP instructi
 		ASSERT.match( page, /^# This server/ );
 		ASSERT.match( page, /# Build with Consensus Sidecar/ );
 		ASSERT.match( page, /a request with none is the owner, andre@cube1,/ );
-		ASSERT.doesNotMatch( page, /~sidecar\.json|Bearer|CONSENSUS_TOKEN|consensus mcp <folder>/ );
+		ASSERT.doesNotMatch( page, /Bearer|CONSENSUS_TOKEN|consensus mcp <folder>/ );
+		ASSERT.match( page, /Sidecar says where it is in `<folder>\/\.consensus\/~sidecar\.json`/ );
 		let called = await fetch( running.Url + '/api/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Consensus-Service': 'Claude-CLI' }, body: JSON.stringify( { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'instructions', arguments: {} } } ) } );
 		let answer = await called.json();
 		let text = answer.result.content.map( function ( part ) { return part.text || ''; } ).join( '' );

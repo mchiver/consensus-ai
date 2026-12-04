@@ -74,6 +74,30 @@
 <li>Read the log. Resolve it to accept; reply to send it back with what to fix.</li>
 </ol>
 <p>Nothing is committed unless you switch the project&#39;s <strong>Work options</strong> on, and then only when you resolve a build log. An agent session does the same loop with the same words: &quot;build it&quot; where you would press Work.</p>
+<h2 id="parameters-of-interaction">Parameters of interaction</h2>
+<p>Consensus mediates between a person and an agent, each doing what they are better at. Every agent is told so, in these words, before anything else:</p>
+<ol>
+<li><strong>The decision is the product.</strong> Code is cheap to write and to write again. What a project cannot rebuild is why it is the way it is. Consensus keeps that, and the code follows from it.</li>
+<li><strong>The user&#39;s attention is the scarce thing.</strong> Everything the agent writes into Consensus is judged by what it costs the user to read. A thread that has to be studied to find its question has already failed.</li>
+<li><strong>The user decides because the user lives with the result.</strong> The agent has a view and a say: it gives its view before the decision, in writing, disagreement included; where the plan allows, it may object after; then it builds what was decided.</li>
+<li><strong>The agent adds; the user shapes.</strong> An agent does not tire of a long file, so it never gets the signal that tells a person it is time to restructure. Stopping to refactor is a normal part of a build and the user&#39;s call; the agent&#39;s part is to report the facts that inform it.</li>
+<li><strong>The record is the agent&#39;s memory.</strong> An agent holds nothing from one session to the next. The plans, their threads and the reports are what make it the same partner twice.</li>
+<li><strong>Each side has a weakness.</strong> The user&#39;s is resolving fast. The agent&#39;s is agreeing fast. The forms, the weights and the objection are there for these two.</li>
+</ol>
+<p>How much the LLM decides alone, and how much it says back, is set where the work is, and told to the LLM with the project and with each plan.</p>
+<p>A <strong>project</strong> has three switches, in its settings under <strong>Interaction</strong>, all on to begin with:</p>
+<figure class="shot"><img class="light-only" src="../images/interaction.png" alt="A project's settings: the Interaction section, one line for each switch."><img class="dark-only" src="../images/interaction-dark.png" alt="A project's settings: the Interaction section, one line for each switch."><figcaption>A project's settings: the Interaction section, one line for each switch.</figcaption></figure>
+<ul>
+<li><strong>Departures.</strong> Where a build departs from its plan, the LLM opens a thread for each departure, on the passage it departs from, and applying it corrects the plan&#39;s text. Off, departures are listed in the build log.</li>
+<li><strong>Structure.</strong> Each build log has a part named Structure: which files grew most and to what size, what was written more than once, and where a component could be cut out. The LLM reports these as facts for your judgement and does not act on them; whether to stop and refactor is yours to say.</li>
+<li><strong>Changes.</strong> Work done with no plan, a fix asked for in passing, is recorded in a <strong>Changes</strong> document in the project&#39;s Context folder: what, why, how it was checked.</li>
+</ul>
+<p>A <strong>plan</strong> has a <strong>Personality</strong>, two choices in its heading beside the State, which you may change at any time; a Subplan starts with its parent&#39;s.</p>
+<ul>
+<li><strong>Discretion</strong>, how much the LLM settles on its own. <strong>Assistant</strong>: it writes the code, and every other decision is a thread put to you first. <strong>Partner</strong>, the default: your matters and anything of structure (a new component, a new dependency, a change to an interface or a stored format) are threads; what lies inside one component it settles itself and lists. <strong>Autonomous</strong>: only what the work is for, what a person using it sees and does, and anything that reaches outside the machine are threads; the rest it settles and lists.</li>
+<li><strong>Pushback</strong>: when the LLM may object to what you resolved, from <strong>None</strong> to <strong>Debate</strong>; see <a href="threads.html#objections-and-no-preference">Threads</a>.</li>
+</ul>
+<p>A sketch you want turned around quickly can be Autonomous with no pushback; a plan that sets the shape of the product can be an Assistant&#39;s, in Debate. The project&#39;s LLM Instructions show the switches as the LLM is told them.</p>
 <h2 id="explain">Explain</h2>
 <p>Explain is a conversation with the project, and the one task every role has, a Watcher included. It opens a tab of its own, from the project&#39;s menu: your question at the bottom, the exchange above. A question runs the project&#39;s connection once with the project packaged read-only, the Readme and documents, the plans with their states, the threads with who said what and when, the revisions, the run records and the folder&#39;s files, and the answer goes into the tab and nowhere else. It is for anyone who needs to know what the project is, who did what and when, what is planned, or why a thread was resolved the way it was.</p>
 <figure class="shot"><img class="light-only" src="../images/explain.png" alt="The Explain tab: a question about the project, and the answers so far."><img class="dark-only" src="../images/explain-dark.png" alt="The Explain tab: a question about the project, and the answers so far."><figcaption>The Explain tab: a question about the project, and the answers so far.</figcaption></figure>

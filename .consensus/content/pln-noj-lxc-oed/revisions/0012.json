@@ -1,0 +1,10 @@
+{
+	"Id": "rev-qps-jxc-r96",
+	"Parent": "rev-smt-gt4-zg1",
+	"Revision": 12,
+	"By": "andre@cube12",
+	"Service": "Claude-CLI",
+	"At": "2026-12-03T06:32:23.031Z",
+	"Reason": "apply",
+	"Thread": "thr-gwd-kyq-6r1"
+}

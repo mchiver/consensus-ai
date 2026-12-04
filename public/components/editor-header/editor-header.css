@@ -125,6 +125,23 @@ editor-header
 	padding-bottom: 0.05rem;
 }
 
+/* The plan's Personality (plan Parameters of Interaction, Step 3): two small selects beside the state picker. */
+.personality
+{
+	display: inline-flex;
+	gap: 0.3rem;
+	align-items: center;
+}
+
+.personality-picker
+{
+	display: inline-block;
+	width: auto;
+	font-size: 0.75rem;
+	padding-top: 0.05rem;
+	padding-bottom: 0.05rem;
+}
+
 .header-buttons
 {
 	margin-left: auto;

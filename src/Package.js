@@ -171,6 +171,13 @@ function Build( Request )
 		heading( lines, 'Tool instructions' );
 		push_text( lines, request.Instructions );
 	}
+	// The parameters of interaction (plan Parameters of Interaction, Step 2): the project's switches and the
+	// Personality of the plan at hand, as Runner made them (Request.Interaction, text).
+	if ( request.Interaction )
+	{
+		heading( lines, 'This project' );
+		push_text( lines, request.Interaction );
+	}
 	if ( switches.Readme && request.Readme )
 	{
 		heading( lines, 'Readme of ' + ( request.Project ? request.Project.Name : 'the project' ) + ' (' + request.Readme.Id + ')' );

@@ -383,7 +383,94 @@ function Filter( Threads, Status, Participants, Name )
 }
 
 
+//---------------------------------------------------------------------
+// The agent's say (plan Parameters of Interaction, Step 4).
+//
+// An objection is a reply marked Objection, made to a resolved thread in place of applying it: it reopens the thread
+// as any reply does, and the thread is then resolved again only with an answer in words, or with No preference.
+// A plan's Pushback (Interaction.js) says whether an objection may be made: none refuses it, debate allows more than
+// one to a thread, every other position allows one. No preference is a resolve marked NoPreference: "take the
+// recommendation; this one did not matter to me". It answers someone else's last word, never the resolver's own.
+// Pressed after an objection it stands: nothing objects to that thread again, in Debate too.
+
+function HasObjection( Thread )
+{
+	return ( Thread.Replies || [] ).some( function ( reply ) { return reply.Objection === true; } );
+}
+
+
+// Whether the last word of the thread is an objection still unanswered.
+function AfterObjection( Thread )
+{
+	let replies = Thread.Replies || [];
+	return replies.length > 0 && replies[ replies.length - 1 ].Objection === true;
+}
+
+
+function CanObject( Thread, Pushback )
+{
+	if ( Pushback === 'none' )
+	{
+		return { Ok: false, Reason: 'this plan\'s Pushback is None: apply what was resolved, and say in the Outcome where you disagree' };
+	}
+	if ( !IsWaiting( Thread ) )
+	{
+		return { Ok: false, Reason: 'an objection is made to a resolved thread, in place of applying it' };
+	}
+	if ( HasObjection( Thread ) )
+	{
+		if ( Thread.Resolved && Thread.Resolved.NoPreference === true )
+		{
+			return { Ok: false, Reason: 'No preference after an objection stands: apply your recommendation' };
+		}
+		if ( Pushback !== 'debate' )
+		{
+			return { Ok: false, Reason: 'one objection to a thread: this plan\'s Pushback is not Debate' };
+		}
+	}
+	return { Ok: true };
+}
+
+
+// A resolve with no reply of its own: CanResolve, and after an objection only No preference; No preference only on
+// someone else's last word.
+function CanSettle( Who, Thread, NoPreference )
+{
+	let can = CanResolve( Who, Thread );
+	if ( !can.Ok )
+	{
+		return can;
+	}
+	let replies = Thread.Replies || [];
+	let last = replies[ replies.length - 1 ];
+	if ( NoPreference )
+	{
+		if ( SpeakerOf( last ) === ( Who.Speaker || Who.Name ) )
+		{
+			return { Ok: false, Reason: 'No preference answers someone else\'s recommendation: the last word here is yours' };
+		}
+		return { Ok: true };
+	}
+	if ( AfterObjection( Thread ) )
+	{
+		return { Ok: false, Reason: 'the last reply is an objection: answer it with a reply, or with No preference' };
+	}
+	return { Ok: true };
+}
+
+
+function NoPreferenceEffect( Who, At )
+{
+	return { Status: 'resolved', Reopened: false, Resolved: Object.assign( Stamp( Who, At ), { NoPreference: true } ) };
+}
+
+
 module.exports = {
+	HasObjection: HasObjection,
+	AfterObjection: AfterObjection,
+	CanObject: CanObject,
+	CanSettle: CanSettle,
+	NoPreferenceEffect: NoPreferenceEffect,
 	IsWaiting: IsWaiting,
 	IsApplied: IsApplied,
 	Turn: Turn,

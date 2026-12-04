@@ -1040,7 +1040,8 @@ TEST( 'LLM Instructions (plan UI Tweaks VII): a project row\'s menu shows the se
 	await menu_pick( '.project.open > .project-head', 'LLM Instructions' );
 	await page.WaitFor( '( document.getElementById( "instructions-text" ) || { value: "" } ).value.indexOf( "# This server" ) >= 0' );
 	let text = await page.Evaluate( 'document.getElementById( "instructions-text" ).value' );
-	ASSERT.match( text, /^# Your project\n\n- .+ \(prj-[^)]+\), its Readme (doc|ctx)-[^\n]+\n\n# This server\n/ );
+	// plan Parameters of Interaction, Step 3: the project's switches follow its name, as an agent is told them
+	ASSERT.match( text, /^# Your project\n\n- .+ \(prj-[^)]+\), its Readme (doc|ctx)-[^\n]+\n\n# This project\n\n[^\n]+\n\nDeparture threads are on\.[\s\S]+?\n\n# This server\n/ );
 	ASSERT.ok( text.indexOf( 'X-Consensus-Service: <your name>' ) >= 0 );
 	ASSERT.ok( text.indexOf( '- API: ' + running.Url + '/api' ) >= 0 );
 	ASSERT.equal( await page.Evaluate( 'document.getElementById( "instructions-open" ).getAttribute( "href" )' ), '/instructions' );

@@ -12,7 +12,7 @@ const OS = require( 'os' );
 const PATH = require( 'path' );
 const DOCS = require( '../bin/docs.js' );
 
-const PAGE_PICTURES = [ 'first-start', 'plan', 'threads', 'tree', 'menu', 'comment', 'edit', 'source', 'revisions', 'tabs', 'close-prompt', 'build-log', 'waiting', 'instructions', 'plan-tasks', 'explain', 'settings', 'tasks', 'users', 'roles', 'title-bar', 'host-mount' ];
+const PAGE_PICTURES = [ 'first-start', 'plan', 'threads', 'objection', 'interaction', 'tree', 'menu', 'comment', 'edit', 'source', 'revisions', 'tabs', 'close-prompt', 'build-log', 'waiting', 'instructions', 'plan-tasks', 'explain', 'settings', 'tasks', 'users', 'roles', 'title-bar', 'host-mount' ];
 const APP_PICTURES = [ 'client-connect', 'client-project', 'client-menu', 'llm-page', 'llm-run', 'desktop-servers' ];
 
 let copy = null;

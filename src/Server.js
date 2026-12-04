@@ -193,6 +193,17 @@ async function Start( Options )
 		} );
 	}
 	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
+	// The instructions of a one-project server name the project's switches of interaction (plan Parameters of
+	// Interaction, Step 2), which change while it runs: the project read at the start is brought up to date first.
+	app.get( '/instructions', async function ( request, response, next )
+	{
+		if ( project )
+		{
+			let current = await store.ReadProject( project.Id );
+			project.Interaction = current ? current.Interaction : undefined;
+		}
+		next();
+	} );
 	INSTRUCTIONS.Attach( app, { Settings: settings, Project: project, People: people, Guide: options.Guide || null } );
 	attach_vendor( app );
 	if ( FS.existsSync( PUBLIC_FOLDER ) )

@@ -81,7 +81,22 @@ angular.module( 'Consensus' )
 				let minted = await Client.Post( instructions.Root, '/api/instructions/token', { Project: Project.Id } );
 				token_part = token_section( minted, instructions.Root );
 			}
-			instructions.Text = project_section( instructions.Project ) + token_part + text;
+			// The project's switches as an agent is told them (plan Parameters of Interaction, Step 3). A Sidecar's page
+			// already holds them, as "This project"; elsewhere they are read from the project and put after its name.
+			let told_part = '';
+			if ( text.indexOf( '# This project' ) < 0 )
+			{
+				try
+				{
+					let answer = await Client.Get( instructions.Root, '/api/interaction?Project=' + encodeURIComponent( Project.Id ) );
+					told_part = '# This project\n\nHow ' + Project.Name + ' is worked in, as its user set it in the project\'s Settings. Each plan also has a Personality of its own (Discretion and Pushback), which GET /api/plans/<id> answers with what it asks of you.\n\n' + answer.Text + '\n\n\n';
+				}
+				catch ( error )
+				{
+					told_part = '';
+				}
+			}
+			instructions.Text = project_section( instructions.Project ) + told_part + token_part + text;
 		}
 		catch ( error )
 		{

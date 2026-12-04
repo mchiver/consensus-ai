@@ -523,5 +523,99 @@ angular.module( 'Consensus' ).component( 'editorHeader', {
 			}
 			$scope.$applyAsync();
 		};
+
+
+		//-----------------------------------------------------------------
+		// The plan's Personality (plan Parameters of Interaction, Step 3): Discretion and Pushback beside the State,
+		// changed there at any time by those who set the State. The values come with the plan (State.Open.Personality);
+		// the positions, their labels and what each means come from GET /api/interaction's Shape, asked once.
+
+		controller.Personality = { Discretion: null, Pushback: null };
+		controller.PersonalityShape = null;
+
+		$scope.$watch( function () { return State.Open ? State.Open.Personality : null; }, function ( current )
+		{
+			controller.Personality = current ? { Discretion: current.Discretion, Pushback: current.Pushback } : { Discretion: null, Pushback: null };
+			if ( current && !controller.PersonalityShape )
+			{
+				load_personality_shape();
+			}
+		}, true );
+
+
+		async function load_personality_shape()
+		{
+			let project = ( State.Open && State.Open.Project ) ? State.Open.Project.Id : '';
+			try
+			{
+				let answer = await Client.Get( '/api/interaction?Project=' + encodeURIComponent( project ) );
+				controller.PersonalityShape = answer.Shape;
+			}
+			catch ( error )
+			{
+				controller.PersonalityShape = null;
+			}
+			$scope.$applyAsync();
+		}
+
+
+		function personality_choice( name )
+		{
+			let choices = controller.PersonalityShape ? controller.PersonalityShape.Choices : [];
+			return choices.find( function ( choice ) { return choice.Name === name; } ) || null;
+		}
+
+
+		controller.ShowPersonality = function ()
+		{
+			return !!( State.Open && State.Open.Personality && controller.PersonalityShape );
+		};
+
+
+		controller.Positions = function ( name )
+		{
+			let choice = personality_choice( name );
+			return choice ? choice.Positions : [];
+		};
+
+
+		// The select's tooltip: what the choice is, and what the position picked means.
+		controller.PersonalityTitle = function ( name )
+		{
+			let choice = personality_choice( name );
+			if ( !choice )
+			{
+				return '';
+			}
+			let position = choice.Positions.find( function ( one ) { return one.Value === controller.Personality[ name ]; } );
+			return choice.Label + ': ' + choice.Help + ( position ? ' ' + position.Label + ': ' + position.Help : '' );
+		};
+
+
+		controller.SetPersonality = async function ( name )
+		{
+			let wanted = controller.Personality[ name ];
+			if ( !State.Open || !State.Open.Personality || wanted === State.Open.Personality[ name ] )
+			{
+				return;
+			}
+			let change = {};
+			change[ name ] = wanted;
+			controller.Busy = true;
+			let answer = await State.Act( function ()
+			{
+				return Client.Put( '/api/plans/' + encodeURIComponent( State.OpenId ) + '/personality', { Personality: change } );
+			} );
+			controller.Busy = false;
+			if ( answer )
+			{
+				await State.Reload();
+			}
+			else
+			{
+				controller.Personality[ name ] = State.Open ? State.Open.Personality[ name ] : null;
+			}
+			$scope.$applyAsync();
+		};
 	} ],
 } );

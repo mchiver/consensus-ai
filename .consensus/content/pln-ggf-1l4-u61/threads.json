@@ -1,0 +1,263 @@
+[
+	{
+		"Id": "thr-bii-t3u-e0l",
+		"Anchor": {
+			"Text": "For each departure from the plan's text, the agent posts one contested thread anchored at the passage the build departs from",
+			"Prefix": "ild loop's Report step changes. ",
+			"Suffix": ": what the plan says, what was b"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T21:33:21.475Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T21:50:43.110Z",
+			"Revision": 2,
+			"RevisionId": "rev-ggl-bbf-6xm",
+			"Outcome": "Reply and resolve: one thread per departure, as Step 2 says; no change there. The reply also asks for a form for every thread: the issue stated first in plain words, then the discussion, then the recommendation with what would make it wrong, each part marked in bold, and described in the LLM instructions. Step 1's line \"What would make it wrong\" is replaced by \"The shape of a thread\": Question, Choices, Detail, Recommendation, This is wrong if."
+		},
+		"Created": "2026-12-02T21:11:03.739Z",
+		"Replies": [
+			{
+				"Id": "rep-o09-sk2-osn",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T21:11:03.739Z",
+				"Text": "One thread per departure, or one bundle? The build log of New Features 2026-11-14 carried five departures in one thread, so resolving it accepted all five; you could not keep the satiation rule and send back the flee values without a reply that undid the acceptance. And Tidepool, Finished, still reads \"The prime page is the clock\", which was never built. One thread per departure fixes both: each is settled alone, and each is applied as text. The cost is more threads to resolve at the end of a build, five in that case where there was one. The alternative keeps one build log thread and has the agent apply all the wording changes at once when it is resolved: less to click, still all or nothing.\n\nRecommendation: one thread per departure, as the step says.\n\nThis is wrong if: more threads at the end of a build means each gets less of your attention, not more; then the bundle with the text changes applied is the better half-measure."
+			},
+			{
+				"Id": "rep-2y2-fsc-dxz",
+				"By": "andre@cube12",
+				"At": "2026-12-02T21:33:21.475Z",
+				"Text": "I like the idea of one thread per departure. I would rather have more threads that each cover a specific issue than multiple issues covered by a single thread.\n\nI like your idea of having a \"Recommendation\" section with a falsification qualifier. This helps my mind keep track of what is being decided. In fact, I would like to expand on that by having each thread clearly state the issue/objective up front and in a \"plain and simple\" style. the rest of the thread can discuss the nature of the issue in more detail, outline the pros/cons, etc. Followed by the recommendation section. These sections should be visually identifiable, with bolding or something. This should be described in the LLM instructions."
+			}
+		]
+	},
+	{
+		"Id": "thr-e66-5tr-t9z",
+		"Anchor": {
+			"Text": "The project's Context folder holds one document, Changes, made by the agent when first needed.",
+			"Prefix": "lan is recorded after the fact. ",
+			"Suffix": " After work that changes the cod"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T21:36:58.474Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T21:50:43.126Z",
+			"Revision": 2,
+			"RevisionId": "rev-ggl-bbf-6xm",
+			"Outcome": "Resolved with no reply: the recommendation went in. The record of work with no plan is a Changes document in the Context folder, as Step 3 says. No text change."
+		},
+		"Created": "2026-12-02T21:11:03.770Z",
+		"Replies": [
+			{
+				"Id": "rep-uoj-6jr-5u6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T21:11:03.770Z",
+				"Text": "What form does the record of unplanned work take? Three shapes. A document, Changes, in the Context folder, with dated entries added by the agent: no new code, it has revisions already, and it is read with the Readme. A section of the Readme itself: one document fewer, but the Readme says what the project is, and a growing log would bury that. A new kind of item, a note, with its own place in the tree and its own route: the cleanest to look at and the only one that needs building.\n\nRecommendation: the Changes document. It is the guide's wording and nothing else, so it can be tried at once and replaced by a built kind later if it earns one.\n\nThis is wrong if: you want to accept or send back unplanned work the way you do a build. A record waits on no one; if this work should wait on you, each entry has to be a thread, and the step should say so."
+			}
+		]
+	},
+	{
+		"Id": "thr-q47-ted-fcj",
+		"Anchor": {
+			"Text": "This reverses a line of plan Sidecar Edition",
+			"Prefix": "ect }, removed at a clean exit. ",
+			"Suffix": " (\"Sidecar writes no address fil"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T21:37:50.145Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T21:50:43.140Z",
+			"Revision": 2,
+			"RevisionId": "rev-ggl-bbf-6xm",
+			"Outcome": "Resolved with no reply: the recommendation went in. The Sidecar application writes its address file, and the guide sends the agent to it only when its address stops answering, as Step 4 says. No text change."
+		},
+		"Created": "2026-12-02T21:11:03.782Z",
+		"Replies": [
+			{
+				"Id": "rep-81b-vub-qbp",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T21:11:03.782Z",
+				"Text": "Should the Sidecar application write its address file after all? Plan Sidecar Edition decided against: \"Sidecar writes no address file: the user connects an LLM session by copying the project's LLM Instructions from the page\". That holds while the address holds. On 2026-12-02 it did not: this machine had ports 52098 to 52197 reserved, the folder's port 52120 was inside them, and after the fix the Sidecar came up on 52198. A session holding the old address could only ask you. The code is there already: `AddressFile: false` in `sidecar/main.js` turns it off.\n\nRecommendation: write the file, and have the guide send the agent to it only when its address stops answering.\n\nThis is wrong if: the file was left out for a reason I cannot see from the plan. The one I can think of: Sidecar does not check for a second window on the same folder, so two windows would overwrite each other's file and the second to close would remove the first one's. If that is the reason, the pasted instructions stay the only way and this step goes."
+			}
+		]
+	},
+	{
+		"Id": "thr-22s-d0e-av7",
+		"Anchor": {
+			"Text": "Nothing in the page warns of fast resolving, and nothing slows it.",
+			"Prefix": "is added then. Not in this plan ",
+			"Suffix": " The item of UI Tweaks XI about "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T21:47:29.521Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T21:50:43.164Z",
+			"Revision": 3,
+			"RevisionId": "rev-k4r-tzy-449",
+			"Outcome": "Reply and resolve: the matter is not the speed of resolving but that a thread does not show at a glance what is being decided, what the possible answers are and how much it matters; a long thread is scanned, and trust grows with the work. Nothing is added to the page, as before. In Step 1 the line \"The least sure thread\" is replaced by three: Weight (how much the decision matters and whether it can be undone, stated with the Question and the Choices before anything else), Plain words, and Resolving with no reply is an answer."
+		},
+		"Created": "2026-12-02T21:11:03.793Z",
+		"Replies": [
+			{
+				"Id": "rep-td0-4ta-59w",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T21:11:03.793Z",
+				"Text": "Is resolving with no reply a problem the tool should do anything about? The record: I opened twelve question threads across the two plans; all twelve were resolved with no reply, six of them inside 47 seconds, so every recommendation went in. One was wrong: the prime page as the clock, which fails as soon as its tab is hidden. From my side I cannot tell agreement from trust. Three sizes of answer. Nothing in the tool, and two lines in the guide (Step 1): each recommendation says what would make it wrong, and the agent names the thread it is least sure of. A mark in the page on the thread the agent is least sure of. A notice in the page when several threads are resolved quickly.\n\nRecommendation: the guide alone, as the plan has it. The fault was mine before it was yours: I recommended without saying what I had not checked. Fix that first and see whether fast resolving is still a problem.\n\nThis is wrong if: you read all twelve and agreed. Then the speed was not a signal of anything, the least sure line is noise, and it should come out of Step 1; the \"This is wrong if\" line still stands on its own."
+			},
+			{
+				"Id": "rep-sm0-ey9-27v",
+				"By": "andre@cube12",
+				"At": "2026-12-02T21:47:29.521Z",
+				"Text": "this is an important issue. i often find that I will scan a large thread and decide that it is either not very consequential or i dont really care one way or another. after working with you for some time on a project, i get the feeling that we are aligned in our approach and test to trust your recommendations more often.\n\nI think this is tied to my response to the first thread in this draft. we need to have a way where i can quickly identify what is being decided on and what the possible resolutions are. I sometimes find that I have no idea what you are talking about because you are deeply analyzing the issue in isolation and I think it is not that big of a deal or i dont understand what is being referred to."
+			}
+		]
+	},
+	{
+		"Id": "thr-j0v-w5i-zj7",
+		"Anchor": {
+			"Text": "They were committed on their own as \"Shell menu and reserved ports 2026-12-02\" (4056080)",
+			"Prefix": "he refusal and checks the step. ",
+			"Suffix": ", with the test for the reserved"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T21:41:09.129Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T21:50:43.190Z",
+			"Revision": 4,
+			"RevisionId": "rev-qqf-zuf-0r8",
+			"Outcome": "Reply and resolve: commit them now. Committed in the Consensus checkout as 4056080, \"Shell menu and reserved ports 2026-12-02\", with a test for the reserved port added to test/Sidecar.test.js (it fails without the fix and passes with it). Step 5 now records the commit."
+		},
+		"Created": "2026-12-02T21:11:03.858Z",
+		"Replies": [
+			{
+				"Id": "rep-gd1-a6r-3kj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T21:11:03.858Z",
+				"Text": "When are the two changes already made committed? The step says with this plan's build. But the menu is in use and the port fix is what lets the Sidecar open a folder at all on this machine today, and this draft may wait. The alternative is one commit now, titled \"Shell menu and reserved ports 2026-12-02\", with the EACCES test added first, and this step reduced to a record of it.\n\nRecommendation: commit now, on your word in the chat. The wording I would apply: \"They were committed on their own as \"Shell menu and reserved ports 2026-12-02\", with a test for the reserved port, before this plan was built; this step records them.\"\n\nThis is wrong if: you hold that nothing in this repository is committed outside a plan's build loop. Then they wait, as the step says now."
+			},
+			{
+				"Id": "rep-t41-dx5-g7x",
+				"By": "andre@cube12",
+				"At": "2026-12-02T21:41:09.129Z",
+				"Text": "i dont really care. the commit sequence and associated comments are more for your reference than they are for mine. go ahead and commit them."
+			}
+		]
+	},
+	{
+		"Id": "thr-vbz-ycg-hlg",
+		"Anchor": {
+			"Text": "The guides say which matters are whose.",
+			"Prefix": "hange through a whole codebase. ",
+			"Suffix": " The user's matters, with the fi"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T22:04:16.494Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T22:07:58.118Z",
+			"Revision": 6,
+			"RevisionId": "rev-s94-l8w-a9u",
+			"Outcome": "Reply and resolve: (a) in part, with (b) and (c) each partly true. The user has the final say on the user experience, and is the driving force in architecture and design: reducing functionality into components, and stopping a build to refactor. The agent is the expert in the implementation details and in carrying a change through the codebase. Step 6 is rewritten so: architecture and design are the user's to drive and always a thread; \"Stop and refactor\" and a Structure part of the build log are added; Decided by the agent is narrowed to matters inside one component. The form of the thread was liked and stays as Step 1 has it."
+		},
+		"Created": "2026-12-02T21:51:01.933Z",
+		"Replies": [
+			{
+				"Id": "rep-u3h-xto-yit",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T21:51:01.933Z",
+				"Text": "**Question.** Is this the right split between what you decide and what I decide?\n\n**Choices.**\n(a) As written: you decide purpose, look and feel, anything outside the machine, and when to stop; I decide how it is built, and list what I decided.\n(b) You decide more: I also ask before settling how things are built.\n(c) I decide more: I also settle how much is enough and when to stop, and you step in only to say no.\n(d) The split is right in kind but some lines are wrong: say which.\n\n**Weight.** Large, and easy to undo. It sets how every later draft is written, but it is wording in the guide and can be corrected after one plan's use.\n\n**Detail.** What I drew it from, on your side: the one thread you wrote (\"a combination of underwater and land activity\") changed more than my twelve; you knew you had few people to show Tidepool to, and that you did not want a public life, and no reading of the code would have told me either; you asked \"are we working on tidepool or consensus?\" when I had wandered; you said when to move on. On my side: forty balance runs, the rock found by counting, fifteen threads re-read in a minute, a record kept when the process made me keep it. And my faults: I analyse a question alone until you cannot tell what it is about; I cannot tell what matters to you; I built a week's plan on people you had told me you did not have; left to myself I skipped the record.\n\n**Recommendation.** (a), corrected from use after the next plan.\n\n**This is wrong if:** I have drawn you from one week and two plans, and drawn you wrong. For example, if deciding how things are built is a part you enjoy and want kept, the answer is (b) for those parts, and I would rather be told than guess."
+			},
+			{
+				"Id": "rep-jkl-p6c-sqd",
+				"By": "andre@cube12",
+				"At": "2026-12-02T22:04:16.493Z",
+				"Text": "I think (A) is part of the answer. What you are describing here is the user experience and I think I should have the final say on that.\n\nChoices (B) and (C) are also somewhat true. I think the human should be a driving force in the architecture and design of a project. For example, I like to reduce large chunks of functionality into compoenents where possible. I want to be able to stop progression of the project in order to refactor functionality into components. this is an architecture and design thing. In other words, I have a great deal of experience in what works well and what doesn't and how to build a complex project from the ground up. I think that is useful to this process and should be supported.\n\nThe way I see it is that I have a great deal of real-world experience building software and the wisdom that comes with it. You are an expert at the implementation details. You have the ability to coordinate changes throughout a codebase that i am envious of.\n\nI love the way you structured this thread with the different sections. it helped my identification and comprehension of the stakes at play."
+			}
+		]
+	},
+	{
+		"Id": "thr-ymi-6dc-1x1",
+		"Anchor": {
+			"Text": "Consensus mediates between a person and an agent, each doing what they are better at.",
+			"Prefix": "le when those are next written. ",
+			"Suffix": " The decision is the product. Co"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-02T22:16:42.570Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-02T22:17:11.747Z",
+			"Revision": 7,
+			"RevisionId": "rev-d5n-2zx-j7t",
+			"Outcome": "Reply and resolve: (a), yes, and more: separating the concerns by the strengths and weaknesses of the person and the agent, with Consensus mediating between the two, is the idea behind Consensus and one of its selling points. A new Step 7 puts the statement at the top of both guides: one opening sentence taken from the reply, and the four lines of the thread, reworded from \"I\" and \"you\" to \"the agent\" and \"the user\". It notes that the same idea is how Consensus is described to people, the wording there left to the user."
+		},
+		"Created": "2026-12-02T22:07:58.129Z",
+		"Replies": [
+			{
+				"Id": "rep-g1j-7mj-kws",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-02T22:07:58.129Z",
+				"Text": "**Question.** Should the guides open with a short statement of why the work is divided this way, and are these four lines the right statement?\n\n**Choices.**\n(a) Yes: these four lines, corrected by you, at the top of both guides.\n(b) Yes, but in your words: you write it and I place it.\n(c) No: the rules are enough, and a statement of principle is something agents recite and do not follow.\n\n**Weight.** Medium, and easy to undo. It is the first thing every agent session reads, so it colours all the rest; it is also a paragraph that can be cut.\n\n**Detail.** You asked for my take, as half of the equation. Four lines:\n\n1. **The decision is the product.** Code is now cheap to write and to write again. What a project cannot rebuild is why it is the way it is. Consensus keeps that, and the code follows from it.\n2. **The user's attention is the scarce thing.** Everything the agent writes into Consensus is judged by what it costs you to read. A thread you have to study to find the question has already failed.\n3. **The user decides because the user lives with the result.** Not because the agent has no view: I can lay out an architecture and argue for it. But I do not carry the codebase into next month, and you do. So the agent says what it thinks before the decision, disagreement included, in writing; and builds what was decided after.\n4. **The agent adds; the user shapes.** I do not tire of a long file, so I never get the signal that tells a person it is time to restructure. Stopping to refactor is therefore a normal part of a build and the user's call, and the agent's part is to report the facts that inform it.\n\nOn the third line: the tool is called Consensus, but its rule is that you resolve, with no vote. I think that rule is right, and that the name still holds: the agreement is on a text both of us can read, not on who gets their way.\n\n**Recommendation.** (a).\n\n**This is wrong if:** the four lines duplicate what the rules already make an agent do, in which case they are decoration; or if any of them describes how I would like to be rather than how I behave. Line 3 is the one to test: check whether my recommendations actually carry disagreement when I have it."
+			},
+			{
+				"Id": "rep-c5a-loy-19s",
+				"By": "andre@cube12",
+				"At": "2026-12-02T22:16:42.570Z",
+				"Text": "Yes, i think this is very good. I actually think this is also part of the selling points of Consensus. Identifying a separation of concerns according to our strengths and weaknesses and using Consensus to mediate the two. This is the idea behind Consensus."
+			}
+		]
+	}
+]

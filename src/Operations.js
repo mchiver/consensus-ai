@@ -41,6 +41,7 @@ const LLM = require( './Llm.js' );
 const REPORT = require( './Report.js' );
 const INSTRUCTIONS = require( './Instructions.js' );
 const VIEW = require( './View.js' );
+const INTERACTION = require( './Interaction.js' );
 
 const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
@@ -870,6 +871,7 @@ function Operations( Context )
 		{
 			console.error( 'projects: ' + plan.Id + ' was created but not placed: ' + placed.Refused.Error );
 		}
+		plan = await inherit_personality( target, parent, plan );
 		changed( plan.Id, 'created' );
 		return { Plan: plan, Project: target.Id };
 	}
@@ -879,7 +881,7 @@ function Operations( Context )
 		Name: 'read_plan',
 		Method: 'GET',
 		Path: '/plans/:id',
-		Description: 'A plan or document whole: its text at its current revision, its summary with the tally of its threads, its threads with their status, anchor and replies, its project, and whether it is the project\'s Readme (Context).',
+		Description: 'A plan or document whole: its text at its current revision, its summary with the tally of its threads, its threads with their status, anchor and replies, its project, and whether it is the project\'s Readme (Context). A plan comes with its Personality (Discretion and Pushback) and PersonalityText, what those two tell you to do: read them at the start of each turn on the plan, since they may have changed.',
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s or document\'s id' },
 		},
@@ -892,7 +894,7 @@ function Operations( Context )
 				refuse( 404, 'no such plan' );
 			}
 			let holder = await store.ProjectOf( id );
-			return {
+			let answer = {
 				Me: PARTICIPANTS.Public( participant ),
 				Participants: await speakers( id, read.Threads, participant ),
 				Project: holder ? { Id: holder.Id, Name: holder.Name } : null,
@@ -901,6 +903,162 @@ function Operations( Context )
 				Text: read.Text,
 				Threads: await present_threads( id, read.Threads, read.Text, participant ),
 			};
+			if ( !is_document( read.Plan ) )
+			{
+				answer.Personality = INTERACTION.FilledPersonality( read.Plan.Personality );
+				answer.PersonalityText = INTERACTION.PersonalityLines( read.Plan.Personality );
+			}
+			return answer;
+		},
+	} );
+
+
+	//-----------------------------------------------------------------
+	// The parameters of interaction (plan Parameters of Interaction, Step 1, Interaction.js): a project's switches,
+	// kept in its project.json under Interaction, and a plan's Personality (Discretion and Pushback), kept with the
+	// plan in its content.json. A missing value is its default. The switches are changed by those who change the
+	// project's settings, the Personality by those who set the plan's State: the user in the Sidecar, the project's
+	// Owners on a Server.
+
+
+	// A Subplan starts with the Personality of the plan it is under; any other plan starts at the defaults.
+	async function inherit_personality( project, parent, plan )
+	{
+		let found = ( plan.Kind === 'plan' && parent ) ? TREE.Find( project.Items, parent ) : null;
+		if ( !found || found.Node.Kind !== 'plan' )
+		{
+			return plan;
+		}
+		let above = await store.ReadPlan( parent );
+		let personality = INTERACTION.CleanPersonality( above ? above.Plan.Personality : null ).Personality;
+		if ( !Object.keys( personality ).length )
+		{
+			return plan;
+		}
+		return await store.UpdatePlan( plan.Id, { Personality: personality } );
+	}
+
+
+	// The project the switches are asked of: the one named, or the one project of a server that has only one.
+	async function interaction_project( given )
+	{
+		let id = ( given === undefined || given === null || given === '' ) ? view_project() : string_of( given );
+		if ( !id )
+		{
+			refuse( 400, 'a Project is needed' );
+		}
+		let project = await store.ReadProject( id );
+		if ( !project )
+		{
+			refuse( 404, 'no such project' );
+		}
+		return project;
+	}
+
+
+	function present_interaction( project )
+	{
+		return { Project: project.Id, Interaction: INTERACTION.Filled( project.Interaction ), Text: INTERACTION.Lines( project.Interaction ), Shape: INTERACTION.Shape() };
+	}
+
+
+	define( {
+		Name: 'read_interaction',
+		Method: 'GET',
+		Path: '/interaction',
+		Description: 'A project\'s switches of interaction (Departures, Structure, Changes), each on or off; Text, what they tell you to do in this project; and the Shape of the switches and of a plan\'s Personality, for a form.',
+		Parameters: {
+			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
+		},
+		Perform: async function ( participant, args )
+		{
+			return present_interaction( await interaction_project( ( args || {} ).Project ) );
+		},
+	} );
+
+
+	define( {
+		Name: 'write_interaction',
+		Method: 'PUT',
+		Path: '/interaction',
+		Description: 'Changes a project\'s switches of interaction: the switches given over those kept, null putting one back to its default; saved to the project\'s project.json. The user\'s in the Sidecar; on a Server the project\'s Owners\', the Administrator\'s and the Managers\'.',
+		Parameters: {
+			Interaction: { Type: 'object', Required: true, Description: 'the switches to change, each true or false' },
+			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
+		},
+		Perform: async function ( participant, args )
+		{
+			let body = object_of( args );
+			if ( !body.Interaction || typeof body.Interaction !== 'object' || Array.isArray( body.Interaction ) )
+			{
+				refuse( 400, 'Interaction must be an object of switches' );
+			}
+			let project = await interaction_project( body.Project );
+			let merged = INTERACTION.Merge( project.Interaction, body.Interaction );
+			if ( merged.Problems.length )
+			{
+				refuse( 400, merged.Problems.join( '; ' ) );
+			}
+			let result = sent( await change_project( project.Id, undefined, async function ( kept )
+			{
+				if ( Object.keys( merged.Interaction ).length )
+				{
+					kept.Interaction = merged.Interaction;
+				}
+				else
+				{
+					delete kept.Interaction;
+				}
+			} ) );
+			return present_interaction( result.Project );
+		},
+	} );
+
+
+	define( {
+		Name: 'write_personality',
+		Method: 'PUT',
+		Path: '/plans/:id/personality',
+		Description: 'Changes a plan\'s Personality: Discretion (assistant, partner, autonomous) and Pushback (none, disagreement, haste, debate), the ones given over those kept, null putting one back to its default. It makes no revision of the text and may be changed at any time; an Owner\'s.',
+		Parameters: {
+			Id: { Type: 'string', Required: true },
+			Personality: { Type: 'object', Required: true, Description: 'Discretion, Pushback, or both' },
+		},
+		Perform: async function ( participant, args )
+		{
+			let body = object_of( args );
+			let id = string_of( body.Id );
+			let may = RULES.MaySetState( participant );
+			if ( !may.Ok )
+			{
+				refuse( 403, 'only an Owner sets a plan\'s Personality' );
+			}
+			if ( !body.Personality || typeof body.Personality !== 'object' || Array.isArray( body.Personality ) )
+			{
+				refuse( 400, 'Personality must be an object holding Discretion, Pushback, or both' );
+			}
+			let result = await store.Queue( id, async function ()
+			{
+				let read = await store.ReadPlan( id );
+				if ( !read )
+				{
+					refuse( 404, 'no such plan' );
+				}
+				if ( is_document( read.Plan ) )
+				{
+					refuse( 409, 'a Document has no Personality' );
+				}
+				let merged = INTERACTION.MergePersonality( read.Plan.Personality, body.Personality );
+				if ( merged.Problems.length )
+				{
+					refuse( 400, merged.Problems.join( '; ' ) );
+				}
+				let kept = Object.keys( merged.Personality ).length ? merged.Personality : undefined;
+				let plan = await store.UpdatePlan( id, { Personality: kept } );
+				return { Plan: await summarize( plan, read.Threads, participant ), Personality: INTERACTION.FilledPersonality( plan.Personality ), PersonalityText: INTERACTION.PersonalityLines( plan.Personality ) };
+			} );
+			changed( id, 'personality' );
+			return result;
 		},
 	} );
 
@@ -1231,7 +1389,7 @@ function Operations( Context )
 		return projects.map( function ( project )
 		{
 			let context = project.Context ? { Id: project.Context, Empty: empty[ project.Id ] } : null;
-			return Object.assign( {}, project, { Items: present_items( project.Items, views ), Archive: present_items( project.Archive || [], views ), Context: context, ContextFolder: project.ContextFolder || null, States: project_states( project ) } );
+			return Object.assign( {}, project, { Items: present_items( project.Items, views ), Archive: present_items( project.Archive || [], views ), Context: context, ContextFolder: project.ContextFolder || null, States: project_states( project ), Interaction: INTERACTION.Filled( project.Interaction ), InteractionText: INTERACTION.Lines( project.Interaction ) } );
 		} );
 	}
 
@@ -2268,7 +2426,9 @@ function Operations( Context )
 	// A reply. To a resolved thread it reopens it; a change already applied stays applied. With Resolve (the owner's
 	// Reply and resolve), the thread is resolved in the same write, the reply being its outcome.
 	// Returns { Thread, Reopened, Resolved } or { Refused: { Status, Error } }.
-	async function add_reply( id, thread_id, participant, text, resolve )
+	// With objection (plan Parameters of Interaction, Step 4), the reply is an objection to a resolved thread, made in
+	// place of applying it and marked Objection; the plan's Pushback says whether it may be made (Rules.CanObject).
+	async function add_reply( id, thread_id, participant, text, resolve, objection )
 	{
 		let result = await store.Queue( id, async function ()
 		{
@@ -2282,6 +2442,14 @@ function Operations( Context )
 			{
 				return refused( 404, 'no such thread' );
 			}
+			if ( objection )
+			{
+				let may = RULES.CanObject( thread, INTERACTION.FilledPersonality( read.Plan.Personality ).Pushback );
+				if ( !may.Ok )
+				{
+					return refused( 409, may.Reason );
+				}
+			}
 			let effect = RULES.ReplyEffect( thread );
 			if ( effect.Reopen )
 			{
@@ -2289,7 +2457,12 @@ function Operations( Context )
 				thread.Reopened = effect.Reopened;
 				thread.Resolved = effect.Resolved;
 			}
-			thread.Replies.push( Object.assign( { Id: new_id( IDS.REPLY ) }, RULES.Stamp( participant, now() ), { Text: text } ) );
+			let reply = Object.assign( { Id: new_id( IDS.REPLY ) }, RULES.Stamp( participant, now() ), { Text: text } );
+			if ( objection )
+			{
+				reply.Objection = true;
+			}
+			thread.Replies.push( reply );
 			if ( resolve )
 			{
 				let can = RULES.CanResolve( participant, thread );
@@ -2326,12 +2499,13 @@ function Operations( Context )
 		Method: 'POST',
 		Path: '/plans/:id/threads/:tid/replies',
 		Status: 201,
-		Description: 'A reply of yours on a thread; a reply to a settled thread reopens it. Resolve resolves it in the same write, the reply being its outcome (Reply and resolve).',
+		Description: 'A reply of yours on a thread; a reply to a settled thread reopens it. Resolve resolves it in the same write, the reply being its outcome (Reply and resolve). Objection makes it an objection to a resolved thread, in place of applying it: say what you hold to be wrong, what you would do instead and what would change your mind; the thread is then resolved again only with an answer in words or with No preference. The plan\'s Pushback says whether you may: None refuses it, Debate allows more than one to a thread.',
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
 			Text: { Type: 'string', Required: true, Description: 'the reply, markdown' },
 			Resolve: { Type: 'boolean' },
+			Objection: { Type: 'boolean', Description: 'an objection to a resolved thread, where the plan\'s Pushback allows one' },
 		},
 		Perform: async function ( participant, args )
 		{
@@ -2341,7 +2515,11 @@ function Operations( Context )
 			{
 				refuse( 400, 'Text is required' );
 			}
-			let result = await add_reply( string_of( args.Id ), string_of( args.Thread ), participant, text, body.Resolve === true );
+			if ( body.Objection === true && body.Resolve === true )
+			{
+				refuse( 400, 'a reply is an objection or resolves the thread, never both' );
+			}
+			let result = await add_reply( string_of( args.Id ), string_of( args.Thread ), participant, text, body.Resolve === true, body.Objection === true );
 			if ( result.Refused )
 			{
 				refuse( result.Refused.Status, result.Refused.Error );
@@ -2396,20 +2574,24 @@ function Operations( Context )
 
 
 	// Resolve: the starter or an Owner (plan Multiuser), contested threads only. Resolving accepts the outcome stated in
-	// the last reply.
+	// the last reply. Plan Parameters of Interaction, Step 4: after an objection a resolve with no reply is refused
+	// (the answer is Reply and resolve), unless it is No preference, which takes the recommendation in the last reply,
+	// someone else's, and is kept with the resolve as NoPreference (Rules.CanSettle).
 	define( {
 		Name: 'resolve',
 		Method: 'POST',
 		Path: '/plans/:id/threads/:tid/resolve',
-		Description: 'Resolves a contested thread, accepting the outcome stated in its last reply; the starter\'s or an Owner\'s. A build log resolved with the project\'s Work options on is committed.',
+		Description: 'Resolves a contested thread, accepting the outcome stated in its last reply; the starter\'s or an Owner\'s. NoPreference marks it "take the recommendation; this one did not matter to me", on someone else\'s last word. After an objection a resolve needs an answer: reply with Resolve, or NoPreference. A build log resolved with the project\'s Work options on is committed.',
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
+			NoPreference: { Type: 'boolean', Description: 'take the recommendation in the last reply; the one resolve with no reply that answers an objection' },
 		},
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
 			let thread_id = string_of( args.Thread );
+			let no_preference = ( args || {} ).NoPreference === true;
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -2422,12 +2604,12 @@ function Operations( Context )
 				{
 					refuse( 404, 'no such thread' );
 				}
-				let can = RULES.CanResolve( participant, thread );
+				let can = RULES.CanSettle( participant, thread, no_preference );
 				if ( !can.Ok )
 				{
 					refuse( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
-				Object.assign( thread, RULES.ResolveEffect( participant, now() ) );
+				Object.assign( thread, no_preference ? RULES.NoPreferenceEffect( participant, now() ) : RULES.ResolveEffect( participant, now() ) );
 				await store.WriteThreads( id, read.Threads );
 				return ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ];
 			} );

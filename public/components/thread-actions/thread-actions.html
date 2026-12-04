@@ -2,7 +2,10 @@
 	<comment-editor class="reply-box" text="$ctrl.State.Drafts[ $ctrl.thread.Id ]" placeholder="{{ $ctrl.Placeholder() }}" submit="$ctrl.Primary()"></comment-editor>
 	<div class="thread-buttons">
 		<button class="btn btn-sm btn-primary reply-button" ng-class="{ contest: $ctrl.thread.Status === 'resolved' }" ng-click="$ctrl.Reply()" ng-disabled="!$ctrl.HasDraft() || $ctrl.Threads.Busy" title="{{ $ctrl.thread.Status === 'resolved' ? 'post your reply and reopen the thread: it stays open and contested' : 'post your reply' }}"><svg class="icon lead"><use href="#i-reply"></use></svg>{{ $ctrl.thread.Status === 'resolved' ? 'Reply and Contest' : 'Reply' }}</button>
-		<!-- One Resolve (plan UI Tweaks IX): a reply in the box is posted as the outcome; none, the last reply's is accepted. -->
-		<button class="btn btn-sm btn-success resolve-button" ng-show="$ctrl.CanResolve()" ng-click="$ctrl.Resolve()" ng-disabled="$ctrl.Threads.Busy" title="{{ $ctrl.HasDraft() ? 'post your reply as the outcome and resolve the thread' : 'accept the outcome or recommendation in the last reply' }}"><svg class="icon lead"><use href="#i-check"></use></svg>Resolve</button>
+		<!-- One Resolve (plan UI Tweaks IX): a reply in the box is posted as the outcome; none, the last reply's is accepted.
+		     After an objection (plan Parameters of Interaction, Step 4) it waits for a reply in the box. -->
+		<button class="btn btn-sm btn-success resolve-button" ng-show="$ctrl.CanResolve()" ng-click="$ctrl.Resolve()" ng-disabled="$ctrl.Threads.Busy || $ctrl.ResolveWaits()" title="{{ $ctrl.ResolveTitle() }}"><svg class="icon lead"><use href="#i-check"></use></svg>Resolve</button>
+		<!-- No preference: take the agent's recommendation; this one did not matter. -->
+		<button class="btn btn-sm btn-outline-secondary no-preference-button" ng-show="$ctrl.CanNoPreference()" ng-click="$ctrl.NoPreference()" ng-disabled="$ctrl.Threads.Busy" title="take the recommendation in the last reply: this one did not matter to me">No preference</button>
 	</div>
 </div>

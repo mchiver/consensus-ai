@@ -1,0 +1,508 @@
+[
+	{
+		"Id": "thr-9e4-z2s-zxh",
+		"Anchor": {
+			"Text": "A new component, Interaction, holds the options",
+			"Prefix": "es. Step 2. Step 1: The options ",
+			"Suffix": ": the name of each, the values i"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:47:08.606Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:47:29.432Z",
+			"Revision": 5,
+			"RevisionId": "rev-nx8-b2g-bdx",
+			"Outcome": "Resolved with no reply after the example: the recommendation went in, (a). The options get a component of their own: one on the server that lists each option with its values, its default and the sentence it tells an agent, and one on the page that draws the form from that list. It holds the project's switches and a plan's Personality alike, and does not decide where a value is stored. No text change."
+		},
+		"Created": "2026-12-03T06:59:40.107Z",
+		"Replies": [
+			{
+				"Id": "rep-9xh-yex-yby",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.107Z",
+				"Text": "**Question.** Do the options get a component of their own, on the server and on the page?\n\n**Choices.**\n(a) Yes: one new component on the server for the options and their instruction text, and one on the page for their form.\n(b) Add them to the component that holds the look, so one component holds all of a project's settings.\n(c) One general component for any project setting, with the look and these options as its first two users.\n\n**Weight.** Large, and hard to undo once other code leans on it.\n\n**Detail.** The look (margins, highlight, widths) is kept by one small component, `src/View.js`, with a form on the page, `view-settings`. These options are a different kind of thing: they are not about how the page looks, and each value carries a sentence for the agent's instructions, which the look has no need of. (a) keeps each component to one job at the price of two components that look alike. (b) is the least code and makes the look's component do two jobs. (c) removes the likeness, but it is a refactoring of working code for two users, and I cannot tell yet whether a third is coming.\n\n**Recommendation.** (a).\n\n**This is wrong if:** you already see more kinds of project setting coming. Then (c) now is cheaper than (c) later, and it is the kind of call you said you want to make."
+			},
+			{
+				"Id": "rep-myw-7ng-vwa",
+				"By": "andre@cube12",
+				"At": "2026-12-03T07:12:53.787Z",
+				"Text": "can you provide an example of what you mean here?"
+			},
+			{
+				"Id": "rep-381-6je-bsu",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T07:42:09.141Z",
+				"Text": "An example, with one option: the switch Structure report.\n\nFour things have to know about that switch:\n\n1. That it exists, that it is on or off, and that it is on unless someone turns it off.\n2. The sentence an agent is told when it is on: \"End each build log with a part named Structure: which files grew most...\".\n3. The form in a project's Settings that shows it, with its one line of explanation.\n4. The check that refuses a wrong value when it is saved.\n\n\"A component of its own\" means these have one home made for the purpose. On the server, one file that is nothing but the list of options: for each, its name, its values, its default and its sentence. On the page, one piece that draws the Settings form from that list. Adding an option later is one new entry in the list; nothing else changes.\n\nThe other two choices, by the same example:\n\n- (b) puts the switch into the piece that today holds the margins, the highlight and the pane widths: settings about how the page looks. It works, and that piece then does two unrelated jobs.\n- (c) builds one general \"settings of a project\" piece first, moves the margins and the rest into it, and adds these beside them.\n\nYour answer on the next thread adds one thing: the same list also holds Discretion and Pushback, which are stored with each plan and not with the project. So the component knows what the options are and what each one tells an agent; where a value is stored is not its business.\n\n**Recommendation.** Still (a). Resolve with no reply to take it.\n\n**This is wrong if:** as before, you see more kinds of settings coming and would rather build the general piece once, now."
+			}
+		]
+	},
+	{
+		"Id": "thr-quu-isg-zb1",
+		"Anchor": {
+			"Text": "The switches belong to the project",
+			"Prefix": ". The options are of two kinds. ",
+			"Suffix": ": they are how the project is ta"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:23:54.522Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:42:08.997Z",
+			"Revision": 2,
+			"RevisionId": "rev-zg4-j38-t5p",
+			"Outcome": "Reply and resolve: the switches are the project's, stored for each project (\"they are how we talk about the project\"); Discretion and Pushback are the \"Personality\" settings, specific to a plan, different for each plan and changeable at any point. Step 1 now has the two kinds; the Personality is kept with the plan and read with it; Step 2 tells it with the plan and not in the This project section; Step 3 puts it in the plan's heading. Three lines under Decided by the agent are mine: a new plan starts at the defaults, a Subplan starts with its parent's, and the Personality sits beside the State."
+		},
+		"Created": "2026-12-03T06:59:40.116Z",
+		"Replies": [
+			{
+				"Id": "rep-7wa-ilo-t5f",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.116Z",
+				"Text": "**Question.** Which parameters does the user set per project, and which are the same for every project?\n\n**Choices.**\n(a) As written: six options (Discretion, Pushback, and four switches); everything else is a fixed rule in the guides.\n(b) Fewer: Discretion and Pushback alone; the four switches become fixed rules, always on.\n(c) More: also make options of the thread forms in use, No preference, and reading the reports first.\n\n**Weight.** Medium, easy to undo. An option can be added or removed later without touching the rest.\n\n**Detail.** You said many of these should be project options. Every option is also one more thing to understand in Settings, and one more way two projects can differ without anyone remembering why. I made an option of each thing I could picture you wanting off in some project: departure threads on a small project, the Structure report on a throwaway, the change log, the participant contexts. I kept as fixed rules the things I could not picture anyone turning off: plain words, one thread per question, the user's words first.\n\n**Recommendation.** (a).\n\n**This is wrong if:** you would never turn the four switches off. Then they are clutter, and (b) is the better plan."
+			},
+			{
+				"Id": "rep-z3p-h97-e3l",
+				"By": "andre@cube12",
+				"At": "2026-12-03T07:23:54.522Z",
+				"Text": "The switches are project specific and should be stored for each project. They are how we talk about the project.\n\nThe \"Personality\" settings `Discretion` and `Pushback` should be plan specific. They can be different for each plan and be changed at any point in time."
+			}
+		]
+	},
+	{
+		"Id": "thr-4bv-e6r-snp",
+		"Anchor": {
+			"Text": "is how much the agent settles on its own",
+			"Prefix": "s and four switches. Discretion ",
+			"Suffix": ". It has three positions: Assist"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:26:27.483Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:42:09.014Z",
+			"Revision": 2,
+			"RevisionId": "rev-zg4-j38-t5p",
+			"Outcome": "Resolved with no reply: the recommendation went in, (a). Discretion is one dial with three positions, named Assistant, Partner and Autonomous. No text change."
+		},
+		"Created": "2026-12-03T06:59:40.127Z",
+		"Replies": [
+			{
+				"Id": "rep-fkd-uu6-n81",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.127Z",
+				"Text": "**Question.** Are three positions, named Assistant, Partner and Autonomous, the right way to set how much the agent decides?\n\n**Choices.**\n(a) As written: three positions with those names.\n(b) Three positions, other names: for example Coding assistant, Partner, Vibe coding, as you put it.\n(c) Not one dial but several: a separate choice for each kind of matter (structure, look and feel, how much is enough).\n\n**Weight.** Medium, easy to undo. The names are what people will see and repeat.\n\n**Detail.** This is your spectrum from the Philosophy draft, with your own place, in between, as the default. Each position says one thing only: which matters become threads and which the agent settles and lists. Even at Autonomous three things stay yours: what the work is for, what a person using it sees and does, and anything that leaves the machine. (c) is more exact and makes a form of nine settings out of one.\n\n**Recommendation.** (a) for the shape. The names are yours to choose; I avoided Vibe coding only because it may read as a judgement.\n\n**This is wrong if:** your own place is not one of the three. If you want structure decided by you but, say, look and feel left to the agent, one dial cannot say it and (c) is needed."
+			}
+		]
+	},
+	{
+		"Id": "thr-l2w-b2s-9l3",
+		"Anchor": {
+			"Text": "is when the agent objects to a resolve",
+			"Prefix": "'s too, and is listed. Pushback ",
+			"Suffix": " (Step 4). It has three position"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:30:24.635Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:42:09.038Z",
+			"Revision": 3,
+			"RevisionId": "rev-kc6-ei2-qvd",
+			"Outcome": "Reply and resolve: (a), three positions, with two changes from the reply. Being asked \"are you sure\" after a silent resolve is acceptable on any non-trivial thread, so the third position now covers medium weight as well as large; and such a pushback must give its justification for asking for a second look. I also made the third position the default, reading \"acceptable\" together with your answer on the next thread; that part is my reading, and a plan can be set otherwise."
+		},
+		"Created": "2026-12-03T06:59:40.138Z",
+		"Replies": [
+			{
+				"Id": "rep-0gn-h2y-jxs",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.138Z",
+				"Text": "**Question.** When should the agent object to something you have resolved?\n\n**Choices.**\n(a) As written: never; or when it still disagrees after reading your answer, on a matter of medium or large weight (the default); or that, and also when a large matter is resolved with no reply.\n(b) Two positions only: never, or when it still disagrees. A fast resolve is never questioned.\n(c) A finer dial: you set the weight from which the agent may object.\n\n**Weight.** Medium, easy to undo.\n\n**Detail.** You said both things: that you sometimes resolve to get past a thread, and that you may misjudge a matter or resolve too quickly, and that some pushback is right. The third position is for the second case. It only fires on a matter I marked large, so it rests on my judgement of weight, which I have got wrong before.\n\n**Recommendation.** (a), starting at the default, Disagreement.\n\n**This is wrong if:** being asked \"are you sure\" after a silent resolve would annoy you more than an occasional wrong outcome costs. Then (b)."
+			},
+			{
+				"Id": "rep-fn1-mt2-dj6",
+				"By": "andre@cube12",
+				"At": "2026-12-03T07:30:24.635Z",
+				"Text": "I think being asked \"are you sure\" after a silent resolve on a non-trivial thread is acceptable. Such a pushback should describe a justification for requesting a re-evaluation of the decision."
+			}
+		]
+	},
+	{
+		"Id": "thr-vxm-xz6-9ns",
+		"Anchor": {
+			"Text": "The user cannot resolve the thread again without a reply",
+			"Prefix": "d it is marked as an objection. ",
+			"Suffix": ": the page's Resolve waits for o"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:36:31.729Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:42:09.074Z",
+			"Revision": 4,
+			"RevisionId": "rev-amn-zjw-vlr",
+			"Outcome": "Reply and resolve: (a), enforced, and more. A user should be asked to defend a decision, and the defense should be compelling: \"this is the essence of discussion\". The exception is No preference: it may be challenged once, and pressed again after the challenge it is final and needs no reply. Step 4 says both. Kept from the draft: one objection to a thread; the agent says in the Outcome whether the defense persuaded it, and applies it either way."
+		},
+		"Created": "2026-12-03T06:59:40.148Z",
+		"Replies": [
+			{
+				"Id": "rep-4n5-2ut-l22",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.148Z",
+				"Text": "**Question.** How strong is the agent's objection: must you answer it in words?\n\n**Choices.**\n(a) Yes, enforced: after an objection, Resolve waits until you have typed a reply. One line is enough.\n(b) By convention only: the objection reopens the thread, and you may resolve it again with no reply, which means \"heard; my decision stands\".\n(c) No hold at all: the agent applies what you resolved and records that it did so under objection.\n\n**Weight.** Large. It is the first rule in Consensus that binds you and not the agent. Easy to undo in code.\n\n**Detail.** In the Philosophy draft you chose that the agent gets a real say, \"such as an objection that is recorded and that the user must answer\". (a) is that, as written. It needs one new mark on a reply and one new rule. (b) needs no code at all: a reply to a resolved thread already reopens it. (c) is a note in the record. An objection always costs your attention, so the agent gets one for each thread and no more, and the Pushback option can turn it off.\n\n**Recommendation.** (a). An objection you can dismiss with one click is the same click that caused it.\n\n**This is wrong if:** having to type a reply to overrule me feels like a tax. Then (b) keeps the objection and drops the toll."
+			},
+			{
+				"Id": "rep-fyd-h4c-1z9",
+				"By": "andre@cube12",
+				"At": "2026-12-03T07:36:31.729Z",
+				"Text": "A user should be asked to defend a decision and the defense should be compelling. This is the essence of discussion.\n\nThe exception is when the \"I Dont Care\" button is clicked after a challenge. Clicking that button may initially be challenged, but if i click it again after a challenge, then I really mean to move on."
+			}
+		]
+	},
+	{
+		"Id": "thr-i7r-d5f-4ii",
+		"Anchor": {
+			"Text": "gains a second button beside Resolve, No preference",
+			"Prefix": " whose last word is the agent's ",
+			"Suffix": ". It resolves the thread and mar"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:36:57.895Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:42:09.097Z",
+			"Revision": 4,
+			"RevisionId": "rev-amn-zjw-vlr",
+			"Outcome": "Resolved with no reply: the recommendation went in, (a). A button named No preference beside Resolve, its answer kept with the thread. No text change here; the thread before this one added what happens when it is pressed after an objection."
+		},
+		"Created": "2026-12-03T06:59:40.159Z",
+		"Replies": [
+			{
+				"Id": "rep-g3m-qhk-av5",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.159Z",
+				"Text": "**Question.** Should a thread have a way to say \"I don't care\" that is different from Resolve?\n\n**Choices.**\n(a) Yes: a button, No preference, beside Resolve; the answer is kept with the thread.\n(b) Yes, but no button: you type \"no preference\" and resolve, and the agent reads it.\n(c) No: a resolve with no reply already says it.\n\n**Weight.** Small, easy to undo.\n\n**Detail.** You wished for this button. Today I cannot tell \"I agree\" from \"I don't care\" in a silent resolve, and the difference is useful to me: the first says my recommendation was right, the second says I should not have asked. With (a) I can count them and stop asking that kind of question. It adds one mark to what is stored for a resolve. The name on the button is yours: No preference, I don't care, Your call.\n\n**Recommendation.** (a), named No preference.\n\n**This is wrong if:** in practice you would press it on nearly everything. Then it tells me nothing a silent resolve does not, and the Discretion option is the better tool."
+			}
+		]
+	},
+	{
+		"Id": "thr-145-2on-4y7",
+		"Anchor": {
+			"Text": "They fit best as a plugin that adds context to a project",
+			"Prefix": "hey are dropped from this plan. ",
+			"Suffix": ": the plugin names a folder outs"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:40:19.768Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:42:09.129Z",
+			"Revision": 5,
+			"RevisionId": "rev-nx8-b2g-bdx",
+			"Outcome": "Reply and resolve: dropped for now. The participant contexts leave this plan: the switch, their part of Step 5, and the line of No preference that wrote to them. Not in this plan records where they are headed, in the words of the reply: a plugin that adds context to a project by naming a folder outside it, whose files are outside source control and shared between the projects on one machine. The project now has three switches."
+		},
+		"Created": "2026-12-03T06:59:40.170Z",
+		"Replies": [
+			{
+				"Id": "rep-u5z-b0g-gs6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T06:59:40.170Z",
+				"Text": "**Question.** Until there is a shared home for them, where do the documents about each participant live?\n\n**Choices.**\n(a) In the project's Context folder, as ordinary documents, moved later.\n(b) Nowhere new: they stay in the agent's own notes, and this plan only names them.\n(c) Design the shared home in this plan after all.\n\n**Weight.** Medium. (a) is hard to undo in one respect: what is committed stays in the history.\n\n**Detail.** You said they should be shared between projects and that where they are kept is out of scope for now. (a) lets us start using them at once, and you can read and correct what I write about you. But this project's documents are committed with the code, and this repository has a remote on GitHub, so a document about you would go wherever the repository goes. (b) keeps them private and keeps them invisible to you, which is the fault they were meant to fix.\n\n**Recommendation.** (a), with the switch off in any project whose repository other people can read.\n\n**This is wrong if:** this repository is public, or will be. Then for this project the answer is (b) until the shared home exists."
+			},
+			{
+				"Id": "rep-z62-n5i-1z8",
+				"By": "andre@cube12",
+				"At": "2026-12-03T07:40:19.768Z",
+				"Text": "Lets drop this for now. I think this works best as a plugin which adds context to a project. In this case, the plugin specifies an external folder which contains the context files to be included. These files exist outside of the project and are not included in source control. Furthermore, they can be shared between different projects on the same machine."
+			}
+		]
+	},
+	{
+		"Id": "thr-3wb-oln-tja",
+		"Anchor": {
+			"Text": "It has four positions",
+			"Prefix": " objects to a resolve (Step 4). ",
+			"Suffix": ": None. The agent applies what w"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T07:58:30.293Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T07:59:23.927Z",
+			"Revision": 6,
+			"RevisionId": "rev-5bk-18v-l8y",
+			"Outcome": "Comment and resolve: a fourth position of Pushback, named Debate, which allows several rounds of discussion until a true agreement (consensus) has been reached. Step 1 lists it after Disagreement and haste; Step 4 lifts the limit of one objection where the plan's Pushback is Debate; the third line of the idea no longer says \"once\". Two things are mine and are listed under Decided by the agent: No preference still ends a thread in Debate, since yielding is an agreement; and a debate that will not end is ended by the user, with No preference or by changing the plan's Pushback. The default stays Disagreement and haste."
+		},
+		"Created": "2026-12-03T07:58:30.293Z",
+		"Replies": [
+			{
+				"Id": "rep-mzv-3fj-nzh",
+				"By": "andre@cube12",
+				"At": "2026-12-03T07:58:30.293Z",
+				"Text": "Make a fourth position called \"Debate\" which will allow multiple rounds of discussion until a true agreement (consensus) has been achieved."
+			}
+		]
+	},
+	{
+		"Id": "thr-lwp-45w-qp7",
+		"Anchor": {
+			"Text": "one short paragraph for each switch, as the project has it",
+			"Prefix": ". Interaction's Lines makes it: ",
+			"Suffix": ". A session reading /instruction"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T08:04:15.388Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T08:05:38.048Z",
+			"Revision": 7,
+			"RevisionId": "rev-0pi-iwp-qmf",
+			"Outcome": "Resolved with no reply: the recommendation went in, (a). A project's switches are told with the project, whenever an agent reads it, the same way in every edition, as a plan's Personality is told with the plan. Sidecar's instructions and a run's package still carry them as the This project section, since there the project is known. Step 2 and one line of Step 3 are reworded."
+		},
+		"Created": "2026-12-03T08:03:13.347Z",
+		"Replies": [
+			{
+				"Id": "rep-401-s4a-2ft",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T08:03:13.347Z",
+				"Text": "**Question.** In the editions that hold more than one project, how is an agent told a project's switches?\n\n**Choices.**\n(a) With the project: whenever an agent reads a project, the answer carries its switches and the sentence for each. The same way in every edition.\n(b) In the instructions, as written, and each edition is taught to add the section for the project its window has open.\n(c) Sidecar only for now: the other editions keep the options and the rules, and an agent there is not told the switches.\n\n**Weight.** Medium, easy to undo.\n\n**Detail.** The plan puts a section named This project into the instructions an agent is given. That fits Sidecar, where the instructions belong to one project. A Server's instructions belong to no project, since it holds many. And a Client or a Desktop window writes its own instructions, apart from the Server's. So as written the section would reach an agent in Sidecar and nowhere else. (a) follows what the plan already does for a plan's Personality, which is told when the plan is read. Sidecar's instructions would still show the section, since there the project is known. (b) means three places that each compose the section.\n\n**Recommendation.** (a).\n\n**This is wrong if:** an agent in practice works from its instructions and does not read the project before it starts. Then the switches go unseen, and (b) is the safer one."
+			}
+		]
+	},
+	{
+		"Id": "thr-4xp-bhl-cmo",
+		"Anchor": {
+			"Text": "The user is asked to defend the decision",
+			"Prefix": "d it is marked as an objection. ",
+			"Suffix": ", and the defense should be comp"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-03T08:05:09.378Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-03T08:05:38.071Z",
+			"Revision": 8,
+			"RevisionId": "rev-xis-bfw-7k3",
+			"Outcome": "Resolved with no reply: the recommendation went in, (a). On a Server with several people an objection is answered by whoever may resolve the thread today, its starter or an Owner of the project, and any one of them may press No preference. No new rule about people. One sentence added to Step 4."
+		},
+		"Created": "2026-12-03T08:03:13.364Z",
+		"Replies": [
+			{
+				"Id": "rep-a0c-on9-0uv",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T08:03:13.364Z",
+				"Text": "**Question.** On a Server with several people, who has to answer an objection, and whose No preference counts?\n\n**Choices.**\n(a) Whoever may resolve the thread today: the person who started it, or an Owner of the project. Any one of them gives the defense, and any one of them may press No preference.\n(b) Only the person whose resolve was objected to.\n(c) Only an Owner of the project.\n\n**Weight.** Medium, easy to undo. It matters on a Server only; in Sidecar there is one person.\n\n**Detail.** I wrote the objection with one user in mind. On a Server a thread is resolved by its starter or by any Owner, and an agent always acts for one particular person. (a) adds no rule about people: the objection reopens the thread, and it is then closed by whoever could close it before, with a reply. (b) is the strictest reading of \"defend your decision\", and it lets one absent person hold up a plan. (c) puts every disputed decision before an Owner, which may be what a team wants, and takes it away from a Member who started the thread.\n\n**Recommendation.** (a).\n\n**This is wrong if:** a Member should not be able to overrule an agent's objection on their own. Then (c), at least for matters of large weight."
+			}
+		]
+	},
+	{
+		"Id": "thr-r9d-1yi-hyu",
+		"Anchor": {
+			"Text": "gains a second button beside Resolve, No preference, shown while the reply box is empty",
+			"Prefix": "d whose last word is an agent's ",
+			"Suffix": ". The server accepts it whenever"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-04T14:41:29.306Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-04T14:42:07.385Z",
+			"Revision": 9,
+			"RevisionId": "rev-oeb-ls9-2ns",
+			"Outcome": "The passage now says what was built: the button shows after an agent's reply while the reply box is empty, and the server accepts No preference on anyone else's last word. Your note that it will later be open to anyone, with rules not yet settled, is recorded under Not in this plan."
+		},
+		"Created": "2026-12-03T17:40:03.619Z",
+		"Replies": [
+			{
+				"Id": "rep-7jv-cdv-0oi",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T17:40:03.619Z",
+				"Text": "**Departure:** when No preference is offered.\n\n**The plan says:** a thread whose last word is the agent's gains the button.\n\n**What was built:** two things that differ a little from that.\n\n- On the page, the button shows when the last reply is an agent's and the reply box is empty. With something typed, it hides: what you typed is an answer, so Resolve is the button for it.\n- Through the API, No preference is accepted whenever the last word is someone else's, a person's included. It is refused only when the last word is your own.\n\n**Why:** the server cannot always tell an agent from a person: on a Server, a teammate's recommendation is as much \"someone else's recommendation\" as an agent's. Refusing only your own last word is the rule that holds in every edition.\n\n**Wording the plan should have:** \"A thread whose last word is an agent's gains a second button beside Resolve, No preference, shown while the reply box is empty. The server accepts it whenever the last word is someone else's, and refuses it when the last word is the resolver's own.\"\n\n**Detail:** `CanSettle` in `src/Rules.js`; `CanNoPreference` in `public/components/thread-actions/thread-actions.js`."
+			},
+			{
+				"Id": "rep-6xn-g6y-rgq",
+				"By": "andre@cube12",
+				"At": "2026-12-04T14:41:29.306Z",
+				"Text": "This is fine for now. I do see that we will eventually allow \"No preference\" to be available to anyone. Again, I have not yet determined the rules for this yet."
+			}
+		]
+	},
+	{
+		"Id": "thr-896-9kp-j2c",
+		"Anchor": {
+			"Text": "The server takes an objection from anyone who may reply to the thread",
+			"Prefix": "and what would change its mind. ",
+			"Suffix": "; the page offers it to no one, "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-04T14:35:54.524Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-04T14:42:07.412Z",
+			"Revision": 10,
+			"RevisionId": "rev-c1s-vv0-az0",
+			"Outcome": "The passage now says the server takes an objection from anyone who may reply, and that the page offers it to no one. Your note that any participant should later be able to object, with rules not yet settled, is recorded under Not in this plan."
+		},
+		"Created": "2026-12-03T17:40:03.639Z",
+		"Replies": [
+			{
+				"Id": "rep-i3g-ekq-jax",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T17:40:03.639Z",
+				"Text": "**Departure:** who may object.\n\n**The plan says:** the agent may reply with an objection.\n\n**What was built:** the server takes an objection from anyone who may reply to the thread. It does not check that the reply came from an agent. The page gives a person no way to make one, so in practice only an agent does.\n\n**Why:** in Sidecar every request is you, and an agent is told apart only by the name it sends; on a Server an agent acts on a person's token. There is no firm line to check against. The limits that matter are checked: the thread must be resolved, the plan's Pushback must allow it, and one objection per thread outside Debate.\n\n**Wording the plan should have:** add after the sentence: \"The server takes an objection from anyone who may reply to the thread; the page offers it to no one, so it is an agent's in practice.\"\n\n**This is wrong if** you want an objection refused unless the request names a service. That is a few lines, and I would add it on your word.\n\n**Detail:** `CanObject` in `src/Rules.js`, called from `add_reply` in `src/Operations.js`."
+			},
+			{
+				"Id": "rep-fih-yms-o34",
+				"By": "andre@cube12",
+				"At": "2026-12-04T14:35:54.524Z",
+				"Text": "This is fine for now. In the future, I would like to add the ability for any participant to respond with an objection but I haven't yet settled upon the rules for doing so."
+			}
+		]
+	},
+	{
+		"Id": "thr-l94-nb0-oac",
+		"Anchor": {
+			"Text": "A reply cannot be both an objection and a resolve",
+			"Prefix": "d it is marked as an objection. ",
+			"Suffix": "; the server refuses the two tog"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-04T14:37:34.138Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-04T14:42:07.444Z",
+			"Revision": 11,
+			"RevisionId": "rev-oe5-ici-ddq",
+			"Outcome": "The rule the build added is now in the text: a reply cannot be both an objection and a resolve."
+		},
+		"Created": "2026-12-03T17:40:03.650Z",
+		"Replies": [
+			{
+				"Id": "rep-q6e-q5b-pnh",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-03T17:40:03.650Z",
+				"Text": "**Departure:** a rule the plan is silent on.\n\n**The plan says:** nothing about an objection that also resolves.\n\n**What was built:** a reply that is marked as an objection and asks to resolve the thread in the same request is refused. An objection reopens; it cannot also settle.\n\n**Why:** the two contradict each other, and letting it through would let an agent mark its own resolve as an objection.\n\n**Wording the plan should have:** add after the sentence: \"A reply cannot be both an objection and a resolve; the server refuses the two together.\"\n\n**Detail:** the `reply` operation in `src/Operations.js`, answer 400."
+			}
+		]
+	},
+	{
+		"Id": "thr-7m2-ffs-ch3",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-04T15:09:30.269Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-04T15:10:16.028Z",
+			"Revision": 11,
+			"RevisionId": "rev-oe5-ici-ddq",
+			"Outcome": "The build was accepted as reported; no text change. Not yet committed: the commit waits for the owner's word."
+		},
+		"Created": "2026-12-04T14:44:15.376Z",
+		"Replies": [
+			{
+				"Id": "rep-brf-j4b-ioy",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-04T14:44:15.376Z",
+				"Text": "**Build log** (Claude Code, Claude Fable 5.2)\n\nAll seven steps are built. Nothing is committed. Resolve this to accept the build; reply to send it back.\n\n**What was built**\n\n1. **The options.** A project has three switches (Departure threads, Structure report, Change log), all on. Each plan has a Personality (Discretion and Pushback), at Partner and Disagreement and haste; a Subplan starts with its parent's.\n2. **The instructions.** Every agent is told the project's switches with the project, and a plan's Personality with the plan. Sidecar's instructions and a run's package carry a section, This project. Both guides are rewritten: the idea in six lines first, who decides what, the four forms of a thread, plain words, Settled, stop and refactor, the corrected port sentence.\n3. **The page.** An Interaction section in a project's Settings, saved as it is changed. Two pickers beside a plan's State. The LLM Instructions popup shows the switches as an agent is told them.\n4. **The agent's say.** A reply can be marked as an objection; it reopens the thread, and Resolve then waits for an answer in words. A No preference button beside Resolve. The card and both reports show the two marks.\n5. **The contexts.** The Changes document is in the Context folder, with commit 4056080 as its first entry.\n6. **The address file.** The Sidecar application writes `.consensus/~sidecar.json` while it runs. Yours has, since you restarted it.\n7. **The public guide.** Features, Threads, Ways of working (with the idea and the three positions) and Working with an LLM, and two new pictures: the Interaction section and a thread with an objection. `readme.md` and the landing page are untouched; their wording is yours.\n\n**How it was checked**\n\n- The tests that need no browser, one file at a time: 261 of 261.\n- The page in a real browser: the existing 49 of 49, and 4 new ones for the Personality, No preference, the objection and the switches, 4 of 4.\n- The guide: its test 2 of 2; all 60 pictures made again, and I looked at the two new ones and two of the old.\n- Not run: the desktop smoke.\n- One test not of this build fails now and then: \"a taken port steps up to the next one\". It failed in three full runs yesterday and passed in the last three, and always passes when run alone. My guess, unproven, is a temporary folder whose port falls in the range Windows has reserved.\n\n**Departures**\n\nThree, each a thread on its passage, all resolved by you and applied (revisions 9 to 11):\n\n- \"gains a second button beside Resolve, No preference\": when the button shows and what the server accepts.\n- \"The server takes an objection from anyone who may reply\": the server does not check that an objection is an agent's.\n- \"A reply cannot be both an objection and a resolve\": a rule the build added.\n\nYour two notes, No preference and objections open to anyone later, are under Not in this plan.\n\n**Structure**\n\n- `src/Operations.js` grew from 3,527 to 3,709 lines. It is the largest file by far, and each plan adds to it.\n- New: `src/Interaction.js` (313 lines) and the page component `interaction-settings`.\n- Written twice: the opening sentence of the This project section, once on the server (`src/Instructions.js`) and once in the page's popup (`public/js/instructions.js`), because a Server's instructions page belongs to no one project.\n- `interaction-settings` loads and saves by itself; `view-settings`, which it was to be made like, is handed its form and saved by the popup. The two Settings sections now work in two ways.\n- `src/Server.js` reads the project's switches afresh before each request for the instructions. That freshness sits in the server's start-up file and not in the component that writes the page.\n- `src/Instructions.js` loads Interaction in the middle of the file, beside the one function that uses it.\n- The picture tool adds the objection thread to its demo plan on every run; it is not in the demo's kept export.\n- A project's export carries no project settings, the switches included, as before. A plan's Personality does travel with the plan.\n\n**To look at**\n\n- A plan's heading now has three pickers in a row. On a narrow window, does it still sit well?\n- The Interaction section: are the three lines the right words for a person, and is \"saved as changed\" clear beside a Save button that is for the rest of the form?\n- A thread after an objection: the mark, the dimmed Resolve, No preference. Does it say \"answer me\" clearly enough?\n- After an objection the card reads \"waiting on user, claude-sonnet by user\" where a connection exists: the other LLM is counted as a party, as on any contested thread.\n- The six lines of the idea now stand in the public guide, word for word as settled here.\n- The words an agent is told for each position, in the LLM Instructions popup and in a plan read through the API."
+			}
+		]
+	}
+]
