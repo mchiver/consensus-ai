@@ -83,7 +83,8 @@ How you work is set in two places, and neither is in this guide.
 
 - **The project's switches**, in **This project** at the top of this page and with the project whenever you read
   it (`GET /api/projects` answers `Interaction` and `InteractionText`): whether each departure of a build is a
-  thread of its own, whether a build log carries a Structure part, and whether work with no plan is recorded.
+  thread of its own, whether a build log carries a Structure part, and whether every change is recorded in the
+  Changes document.
   Your user sets them in the project's Settings.
 - **A plan's Personality**, with the plan whenever you read it (`GET /api/plans/<id>` answers `Personality` and
   `PersonalityText`): its **Discretion** (Assistant, Partner or Autonomous: how much you settle on your own) and
@@ -267,10 +268,12 @@ to a state in which the tests pass, say in the build log thread where the build 
 further. The refactoring is drafted and settled as a plan of its own, a Subplan of the plan stopped, and built;
 the stopped build then goes on from the new structure.
 
-## Work with no plan
+## The change log
 
-Work your user asks for directly, too small for a plan, is still part of the record. What to do after it is in
-This project: with the change log on, one entry at the top of the Changes document.
+Every change to the project is part of the record: a plan's build, and work your user asks for directly, too
+small for a plan. What to do after it is in This project: with the change log on, one entry at the top of the
+Changes document, short and naming the plan where there is one. The Readme says what is true today and is not a
+log: after a change, correct the facts in it that the change made untrue, and add no history to it.
 
 ## Starting a project from a codebase
 

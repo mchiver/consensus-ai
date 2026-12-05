@@ -6,28 +6,50 @@
 		"consensus.w:/code-projects/orgs/mchiver/consensus.git.project": "prj-it2-sbq-gmm",
 		"consensus.w:/code-projects/orgs/mchiver/consensus.git.folded": [
 			"pln-jvc-db6-e0r",
-			"fld-7te-6rc-hpl",
 			"fld-c5p-119-ks1",
-			"pln-rw5-vko-1n7"
+			"pln-rw5-vko-1n7",
+			"pln-5kb-cer-2qb",
+			"pln-koi-o90-0rd",
+			"pln-gkn-zlj-42q",
+			"pln-erj-oiy-ivc",
+			"pln-8dp-a53-opz",
+			"pln-aar-819-abl",
+			"pln-br5-xas-ez7",
+			"pln-1ah-dti-j4z",
+			"fld-7te-6rc-hpl"
 		],
 		"consensus.tabs": {
 			"Tabs": [
 				{
-					"Key": "local|p:pln-xiy-aag-s1f",
+					"Key": "local|p:ctx-263-g6x-2oh",
 					"Kind": "p",
-					"Id": "pln-xiy-aag-s1f",
+					"Id": "ctx-263-g6x-2oh",
 					"Root": "local",
-					"Hash": "#/s/local/p/pln-xiy-aag-s1f",
-					"Title": "Parameters of Interaction",
+					"Hash": "#/s/local/p/ctx-263-g6x-2oh",
+					"Title": "Readme · Consensus",
 					"Place": {
 						"Read": 0,
-						"Scroll": 6359,
-						"Anchor": 221,
-						"Head": 221
+						"Scroll": 4667,
+						"Anchor": 15119,
+						"Head": 15119
+					}
+				},
+				{
+					"Key": "local|p:doc-5ac-iyc-1u4",
+					"Kind": "p",
+					"Id": "doc-5ac-iyc-1u4",
+					"Root": "local",
+					"Hash": "#/s/local/p/doc-5ac-iyc-1u4",
+					"Title": "Changes",
+					"Place": {
+						"Read": 0,
+						"Scroll": 0,
+						"Anchor": 0,
+						"Head": 0
 					}
 				}
 			],
-			"Active": "local|p:pln-xiy-aag-s1f"
+			"Active": "local|p:ctx-263-g6x-2oh"
 		},
 		"consensus.comment-height": 81
 	}

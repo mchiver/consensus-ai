@@ -90,7 +90,7 @@
 <ul>
 <li><strong>Departures.</strong> Where a build departs from its plan, the LLM opens a thread for each departure, on the passage it departs from, and applying it corrects the plan&#39;s text. Off, departures are listed in the build log.</li>
 <li><strong>Structure.</strong> Each build log has a part named Structure: which files grew most and to what size, what was written more than once, and where a component could be cut out. The LLM reports these as facts for your judgement and does not act on them; whether to stop and refactor is yours to say.</li>
-<li><strong>Changes.</strong> Work done with no plan, a fix asked for in passing, is recorded in a <strong>Changes</strong> document in the project&#39;s Context folder: what, why, how it was checked.</li>
+<li><strong>Changes.</strong> Every change is recorded in a <strong>Changes</strong> document in the project&#39;s Context folder: what, why, how it was checked. A plan&#39;s build gets a short entry that names the plan; work done with no plan, a fix asked for in passing, gets its whole record there. The Readme stays a description of the project as it is today.</li>
 </ul>
 <p>A <strong>plan</strong> has a <strong>Personality</strong>, two choices in its heading beside the State, which you may change at any time; a Subplan starts with its parent&#39;s.</p>
 <ul>

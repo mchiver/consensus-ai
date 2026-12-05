@@ -59,7 +59,7 @@ A **project** has three switches, in its settings under **Interaction**, all on 
 
 - **Departures.** Where a build departs from its plan, the LLM opens a thread for each departure, on the passage it departs from, and applying it corrects the plan's text. Off, departures are listed in the build log.
 - **Structure.** Each build log has a part named Structure: which files grew most and to what size, what was written more than once, and where a component could be cut out. The LLM reports these as facts for your judgement and does not act on them; whether to stop and refactor is yours to say.
-- **Changes.** Work done with no plan, a fix asked for in passing, is recorded in a **Changes** document in the project's Context folder: what, why, how it was checked.
+- **Changes.** Every change is recorded in a **Changes** document in the project's Context folder: what, why, how it was checked. A plan's build gets a short entry that names the plan; work done with no plan, a fix asked for in passing, gets its whole record there. The Readme stays a description of the project as it is today.
 
 A **plan** has a **Personality**, two choices in its heading beside the State, which you may change at any time; a Subplan starts with its parent's.
 

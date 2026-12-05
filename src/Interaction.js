@@ -45,10 +45,10 @@ const SWITCHES = [
 	{
 		Name: 'Changes',
 		Label: 'Change log',
-		Help: 'Work that changes the codebase and belongs to no plan gets an entry in the Changes document.',
+		Help: 'Every change to the project gets an entry in the Changes document: a plan\'s build, and work with no plan.',
 		Default: true,
-		On: 'The change log is on. After work that changes the codebase and belongs to no plan, add one entry at the top of the document named Changes in the project\'s Context folder, making the document when it is first needed: the date, what was changed and where, why, how it was checked, and which model did it. An entry is a record: it opens no thread and waits on no one.',
-		Off: 'The change log is off. Work with no plan is not recorded in Consensus.',
+		On: 'The change log is on. After every piece of work that changes the project, a plan\'s build and work with no plan alike, add one entry at the top of the document named Changes in the project\'s Context folder, making the document when it is first needed: the date, what was changed and where, why, how it was checked, and which model did it. For a plan\'s build the entry is short and names the plan, which holds the detail. An entry is a record: it opens no thread and waits on no one. The Readme says what is true today and is not a log: record a change in Changes, and in the Readme change only the facts it made untrue.',
+		Off: 'The change log is off. No Changes document is kept: a plan\'s build is recorded in its build log alone, and work with no plan is not recorded in Consensus.',
 	},
 ];
 
