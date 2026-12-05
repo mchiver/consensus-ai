@@ -1,6 +1,6 @@
 {
 	"name": "consensus-sidecar",
-	"version": "0.5.1",
+	"version": "0.5.2",
 	"description": "Consensus Sidecar: one local project folder, one person, the LLM session beside it (plan Sidecar Edition). Run from the checkout with npm run sidecar -- <folder>.",
 	"private": true,
 	"main": "main.js"

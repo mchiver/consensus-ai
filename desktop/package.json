@@ -1,6 +1,6 @@
 {
 	"name": "consensus-desktop",
-	"version": "0.5.1",
+	"version": "0.5.2",
 	"description": "Consensus Desktop: several remote projects at a time from one or more Consensus Servers, one Clerk sign-in, never a local folder (plan Review 2026-10-29, Step 5.1: the editions cut). Run from the checkout with npm run desktop.",
 	"private": true,
 	"main": "main.js"
