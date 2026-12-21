@@ -16,6 +16,7 @@
 //   npm run sidecar -- [<folder>] [--port <port>]
 
 const PATH = require( 'path' );
+const OS = require( 'os' );
 const CHILD_PROCESS = require( 'child_process' );
 const ELECTRON = require( 'electron' );
 const SERVER = require( '../src/Server.js' );
@@ -123,6 +124,7 @@ async function start_server()
 		Settings: server_settings(),
 		Ports: SIDECAR.SIDECAR_APP_RANGE,
 		Guide: INSTRUCTIONS.SIDECAR_GUIDE_PATH,
+		MachineFolder: PATH.join( OS.homedir(), '.consensus' ),	// the person's own plugins and their list (plan Plugins, Step 1)
 		Port: options.Port,
 	} );
 }

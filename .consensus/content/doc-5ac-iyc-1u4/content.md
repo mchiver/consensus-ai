@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-20: Plugins, step 1
+
+- **What and where:** the plan Plugins, step 1, where the detail is. Consensus runs a project's and a machine's plugins (folders of BASIC scripts) before and after a plan's state change and a thread's resolve, and when a thread comes to wait on a person; a script can refuse the first two with a sentence. New: `src/Plugins.js`, the operation `GET /api/plugins`, `Plugins` in a project's settings, the component `plugin-list` in Project settings, the guide page `plugins.md`, the guide `.guides/plugin-author.md`, and the dependency `basic-script` 1.2.0. Changed: `src/Operations.js`, `src/Roles.js`, `src/Server.js`, `sidecar/main.js`, `public/index.html`, `features.md`, the API reference.
+- **Why:** the owner set the plan to Working and asked for step 1.
+- **How it was checked:** 16 new tests passed: 9 of the component, 5 through the API, 2 in a browser. The whole suite: every test outside a browser passed; the browser files `Ui.test.js` and `InteractionUi.test.js` fail on and off, six tests of the first in the same way on a copy of the last commit, so not from this change as far as was found. Not done: no picture of the plugins in the settings; nothing was tried in the running Sidecar, which runs the code from before the change until it is restarted.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-04: The change log records every change
 
 - **What and where:** the Change log switch now tells an agent, in every project, to record every change in the Changes document: a plan's build (a short entry naming the plan) and work with no plan alike. It also tells the agent that the Readme says what is true today and is not a log. Changed: the switch's three texts in `src/Interaction.js`; the section "Work with no plan", now "The change log", in both agent guides in `.guides/`; `features.md` and `ways-of-working.md` in the public guide, rendered.

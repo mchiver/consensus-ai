@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Plugins - Consensus-AI guide</title>
+	<meta name="description" content="The Consensus-AI user guide: Plugins.">
+	<link rel="icon" href="../images/mark.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="../css/bootstrap.min.css">
+	<link rel="stylesheet" href="../css/site.css">
+	<script src="../js/site.js"></script>
+</head>
+<body class="guide-page">
+
+	<header class="site-header">
+		<div class="container site-header-row">
+			<a class="brand" href="../index.html"><img class="brand-mark" src="../images/mark.svg" alt="">Consensus-AI</a>
+			<nav class="site-nav">
+				<a href="getting-started.html" class="active">Guide</a>
+				<a href="features.html">Features</a>
+				<a href="api.html">API</a>
+				<a href="https://github.com/mchiver/consensus-ai">GitHub</a>
+				<button class="theme-toggle" type="button" data-theme-toggle title="light or dark"><span class="theme-sun" aria-hidden="true">&#9728;</span><span class="theme-moon" aria-hidden="true">&#9790;</span><span class="visually-hidden">Toggle the theme</span></button>
+			</nav>
+		</div>
+	</header>
+
+	<div class="container guide-layout">
+		<aside class="guide-side">
+			<div class="guide-side-title">The guide</div>
+			<nav class="guide-nav">
+				<a class="guide-link" href="getting-started.html">Getting started</a>
+				<a class="guide-link" href="sidecar.html">Consensus Sidecar</a>
+				<a class="guide-link" href="client.html">Consensus Client</a>
+				<a class="guide-link" href="features.html">Features</a>
+				<a class="guide-link" href="projects.html">Projects, plans and documents</a>
+				<a class="guide-link" href="threads.html">Threads</a>
+				<a class="guide-link" href="editing.html">Editing and revisions</a>
+				<a class="guide-link" href="llm.html">Working with an LLM</a>
+				<a class="guide-link" href="ways-of-working.html">Ways of working</a>
+				<a class="guide-link active" href="plugins.html">Plugins</a>
+				<a class="guide-link" href="settings.html">Settings and themes</a>
+				<a class="guide-link" href="server.html">The Server</a>
+				<a class="guide-link" href="sharing.html">Sharing a server</a>
+				<a class="guide-link" href="export-import.html">Export and import</a>
+				<a class="guide-link" href="api.html">The API</a>
+			</nav>
+		</aside>
+		<main class="guide-main">
+			<article class="guide-article">
+<h1 id="plugins">Plugins</h1>
+<p>A plugin adds a rule or a reaction to Consensus without a change to Consensus itself. It is a folder of small scripts that Consensus runs at certain moments: when a plan&#39;s state changes, when a thread is resolved, and when a thread comes to wait on a person. A script can <strong>refuse</strong> a moment before it happens, with a sentence that says why, or be <strong>told</strong> of it afterwards.</p>
+<p>A plugin&#39;s scripts are written in BASIC and run inside Consensus by the <a href="https://github.com/mchiver/basic-script">BasicScript</a> engine. A script reaches nothing outside itself: no file, no program, no address on the internet. It reads what it is handed, and it cannot change it.</p>
+<h2 id="a-plugin-whole">A plugin, whole</h2>
+<p>This plugin keeps a plan in Draft while any of its threads is still contested. It is one folder with two files.</p>
+<p><code>.consensus/plugins/house-rules/plugin.json</code> says what the plugin is:</p>
+<pre><code class="language-json">{
+	&quot;Name&quot;: &quot;house-rules&quot;,
+	&quot;Description&quot;: &quot;No plan leaves Draft with a contested thread.&quot;,
+	&quot;Version&quot;: &quot;1.0.0&quot;
+}
+</code></pre>
+<p><code>.consensus/plugins/house-rules/Rules.bas</code> is its script:</p>
+<pre><code class="language-vb">Option Explicit
+
+Function Plan_BeforeStateChange(Plan, FromState, ToState, By)
+    If FromState = &quot;Draft&quot; And Plan.Contested &gt; 0 Then
+        Plan_BeforeStateChange = Plan.Title &amp; &quot; has contested threads. Settle them first.&quot;
+    End If
+End Function
+</code></pre>
+<p>It runs once the project&#39;s <code>.consensus/project.json</code> names it:</p>
+<pre><code class="language-json">&quot;Plugins&quot;: [ &quot;house-rules&quot; ]
+</code></pre>
+<p>From then on, setting such a plan to another state is refused, in the page and through the API alike, and the sentence is what the person or the agent is shown.</p>
+<h2 id="where-a-plugin-is-kept">Where a plugin is kept</h2>
+<p>The place says whose the plugin is.</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Folder</th>
+<th>Named in</th>
+<th>Whose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The project</td>
+<td><code>&lt;project&gt;/.consensus/plugins/&lt;name&gt;/</code></td>
+<td><code>Plugins</code> of <code>&lt;project&gt;/.consensus/project.json</code></td>
+<td>A rule of the project. It goes into source control and runs for everyone who works on the project.</td>
+</tr>
+<tr>
+<td>The machine</td>
+<td><code>&lt;config&gt;/plugins/&lt;name&gt;/</code></td>
+<td><code>Plugins</code> of <code>&lt;config&gt;/plugins.json</code></td>
+<td>Your own, or the Administrator&#39;s on a Server. It runs for every project opened there.</td>
+</tr>
+</tbody></table>
+<p><code>&lt;config&gt;</code> is the config folder, <code>.consensus</code> in your home folder unless another was named when Consensus was started. The machine&#39;s list is a file you write yourself:</p>
+<pre><code class="language-json">{
+	&quot;Plugins&quot;: [ &quot;my-notes&quot; ]
+}
+</code></pre>
+<ul>
+<li><strong>A plugin runs only when a list names it.</strong> A folder that no list names does nothing.</li>
+<li><strong>The order of a list is the order the plugins run in.</strong> The project&#39;s run first, then the machine&#39;s.</li>
+<li><strong>The same name in both places is two plugins,</strong> and both run.</li>
+<li><strong>A name is one word:</strong> letters, digits, dots, dashes and underscores.</li>
+</ul>
+<p>Plugins run where the project&#39;s files are: in the Sidecar and on the Server. The Client runs none; the Server it is connected to does.</p>
+<h2 id="the-moments">The moments</h2>
+<p>A plugin has a procedure for each moment it cares about, found by its name.</p>
+<table>
+<thead>
+<tr>
+<th>Moment</th>
+<th>Before, may refuse</th>
+<th>After, is told</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A plan&#39;s state changes</td>
+<td><code>Function Plan_BeforeStateChange(Plan, FromState, ToState, By)</code></td>
+<td><code>Sub Plan_StateChanged(Plan, FromState, ToState, By)</code></td>
+</tr>
+<tr>
+<td>A thread is resolved</td>
+<td><code>Function Thread_BeforeResolve(Plan, Thread, By)</code></td>
+<td><code>Sub Thread_Resolved(Plan, Thread, By)</code></td>
+</tr>
+<tr>
+<td>A thread comes to wait on a person</td>
+<td></td>
+<td><code>Sub Thread_WaitingOnPerson(Plan, Thread, Person)</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Refusing.</strong> A procedure run before a moment is a <code>Function</code>. The sentence it returns refuses the moment; returning nothing lets it go on. The first plugin that refuses ends the matter.</li>
+<li><strong>Being told.</strong> A procedure run after a moment cannot undo it. Consensus does not wait for it.</li>
+<li><code>By</code> is who asked, as their replies are signed (<code>andre</code>, or <code>Claude-CLI by andre</code> for an agent). <code>Person</code> is the person the thread now waits on.</li>
+<li>Setting a plan to the state it already has is not a state change.</li>
+</ul>
+<h3 id="what-a-procedure-is-handed">What a procedure is handed</h3>
+<p><code>Plan</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Id</code>, <code>Title</code>, <code>State</code>, <code>Revision</code>, <code>Created</code>, <code>Updated</code></td>
+<td>The plan. After a state change, <code>State</code> is the new one.</td>
+</tr>
+<tr>
+<td><code>Threads</code>, <code>Contested</code>, <code>Reopened</code>, <code>Resolved</code>, <code>Applied</code>, <code>Detached</code></td>
+<td>Its count of threads, in all and by status. <code>Resolved</code> counts the ones still to be applied.</td>
+</tr>
+<tr>
+<td><code>Project.Id</code>, <code>Project.Name</code></td>
+<td>Its project.</td>
+</tr>
+</tbody></table>
+<p><code>Thread</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Id</code>, <code>Status</code>, <code>Reopened</code>, <code>Detached</code>, <code>Created</code></td>
+<td>The thread. <code>Status</code> is <code>contested</code> or <code>resolved</code>.</td>
+</tr>
+<tr>
+<td><code>Anchor</code></td>
+<td>The passage it is on; empty for a thread on the whole plan.</td>
+</tr>
+<tr>
+<td><code>By</code>, <code>Text</code></td>
+<td>Who opened it, and their words.</td>
+</tr>
+<tr>
+<td><code>Replies</code></td>
+<td>How many replies it has, the opening one counted.</td>
+</tr>
+<tr>
+<td><code>LastBy</code>, <code>LastText</code></td>
+<td>Who spoke last, and their words.</td>
+</tr>
+</tbody></table>
+<p>All of it is read-only: a script that assigns to a member gets error 440.</p>
+<h2 id="the-scripts">The scripts</h2>
+<ul>
+<li>Every <code>.bas</code> file in the plugin&#39;s folder, and in the folders under it, is loaded into <strong>one program</strong>: a procedure, a class or a public variable of one file is seen by the others. The files are loaded in the order of their names, which matters only for code outside any procedure.</li>
+<li><strong>Two plugins are two programs</strong> and see nothing of each other.</li>
+<li>A program is kept between moments, so a public variable keeps its value until the plugin&#39;s files change or Consensus is restarted.</li>
+<li>A changed file is seen at the next moment. Nothing is restarted.</li>
+<li><code>Debug.Print</code> writes a line to Consensus&#39;s log.</li>
+<li>The language is described in the <a href="https://github.com/mchiver/basic-script/blob/main/docs/language.md">BasicScript reference</a>.</li>
+</ul>
+<h2 id="when-a-script-breaks">When a script breaks</h2>
+<ul>
+<li><strong>Before a moment,</strong> a procedure that fails, or returns something that is not a sentence, refuses the moment. The sentence names the plugin and says how to turn it off.</li>
+<li><strong>After a moment,</strong> a fault is recorded and nothing else happens. The next plugin still runs.</li>
+<li><strong>A named plugin that cannot be loaded</strong> (its folder is not there, it has no <code>plugin.json</code>, a script does not compile) refuses every state change and every resolve until it can, and says why. A guard that is broken does not let everything through.</li>
+<li><strong>Limits.</strong> Each procedure may run a million statements and ten seconds. A script cannot catch either limit.</li>
+</ul>
+<p>To turn a plugin off, take its name out of the list that names it.</p>
+<h2 id="seeing-them">Seeing them</h2>
+<p><strong>Project settings</strong> lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs.</p>
+<p>The same is served by <a href="api.html">the API</a> as <code>GET /api/plugins</code>, and a project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
+<h2 id="what-a-plugin-cannot-do-yet">What a plugin cannot do yet</h2>
+<ul>
+<li><strong>Reach outside.</strong> Files, programs and the internet come with a later version, each act asked of you first.</li>
+<li><strong>Add anything to the page,</strong> or an operation to the API.</li>
+<li><strong>Hand an agent documents to read.</strong></li>
+<li><strong>Take values from whoever installs it,</strong> such as an address or a key.</li>
+</ul>
+
+			</article>
+			<nav class="guide-pager">
+				<a class="guide-previous" href="ways-of-working.html">&larr; Ways of working</a>
+				<a class="guide-next" href="settings.html">Next: Settings and themes &rarr;</a>
+			</nav>
+		</main>
+	</div>
+
+	<footer class="site-footer">
+		<div class="container site-footer-row">
+			<span>Consensus-AI is free software under the MIT license.</span>
+			<nav>
+				<a href="getting-started.html">Guide</a>
+				<a href="features.html">Features</a>
+				<a href="api.html">API</a>
+				<a href="https://github.com/mchiver/consensus-ai">Repository</a>
+			</nav>
+		</div>
+	</footer>
+
+	<div class="lightbox" id="lightbox" hidden><img alt=""><button type="button" class="lightbox-close" title="close">&times;</button></div>
+</body>
+</html>

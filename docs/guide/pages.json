@@ -8,6 +8,7 @@
 	{ "File": "editing.md", "Title": "Editing and revisions" },
 	{ "File": "llm.md", "Title": "Working with an LLM" },
 	{ "File": "ways-of-working.md", "Title": "Ways of working" },
+	{ "File": "plugins.md", "Title": "Plugins" },
 	{ "File": "settings.md", "Title": "Settings and themes" },
 	{ "File": "server.md", "Title": "The Server" },
 	{ "File": "sharing.md", "Title": "Sharing a server" },

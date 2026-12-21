@@ -52,6 +52,14 @@
 - **Packaging you control.** Choose which documents and threads a connection leaves out, give it a prompt of its own, and preview any task's package with its token estimate before it runs.
 - **Nothing committed on its own.** No run branches, commits or pushes; Git stays the owner's. The two Work options a project may switch on are the owner's too: Auto-commit commits the build log you resolve, Git sync pulls before the run and pushes after the commit.
 
+## Plugins
+
+- **Rules and reactions of your own.** A plugin is a folder of small BASIC scripts that Consensus runs when a plan changes state, when a thread is resolved, and when a thread comes to wait on a person. See [Plugins](plugins.html).
+- **Guarded states.** A script can refuse a state change or a resolve before it happens, with a sentence that says why: no plan leaves Draft with a contested thread, say. The page and the API are refused alike.
+- **The project's, or your own.** A plugin kept in the project is a rule for everyone who works on it and travels with the repository; one kept on your machine is yours and runs for every project you open.
+- **Nothing reaches outside.** A script reads what it is handed and can change none of it. It has no files, no programs and no internet, and it is limited in statements and in time.
+- **Shown in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault.
+
 ## Running it
 
 - **Four applications.** Consensus Sidecar opens one local folder, for you and your agent; Consensus Client one project on one Server; Consensus Desktop several projects at a time from one or more Servers; Consensus Server local folders served to the others, for several people; installed and started apart, sharing the page. See [Getting started](getting-started.html).

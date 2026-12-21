@@ -1,0 +1,15 @@
+<div class="plugin-list" ng-if="$ctrl.Loaded">
+	<div class="muted small plugin-none" ng-if="!$ctrl.Plugins.length">None. A plugin is a folder of <code>.consensus/plugins</code> that is named in <code>Plugins</code> of the project's <code>project.json</code>.</div>
+	<div class="plugin" ng-repeat="plugin in $ctrl.Plugins track by plugin.Key" ng-class="{ broken: plugin.Problem }">
+		<div class="plugin-head">
+			<span class="plugin-name">{{ plugin.Title }}</span>
+			<span class="muted small" ng-if="plugin.Version">{{ plugin.Version }}</span>
+			<span class="muted small plugin-whose">{{ plugin.Whose }}</span>
+		</div>
+		<div class="small plugin-description" ng-if="plugin.Description">{{ plugin.Description }}</div>
+		<div class="muted small plugin-does" ng-if="plugin.Does">It {{ plugin.Does }}.</div>
+		<div class="muted small plugin-does" ng-if="!plugin.Does && !plugin.Problem">It has no procedure for any moment.</div>
+		<div class="port-error plugin-problem" ng-if="plugin.Problem">It cannot run: {{ plugin.Problem }}. Until it can, it refuses every state change and every resolve.</div>
+		<div class="small plugin-fault" ng-if="plugin.Fault" title="{{ plugin.FaultAt }}">Last fault: {{ plugin.Fault }}<span ng-if="plugin.FaultWhere"> ({{ plugin.FaultWhere }})</span><span class="muted" ng-if="plugin.FaultCount > 1">, and {{ plugin.FaultCount - 1 }} before it</span></div>
+	</div>
+</div>

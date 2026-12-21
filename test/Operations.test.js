@@ -18,6 +18,7 @@ const ROUTES = [
 	[ 'PUT', '/view', 'write_view' ],
 	[ 'GET', '/interaction', 'read_interaction' ],	// plan Parameters of Interaction, Step 1
 	[ 'PUT', '/interaction', 'write_interaction' ],
+	[ 'GET', '/plugins', 'list_plugins' ],	// plan Plugins, Step 1
 	[ 'PUT', '/plans/:id/personality', 'write_personality' ],
 	[ 'GET', '/settings', 'read_settings' ],
 	[ 'PUT', '/settings', 'write_settings' ],

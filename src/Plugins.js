@@ -1,0 +1,453 @@
+'use strict';
+
+// Plugins - scripts that are run at moments of Consensus (plan Plugins, Step 1). A plugin is one folder that holds
+// plugin.json ({ Name, Description, Version }) and BASIC scripts (.bas, in the folder and the folders under it). Its
+// scripts are compiled into one program by the BasicScript engine (the package basic-script) and run inside this
+// process: a script reaches nothing but what it is handed, and what it is handed it can read and not change.
+//
+// Where a plugin is kept says whose it is, and a plugin runs only when a list names it:
+//   the project's   <project>/.consensus/plugins/<name>/   named in Plugins of the project's project.json
+//   the machine's   <machine>/plugins/<name>/              named in Plugins of <machine>/plugins.json
+// A project's plugins run first, each list in its order. The same name in both places is two plugins, and both run.
+//
+// A moment has a procedure that is run before it, which may refuse it, and one that is run after it, which is told
+// of it. A procedure is found by its name; a plugin has the ones it wants:
+//   StateChange       Plan_BeforeStateChange( Plan, FromState, ToState, By )     Plan_StateChanged( the same )
+//   Resolve           Thread_BeforeResolve( Plan, Thread, By )                   Thread_Resolved( the same )
+//   WaitingOnPerson                                                              Thread_WaitingOnPerson( Plan, Thread, Person )
+// A procedure run before a moment is a Function: the sentence it returns refuses the moment, and returning nothing
+// lets it go on. One that fails, runs too long or returns anything else refuses the moment too, with a sentence that
+// names the plugin and says how to turn it off; so does a named plugin that cannot be loaded (no folder, no
+// plugin.json, a script that does not compile). A procedure run after a moment cannot undo it: its fault is recorded
+// and nothing else happens.
+//
+// A script is limited in the statements it runs and in time (MAX_STEPS, MAX_MS), for each procedure. A changed file
+// is seen at the next moment: the plugin is loaded again.
+//
+//   Plugins( { MachineFolder, Engine?, MaxSteps?, MaxMs?, OnFault?, Log? } ) -> {
+//     List( Project ) -> [ view ] (async): the plugins named for the project and for the machine, in the order they run
+//     Before( Moment, Project, Arguments ) -> null | { Plugin, Place, Sentence, Fault } (async): the first refusal
+//     After( Moment, Project, Arguments ) -> (async) when every procedure has run; never throws
+//     Faults() -> [ fault ]: the newest first }
+//   MachineFolder: the folder of the machine's plugins and their list; null for none
+//   Project: { Id, Name, Path, Plugins: [ name ] }, as the store reads it
+//   Arguments: the values the procedure is called with, plain objects and values; they are handed as data
+//   view = { Name, Place: 'project' | 'machine', Folder, Title, Description, Version, Scripts: [ file ],
+//            Procedures: [ name ], Problem: null | sentence, Faults: [ fault ] }
+//   fault = { At, Plugin, Place, Moment, Procedure, Message, Script, Line }
+
+const FS = require( 'fs' );
+const PATH = require( 'path' );
+
+const HOME_FOLDER = '.consensus';
+const PLUGINS_FOLDER = 'plugins';
+const MACHINE_FILE = 'plugins.json';
+const PLUGIN_FILE = 'plugin.json';
+const SCRIPT_EXTENSION = '.bas';
+const NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+const MAX_STEPS = 1000000;
+const MAX_MS = 10000;
+const FAULTS_KEPT = 50;
+
+const MOMENTS = {
+	StateChange: { Before: 'Plan_BeforeStateChange', After: 'Plan_StateChanged' },
+	Resolve: { Before: 'Thread_BeforeResolve', After: 'Thread_Resolved' },
+	WaitingOnPerson: { Before: null, After: 'Thread_WaitingOnPerson' },
+};
+
+
+//---------------------------------------------------------------------
+// ValidName: a plugin's name is its folder's, one word of letters, digits, dots, dashes and underscores.
+
+function ValidName( Name )
+{
+	return typeof Name === 'string' && NAME_PATTERN.test( Name ) && !Name.includes( '..' );
+}
+
+
+// The names a list holds: the valid ones, each once, in order.
+function clean_names( names )
+{
+	let clean = [];
+	for ( let name of ( Array.isArray( names ) ? names : [] ) )
+	{
+		if ( ValidName( name ) && !clean.includes( name ) )
+		{
+			clean.push( name );
+		}
+	}
+	return clean;
+}
+
+
+// The script files of a folder and the folders under it, each relative with forward slashes, in the order of their names.
+function script_files( folder )
+{
+	let found = [];
+	function walk( relative )
+	{
+		let entries = FS.readdirSync( PATH.join( folder, relative ), { withFileTypes: true } );
+		for ( let entry of entries )
+		{
+			let inner = relative ? relative + '/' + entry.name : entry.name;
+			if ( entry.isDirectory() )
+			{
+				walk( inner );
+			}
+			else if ( entry.isFile() && entry.name.toLowerCase().endsWith( SCRIPT_EXTENSION ) )
+			{
+				found.push( inner );
+			}
+		}
+	}
+	walk( '' );
+	found.sort( function ( left, right )
+	{
+		let a = left.toLowerCase();
+		let b = right.toLowerCase();
+		return ( a < b ) ? -1 : ( ( a > b ) ? 1 : 0 );
+	} );
+	return found;
+}
+
+
+// What a folder's files are right now: a change of any is a change of this text.
+function signature_of( folder, files )
+{
+	let parts = [];
+	for ( let file of [ PLUGIN_FILE ].concat( files ) )
+	{
+		let stat = FS.statSync( PATH.join( folder, file ) );
+		parts.push( file + ':' + stat.size + ':' + stat.mtimeMs );
+	}
+	return parts.join( '|' );
+}
+
+
+//---------------------------------------------------------------------
+
+function Plugins( Options )
+{
+	let options = Options || {};
+	let engine = options.Engine || require( 'basic-script' );
+	let machine_folder = options.MachineFolder ? PATH.resolve( String( options.MachineFolder ) ) : null;
+	let max_steps = options.MaxSteps || MAX_STEPS;
+	let max_ms = options.MaxMs || MAX_MS;
+	let on_fault = ( typeof options.OnFault === 'function' ) ? options.OnFault : null;
+	let log = ( typeof options.Log === 'function' ) ? options.Log : function () {};
+	let loaded = new Map();		// folder -> { Signature, Plugin }
+	let faults = [];
+
+
+	// The names the machine's list holds; none when there is no machine folder, no file, or a file that cannot be read.
+	function machine_names()
+	{
+		if ( !machine_folder )
+		{
+			return [];
+		}
+		try
+		{
+			let file = JSON.parse( FS.readFileSync( PATH.join( machine_folder, MACHINE_FILE ), 'utf8' ) );
+			return clean_names( file ? file.Plugins : null );
+		}
+		catch ( error )
+		{
+			return [];
+		}
+	}
+
+
+	// Where the plugins named for a project are, in the order they run: the project's, then the machine's.
+	function places( Project )
+	{
+		let found = [];
+		if ( Project && Project.Path )
+		{
+			for ( let name of clean_names( Project.Plugins ) )
+			{
+				found.push( { Name: name, Place: 'project', Folder: PATH.join( Project.Path, HOME_FOLDER, PLUGINS_FOLDER, name ) } );
+			}
+		}
+		for ( let name of machine_names() )
+		{
+			found.push( { Name: name, Place: 'machine', Folder: PATH.join( machine_folder, PLUGINS_FOLDER, name ) } );
+		}
+		return found;
+	}
+
+
+	// How a plugin is turned off, for the sentence of a refusal.
+	function turn_off( place )
+	{
+		if ( place.Place === 'project' )
+		{
+			return 'To turn it off, take "' + place.Name + '" out of Plugins in the project\'s ' + HOME_FOLDER + '/project.json.';
+		}
+		return 'To turn it off, take "' + place.Name + '" out of Plugins in ' + PATH.join( machine_folder, MACHINE_FILE ) + '.';
+	}
+
+
+	function record_fault( place, moment, procedure, message, script, line )
+	{
+		let fault = { At: new Date().toISOString(), Plugin: place.Name, Place: place.Place, Moment: moment, Procedure: procedure, Message: message, Script: script || null, Line: line || null };
+		faults.unshift( fault );
+		faults.length = Math.min( faults.length, FAULTS_KEPT );
+		log( 'plugin ' + place.Name + ' (' + place.Place + '): ' + message + ( script ? ' (' + script + ( line ? ', line ' + line : '' ) + ')' : '' ) );
+		if ( on_fault )
+		{
+			on_fault( fault );
+		}
+		return fault;
+	}
+
+
+	// What went wrong in a script, as one sentence and where.
+	function describe( error )
+	{
+		if ( error instanceof engine.CompileError )
+		{
+			let first = ( error.errors && error.errors[ 0 ] ) || {};
+			return { Message: 'does not compile: ' + ( first.message || error.message ), Script: error.script || first.script || null, Line: first.line || null };
+		}
+		if ( error instanceof engine.RuntimeError )
+		{
+			return { Message: 'error ' + error.number + ': ' + error.message, Script: error.script || null, Line: error.line || null };
+		}
+		return { Message: String( ( error && error.message ) || error ), Script: null, Line: null };
+	}
+
+
+	// One plugin read from its folder and compiled: { Name, Place, Folder, Title, Description, Version, Scripts,
+	// Runtime, Problem }. Problem says why it cannot run; Runtime is then null.
+	async function build( place )
+	{
+		let plugin = { Name: place.Name, Place: place.Place, Folder: place.Folder, Title: place.Name, Description: '', Version: '', Scripts: [], Runtime: null, Problem: null };
+		let about = null;
+		try
+		{
+			about = JSON.parse( FS.readFileSync( PATH.join( place.Folder, PLUGIN_FILE ), 'utf8' ) );
+		}
+		catch ( error )
+		{
+			plugin.Problem = FS.existsSync( place.Folder ) ? ( PLUGIN_FILE + ' is missing or cannot be read' ) : 'its folder is not there';
+			return plugin;
+		}
+		if ( !about || typeof about !== 'object' || typeof about.Name !== 'string' || !about.Name.trim() )
+		{
+			plugin.Problem = PLUGIN_FILE + ' has no Name';
+			return plugin;
+		}
+		plugin.Title = about.Name.trim();
+		plugin.Description = ( typeof about.Description === 'string' ) ? about.Description : '';
+		plugin.Version = ( typeof about.Version === 'string' ) ? about.Version : '';
+		plugin.Scripts = script_files( place.Folder );
+		let runtime = new engine.Runtime( {
+			maxSteps: max_steps,
+			maxMs: max_ms,
+			host: { print: function ( line ) { log( 'plugin ' + place.Name + ': ' + line ); } },
+		} );
+		let current = null;
+		try
+		{
+			for ( let file of plugin.Scripts )
+			{
+				current = file;
+				runtime.load( engine.compile( FS.readFileSync( PATH.join( place.Folder, file ), 'utf8' ), { name: file } ) );
+			}
+			current = null;
+			await runtime.run();
+		}
+		catch ( error )
+		{
+			let what = describe( error );
+			plugin.Problem = ( what.Script || current || 'a script' ) + ( what.Line ? ', line ' + what.Line : '' ) + ' ' + what.Message;
+			record_fault( place, 'load', null, what.Message, what.Script || current, what.Line );
+			return plugin;
+		}
+		plugin.Runtime = runtime;
+		return plugin;
+	}
+
+
+	// The plugin of a place, built when it is new or its files changed since it was built.
+	async function load( place )
+	{
+		let signature = 'none';
+		try
+		{
+			signature = signature_of( place.Folder, script_files( place.Folder ) );
+		}
+		catch ( error )
+		{
+			signature = 'unreadable';
+		}
+		let held = loaded.get( place.Folder );
+		if ( held && held.Signature === signature && held.Plugin.Place === place.Place )
+		{
+			return held.Plugin;
+		}
+		let plugin = await build( place );
+		loaded.set( place.Folder, { Signature: signature, Plugin: plugin } );
+		return plugin;
+	}
+
+
+	function procedures_of( plugin )
+	{
+		let names = [];
+		if ( !plugin.Runtime )
+		{
+			return names;
+		}
+		for ( let moment of Object.keys( MOMENTS ) )
+		{
+			for ( let side of [ 'Before', 'After' ] )
+			{
+				let name = MOMENTS[ moment ][ side ];
+				if ( name && plugin.Runtime.has( name ) )
+				{
+					names.push( name );
+				}
+			}
+		}
+		return names;
+	}
+
+
+	async function List( Project )
+	{
+		let views = [];
+		for ( let place of places( Project ) )
+		{
+			let plugin = await load( place );
+			views.push( {
+				Name: plugin.Name,
+				Place: plugin.Place,
+				Folder: plugin.Folder,
+				Title: plugin.Title,
+				Description: plugin.Description,
+				Version: plugin.Version,
+				Scripts: plugin.Scripts.slice(),
+				Procedures: procedures_of( plugin ),
+				Problem: plugin.Problem,
+				Faults: faults.filter( function ( fault ) { return fault.Plugin === plugin.Name && fault.Place === plugin.Place; } ),
+			} );
+		}
+		return views;
+	}
+
+
+	// The values a procedure is called with, each handed as data: read, never changed, and nothing in it to call.
+	function handed( Arguments )
+	{
+		return ( Array.isArray( Arguments ) ? Arguments : [] ).map( function ( value ) { return engine.data( value ); } );
+	}
+
+
+	// Before a moment: every plugin's procedure in order, until one refuses. Returns the refusal, or null.
+	async function Before( Moment, Project, Arguments )
+	{
+		let procedure = MOMENTS[ Moment ] ? MOMENTS[ Moment ].Before : null;
+		if ( !procedure )
+		{
+			return null;
+		}
+		for ( let place of places( Project ) )
+		{
+			let plugin = await load( place );
+			if ( !plugin.Runtime )
+			{
+				return { Plugin: place.Name, Place: place.Place, Fault: true, Sentence: 'The plugin "' + place.Name + '" could not be loaded (' + plugin.Problem + '), so it refuses this. ' + turn_off( place ) };
+			}
+			if ( !plugin.Runtime.has( procedure ) )
+			{
+				continue;
+			}
+			let answer;
+			try
+			{
+				answer = await plugin.Runtime.call( procedure, handed( Arguments ) );
+			}
+			catch ( error )
+			{
+				let what = describe( error );
+				record_fault( place, Moment, procedure, what.Message, what.Script, what.Line );
+				return { Plugin: place.Name, Place: place.Place, Fault: true, Sentence: 'The plugin "' + place.Name + '" failed (' + what.Message + '), so it refuses this. ' + turn_off( place ) };
+			}
+			if ( typeof answer === 'string' && answer.trim() )
+			{
+				return { Plugin: place.Name, Place: place.Place, Fault: false, Sentence: answer.trim() };
+			}
+			if ( answer !== undefined && answer !== null && answer !== false && typeof answer !== 'string' )
+			{
+				let message = procedure + ' returned something that is not a sentence';
+				record_fault( place, Moment, procedure, message, null, null );
+				return { Plugin: place.Name, Place: place.Place, Fault: true, Sentence: 'The plugin "' + place.Name + '" failed (' + message + '), so it refuses this. ' + turn_off( place ) };
+			}
+		}
+		return null;
+	}
+
+
+	// After a moment: every plugin's procedure in order. A fault is recorded and the next one still runs.
+	async function After( Moment, Project, Arguments )
+	{
+		let procedure = MOMENTS[ Moment ] ? MOMENTS[ Moment ].After : null;
+		if ( !procedure )
+		{
+			return;
+		}
+		try
+		{
+			for ( let place of places( Project ) )
+			{
+				let plugin = await load( place );
+				if ( !plugin.Runtime || !plugin.Runtime.has( procedure ) )
+				{
+					continue;
+				}
+				try
+				{
+					await plugin.Runtime.call( procedure, handed( Arguments ) );
+				}
+				catch ( error )
+				{
+					let what = describe( error );
+					record_fault( place, Moment, procedure, what.Message, what.Script, what.Line );
+				}
+			}
+		}
+		catch ( error )
+		{
+			log( 'plugins: ' + String( ( error && error.message ) || error ) );
+		}
+	}
+
+
+	function Faults()
+	{
+		return faults.slice();
+	}
+
+
+	return {
+		List: List,
+		Before: Before,
+		After: After,
+		Faults: Faults,
+	};
+}
+
+
+module.exports = {
+	MOMENTS: MOMENTS,
+	MACHINE_FILE: MACHINE_FILE,
+	PLUGIN_FILE: PLUGIN_FILE,
+	PLUGINS_FOLDER: PLUGINS_FOLDER,
+	MAX_STEPS: MAX_STEPS,
+	MAX_MS: MAX_MS,
+	ValidName: ValidName,
+	Plugins: Plugins,
+};

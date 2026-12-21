@@ -29,6 +29,10 @@
 // Plan Tool calls only, Step 3: a connection of a kind the Server does not run (claude-cli) is removed from the
 // settings when they are read, each named on the log; a project that had chosen it has none chosen. No run token is
 // made any more: the runs are the tool loop, their tools performed inside the Server (Runner.Attach, from Api.js).
+// Plan Plugins, Step 1: the plugins (Plugins.js) are run by the operations at their moments. The machine's plugins and
+// their list are in MachineFolder: the option, else the config folder; a server that is handed its Settings (the
+// Sidecar app, whose config folder is the project's own .consensus) has none unless the option names the folder.
+// A plugin's fault goes out over the events ({ Kind: 'plugin' }) and onto the log.
 
 const PATH = require( 'path' );
 const OS = require( 'os' );
@@ -51,6 +55,7 @@ const HOST = require( './Host.js' );
 const ROLES = require( './Roles.js' );
 const LICENSE = require( './License.js' );
 const GATE = require( './Gate.js' );
+const PLUGINS = require( './Plugins.js' );
 
 const DEFAULT_PORT = 3500;
 const DEFAULT_CONFIG = PATH.join( OS.homedir(), '.consensus' );
@@ -182,6 +187,12 @@ async function Start( Options )
 		await gate.Check();
 	}
 	let git = GIT.Git();
+	let machine_folder = ( options.MachineFolder !== undefined ) ? options.MachineFolder : ( given ? null : store.Folder );
+	let plugins = PLUGINS.Plugins( {
+		MachineFolder: machine_folder,
+		Log: function ( line ) { console.log( line ); },
+		OnFault: function ( fault ) { events.Send( { Kind: 'plugin', Plugin: fault.Plugin, Place: fault.Place } ); },
+	} );
 	let runner = RUNNER.Runner( { Store: store, Settings: settings, Runs: runs, Users: users, Git: git } );
 	if ( project && typeof options.Activate === 'function' )
 	{
@@ -192,7 +203,7 @@ async function Start( Options )
 			response.json( { Ok: true } );
 		} );
 	}
-	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
+	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
 	// The instructions of a one-project server name the project's switches of interaction (plan Parameters of
 	// Interaction, Step 2), which change while it runs: the project read at the start is brought up to date first.
 	app.get( '/instructions', async function ( request, response, next )
@@ -316,6 +327,7 @@ async function Start( Options )
 		Events: events,
 		Runs: runs,
 		Runner: runner,
+		Plugins: plugins,
 		Close: Close,
 	};
 }

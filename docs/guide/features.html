@@ -38,6 +38,7 @@
 				<a class="guide-link" href="editing.html">Editing and revisions</a>
 				<a class="guide-link" href="llm.html">Working with an LLM</a>
 				<a class="guide-link" href="ways-of-working.html">Ways of working</a>
+				<a class="guide-link" href="plugins.html">Plugins</a>
 				<a class="guide-link" href="settings.html">Settings and themes</a>
 				<a class="guide-link" href="server.html">The Server</a>
 				<a class="guide-link" href="sharing.html">Sharing a server</a>
@@ -99,6 +100,14 @@
 <li><strong>Tool calls, never tokens.</strong> Every run gets file tools over the project&#39;s folder, held to its Include and Exclude lists, and Consensus tools for reading plans, replying and applying, each set held to the task&#39;s Writes. The server carries out every call itself, as the person who pressed, so no token reaches a model, a prompt or a run&#39;s record.</li>
 <li><strong>Packaging you control.</strong> Choose which documents and threads a connection leaves out, give it a prompt of its own, and preview any task&#39;s package with its token estimate before it runs.</li>
 <li><strong>Nothing committed on its own.</strong> No run branches, commits or pushes; Git stays the owner&#39;s. The two Work options a project may switch on are the owner&#39;s too: Auto-commit commits the build log you resolve, Git sync pulls before the run and pushes after the commit.</li>
+</ul>
+<h2 id="plugins">Plugins</h2>
+<ul>
+<li><strong>Rules and reactions of your own.</strong> A plugin is a folder of small BASIC scripts that Consensus runs when a plan changes state, when a thread is resolved, and when a thread comes to wait on a person. See <a href="plugins.html">Plugins</a>.</li>
+<li><strong>Guarded states.</strong> A script can refuse a state change or a resolve before it happens, with a sentence that says why: no plan leaves Draft with a contested thread, say. The page and the API are refused alike.</li>
+<li><strong>The project&#39;s, or your own.</strong> A plugin kept in the project is a rule for everyone who works on it and travels with the repository; one kept on your machine is yours and runs for every project you open.</li>
+<li><strong>Nothing reaches outside.</strong> A script reads what it is handed and can change none of it. It has no files, no programs and no internet, and it is limited in statements and in time.</li>
+<li><strong>Shown in the settings.</strong> Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault.</li>
 </ul>
 <h2 id="running-it">Running it</h2>
 <ul>

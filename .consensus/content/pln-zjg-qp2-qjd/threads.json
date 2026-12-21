@@ -1,0 +1,302 @@
+[
+	{
+		"Id": "thr-a3c-e70-6k7",
+		"Anchor": {
+			"Text": "As a package taken straight from the git repository, at a version",
+			"Prefix": " line. How a codebase takes it. ",
+			"Suffix": ": one line in its package.json. "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T08:16:18.697Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T08:25:33.324Z",
+			"Revision": 3,
+			"RevisionId": "rev-oi5-vqo-9xa",
+			"Outcome": "A, as the owner answered: a codebase takes the engine as a package straight from the git repository, at a version. Consensus requires it; WebStarter copies it into its vendor folder with the step it has. It went in under What changes so that it stands alone; the question left the list."
+		},
+		"Created": "2026-12-20T07:42:57.666Z",
+		"Replies": [
+			{
+				"Id": "rep-wgg-wd8-qo4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:42:57.666Z",
+				"Text": "**Question.** How does a codebase get the engine's files?\n\n**Choices.**\n\n- A. As a package taken straight from the git repository, at a version: one line in `package.json`. Consensus then requires it. WebStarter copies the files into its `vendor` folder with the step it already has for AngularJS and Bootstrap.\n- B. As a git submodule in each codebase.\n- C. Published to the npm registry, and taken as any package is.\n\n**Weight.** Medium. Moving between A and C later is one line in each codebase.\n\n**Detail.** WebStarter runs with no build step and without npm, so the files have to be in its own tree. It already has that for its libraries: `npm run vendor` copies them from `node_modules` into `vendor`, and the copies are committed. A uses that as it is. A also needs nothing published and works while the repository is private. B puts the files in the tree with no npm at all, but every clone has to be made with its submodules, and the installers of Consensus have to be taught to pack them. C is what a stranger expects, and needs a name on the registry and a release each time.\n\n**Recommendation.** A.\n\n**This is wrong if:** you want other people to install the engine now. Then C, and the licence comes first."
+			},
+			{
+				"Id": "rep-p2i-i3q-zjo",
+				"By": "andre@cube12",
+				"At": "2026-12-20T08:16:18.697Z",
+				"Text": "A is good"
+			}
+		]
+	},
+	{
+		"Id": "thr-9l6-qj5-890",
+		"Anchor": {
+			"Text": "The nine files of the engine move, and nothing else.",
+			"Prefix": "dependency. The language alone. ",
+			"Suffix": " The five editor files, design a"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T08:21:10.666Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T08:25:33.355Z",
+			"Revision": 4,
+			"RevisionId": "rev-m2o-2pb-1q8",
+			"Outcome": "A, as the owner answered: all fourteen files move, as two parts, and the language stays usable on its own. The owner added a direction that goes beyond the five files: the repository is to include a form designer, and WebStarter is to become a thin skeleton that loads the language and shows pages. The line records it in the owner's words. How much of the designer moves in this plan is not settled by this thread; it is asked as a new thread on the line. The question left the list."
+		},
+		"Created": "2026-12-20T07:42:57.677Z",
+		"Replies": [
+			{
+				"Id": "rep-f3r-vzt-gsn",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:42:57.677Z",
+				"Text": "**Question.** Do the five editor files move with the engine?\n\n**Choices.**\n\n- A. All fourteen files move, as two parts: the engine (nine files) and the editor part (five). A host that only runs scripts loads the nine.\n- B. Only the nine move. The editor files stay in WebStarter.\n- C. The nine and four move. `design`, which is for the form designer alone, stays in WebStarter.\n\n**Weight.** Medium. Moving them later is a second migration.\n\n**Detail.** The editor files read the engine's tokens and its lists of words, so they change whenever the language changes. Left in WebStarter, they would lean on the inside of a package in another repository. Consensus has an editor too, and could use them later to complete and check a plugin's script as it is written. `design` changes Page and Control blocks. Those blocks are part of the language the engine reads, though WebStarter is the only one that draws forms.\n\n**Recommendation.** A. What knows the language stays with the language.\n\n**This is wrong if:** you see `basic-script` as a runtime and nothing more, kept as small as it can be. Then B."
+			},
+			{
+				"Id": "rep-0cd-v1o-qq6",
+				"By": "andre@cube12",
+				"At": "2026-12-20T08:21:10.666Z",
+				"Text": "A. The basic-script repo should include a form designer. The core basic language should still be accessible on its own. This leaves WebStarter as a thin skeleton which loads the language and shows pages."
+			}
+		]
+	},
+	{
+		"Id": "thr-9ry-31e-n6x",
+		"Anchor": {
+			"Text": "Three objects",
+			"Prefix": "net is no part of the language. ",
+			"Suffix": ", Files, Programs and Web, are k"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T08:22:18.344Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T08:25:33.394Z",
+			"Revision": 5,
+			"RevisionId": "rev-vwh-7ij-j8s",
+			"Outcome": "A, as the owner answered: a script reaches outside through three objects, Files, Programs and Web. Item 4 of what is missing now shows them, and says that Visual Basic's own file statements stay refused. The question left the list."
+		},
+		"Created": "2026-12-20T07:42:57.689Z",
+		"Replies": [
+			{
+				"Id": "rep-xj5-hwh-rko",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:42:57.689Z",
+				"Text": "**Question.** How does a script reach a file, a program or a web address?\n\n**Choices.**\n\n- A. Through three objects:\n\n  ```vb\n  text = Files.Read(\"notes.txt\")\n  Files.Write \"notes.txt\", text\n  result = Programs.Run(\"git status\")\n  page = Web.Get(\"https://example.com/\")\n  Web.Post \"https://example.com/hook\", text\n  ```\n\n- B. Through Visual Basic's own statements where it has them (`Open`, `Print #`, `Line Input #`, `Close`, `Kill`, `MkDir`, `FileCopy`, `Shell`), and an object for the web alone.\n- C. Both.\n\n**Weight.** Medium, and hard to undo: scripts are written against it.\n\n**Detail.** The engine refuses Visual Basic's file statements today, on purpose, each with a message. B is what someone who wrote VB5 expects, and it is the most work: file numbers, and each statement in the parser and the machine. VB5 has nothing for the web, and its `Shell` cannot read what a program printed. A is small, has one shape for all three, and each call is one act that the gate can name to the person.\n\n**Recommendation.** A.\n\n**This is wrong if:** running Visual Basic code that already exists, unchanged, matters to you. Then B is worth its work."
+			},
+			{
+				"Id": "rep-w0a-crh-524",
+				"By": "andre@cube12",
+				"At": "2026-12-20T08:22:18.344Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-yfj-qy8-n40",
+		"Anchor": {
+			"Text": "The engine is called BasicScript in code and in its messages",
+			"Prefix": "hread on this line. A new name. ",
+			"Suffix": ", in place of WSBasic and \"WebSt"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T08:24:10.441Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T08:25:33.433Z",
+			"Revision": 6,
+			"RevisionId": "rev-jjt-qwi-gex",
+			"Outcome": "A, as the owner answered: the engine is called BasicScript in code and in its messages. It went in under What changes so that it stands alone, and step 1 says the tests pass first with the files unchanged and then under the new name. The section of questions, now empty, was removed."
+		},
+		"Created": "2026-12-20T07:42:57.701Z",
+		"Replies": [
+			{
+				"Id": "rep-wvm-m4h-pk7",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:42:57.701Z",
+				"Text": "**Question.** What is the engine called in code and in its messages? Today it is `WSBasic`, and it calls itself \"WebStarter BASIC\".\n\n**Choices.**\n\n- A. `BasicScript`, everywhere, changed now while WebStarter is its only user.\n- B. `WSBasic` stays.\n- C. Another name. Say which.\n\n**Weight.** Small today, and larger with every codebase that uses it.\n\n**Detail.** The name is in every file of the engine, in its error texts, in its documents, and in three plugins of WebStarter. Under A it is changed in step 1, after the tests have passed unchanged, as a commit of its own, so that WebStarter changes once, in step 2. A plugin writer in Consensus would otherwise read \"WebStarter BASIC\" in an error and wonder what WebStarter is.\n\n**Recommendation.** A.\n\n**This is wrong if:** you would rather not touch every file for a name."
+			},
+			{
+				"Id": "rep-gbi-e4f-w02",
+				"By": "andre@cube12",
+				"At": "2026-12-20T08:24:10.441Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-36u-o29-uh3",
+		"Anchor": {
+			"Text": "The nine files of the engine move, and nothing else.",
+			"Prefix": "dependency. The language alone. ",
+			"Suffix": " The five editor files, design a"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T08:40:46.925Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T08:41:17.852Z",
+			"Revision": 7,
+			"RevisionId": "rev-zyu-the-3bu",
+			"Outcome": "The owner changed their mind in the thread: no designer components, the pure language for now, and perhaps a studio as a project of its own later. Resolved with no reply, which takes the wording of my last reply: the nine files of the engine move and nothing else; the five editor files stay in WebStarter with their tests. The line Two parts, applied from the thread before this one, became The language alone, so that thread's outcome is taken back in part. In the same revision: step 2 and the line on WebStarter say the five files stay; Not in this plan names forms, a designer and a studio."
+		},
+		"Created": "2026-12-20T08:25:33.449Z",
+		"Replies": [
+			{
+				"Id": "rep-sbx-azq-iph",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T08:25:33.449Z",
+				"Text": "**Question.** You wrote that the repository should include a form designer, and that WebStarter becomes a thin skeleton. How much of the designer moves in this plan?\n\n**Choices.**\n\n- A. What already moves: the part that reads a form from its text and works out what to change (`design`). The designer's screen stays in WebStarter's Studio for now, and moving it is a plan of its own.\n- B. The designer's screen as well: the form view, the toolbox, the properties and the outline, about 1,500 lines of the Studio. They move in this plan and are made to work without WebStarter.\n- C. Further still: the forms themselves move too, the controls and how they are drawn. `basic-script` is then the language, its forms and their designer, and WebStarter keeps the shell, storage and settings.\n\n**Weight.** Large.\n\n**Detail.** The designer's screen is a plugin of WebStarter today. Its four parts are WebStarter controls, and it draws a form by running the application in a frame, with WebStarter's kernel, its controls and AngularJS. To stand alone (B) it needs a way of its own to draw a form, or a host that hands it one, and that interface does not exist yet. C is where \"a thin skeleton\" leads, and the controls and their drawing are most of what WebStarter is. Both are designs of their own, and the Plugins plan needs neither.\n\n**Recommendation.** A in this plan, and a plan of its own for B or C after step 2. By then the engine stands alone, and what a designer needs from its host can be seen.\n\n**This is wrong if:** the thin WebStarter is what you want this migration to deliver. Then B or C comes before steps 3 and 4, and what Plugins needs comes later."
+			},
+			{
+				"Id": "rep-ou0-vq2-xg4",
+				"By": "andre@cube12",
+				"At": "2026-12-20T08:28:20.703Z",
+				"Text": "it doesnt have to be a full development environment, but it should contain enough to open a `.bas` file and do some form building. All the builtin controls (e.g. button, panel, etc.) should be available as well."
+			},
+			{
+				"Id": "rep-96g-yz0-dje",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T08:29:13.646Z",
+				"Text": "**What I understand.** `basic-script` is to be enough, by itself, to open a `.bas` file, draw its forms and build on them, with every built-in control there. It is not to be a development environment. That is my choice C with a small designer in place of the whole Studio.\n\n**What that moves out of WebStarter,** as I read its code:\n\n- **The forms:** what a control is (`core/controls.js`, `core/place.js`), how controls are drawn (`core/ui.js`, with AngularJS and Bootstrap), and the built-in controls (`page.forms`, `page.layout`, `page.grid`), about 3,700 lines.\n- **The join between the language and the forms:** the part of `script.basic` that turns a Page or Control block into controls and binds their events.\n- **A designer:** the form view, the toolbox, the properties and the outline, which today are a plugin of the Studio and draw through the Dev server.\n\nAll of these are built on WebStarter's kernel today: a control type is something a WebStarter plugin contributes. So the move is also a cut, between the forms and the kernel, and where that cut falls has to be designed against the code. I have not done that, and would not guess it here.\n\n**The wording I would apply,** in place of the sentences about your direction:\n\n> **Four parts.** `basic-script` holds four parts, and each can be used without the ones after it:\n>\n> 1. **The language:** the engine, nine files, with no dependency. A host that only runs scripts, as Consensus does, loads this alone.\n> 2. **The editor part:** five files that say what an editor can tell about a program.\n> 3. **The forms:** what a control is, how controls are drawn, and every built-in control. It needs AngularJS and Bootstrap in the page.\n> 4. **A designer:** enough to open a `.bas` file, draw its forms and build on them, with a toolbox, the properties and an outline. It is not a development environment: projects, running, and exporting stay WebStarter's.\n>\n> WebStarter is then a thin skeleton: it loads the language and the forms from `basic-script` and shows pages, and keeps its shell, its kernel, storage, settings and the Studio.\n\nParts 1 and 2 are steps 1 and 2 as written. Parts 3 and 4 become two more steps, each designed as a Subplan of its own when it is reached.\n\n**One question left: the order.**\n\n- A. Steps 1 to 4 as they are, then the forms (5), then the designer (6). What Plugins needs comes first.\n- B. Steps 1 and 2, then the forms and the designer, then the limits and the access. The thin WebStarter comes first, and Plugins waits for it.\n\n**Weight.** Medium, and easy to change before step 3 begins.\n\n**Recommendation.** A. Steps 3 and 4 touch the language alone and are small beside the forms. Under B, Consensus waits on the largest and least certain piece for something it does not use.\n\n**This is wrong if:** WebStarter is where you mean to work next, and plugins in Consensus can wait."
+			},
+			{
+				"Id": "rep-27p-9fe-3gs",
+				"By": "andre@cube12",
+				"At": "2026-12-20T08:35:02.197Z",
+				"Text": "i changed my mind. we should **NOT** include the designer components. just the pure language for now. i think we might build a \"studio\" in a future project."
+			},
+			{
+				"Id": "rep-5ig-zm4-25w",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T08:35:50.005Z",
+				"Text": "**Understood: the pure language, and nothing of the designer.** No forms, no designer, no studio in `basic-script`. That also takes back part of what was applied on the thread before this one, where all fourteen files were to move.\n\n**How I read \"pure language\":** the nine files of the engine move, and the five editor files stay in WebStarter. One of the five is the designer's (`design`), and the other four are built for an editor, which a studio would bring with it.\n\nI checked that this cut holds. The five use six functions of the engine and nothing of its inside: `lex`, `parse`, `compile`, `builtins`, `keywords` and `isKeyword`. So they can stay behind and use the package as any other user would.\n\n**The wording I will apply,** in place of the line \"Two parts\":\n\n> **The language alone.** The nine files of the engine move, and nothing else. The five editor files, `design` among them, stay in WebStarter with their tests, until a studio is built as a project of its own. They use six functions of the engine (`lex`, `parse`, `compile`, `builtins`, `keywords`, `isKeyword`) and what those return, so the package counts these as part of what it offers and does not change them lightly. Page and Control blocks remain part of the language, since the engine reads them. What draws them stays in WebStarter.\n\nAnd with it:\n\n- Step 2 removes the nine files from WebStarter's `lang/basic`; the five stay there.\n- Under \"Not in this plan\": forms, a designer and a studio, which may be a project of its own later.\n\n**Weight.** Small: the decision is yours and made, and this is its wording. Resolve with no reply to take it.\n\n**This is wrong if:** by \"pure language\" you meant the four editor files to come along and only `design` to stay. Say so and I change the line."
+			}
+		]
+	},
+	{
+		"Id": "thr-n9r-dui-6xr",
+		"Anchor": {
+			"Text": "The package hands over the conformance programs too",
+			"Prefix": "ts are no longer in WebStarter. ",
+			"Suffix": ", the programs alone without wha"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T10:48:56.877Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T10:49:41.386Z",
+			"Revision": 12,
+			"RevisionId": "rev-c5g-hsa-t6i",
+			"Outcome": "A, the owner's reply: the package hands the conformance programs over, the programs alone, and WebStarter reads them from the package and keeps no copy. The line under Decided by the agent says so, and the line on what a codebase gets names the programs."
+		},
+		"Created": "2026-12-20T09:58:19.144Z",
+		"Replies": [
+			{
+				"Id": "rep-rlh-wap-r8q",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T09:58:19.144Z",
+				"Text": "**Question.** Where should the 1,275 conformance programs live, now that two codebases use them?\n\n**Choices.**\n\n- **A.** The package hands the programs over too. WebStarter reads them from the package, and its copy goes.\n- **B.** WebStarter keeps its own copy, as it does now.\n- **C.** WebStarter's formatter test uses a smaller set of scripts of its own, and its copy goes.\n\n**Weight.** Small. Any of the three can be changed later in an hour.\n\n**Detail.** After the move began, a commit of yours in WebStarter (71f5fdd, 18 December) added a test that lays out every conformance program with the code formatter and checks that each still does the same. So WebStarter needs the programs, and step 2 left its copy in `tests/basic/conformance`. The package hands over no tests today. The programs alone are 1,275 files and 387 KB; with what each must print, 3,043 files and 441 KB. With A, Consensus gets those files in its `node_modules` as well, where nothing reads them. With B, the two copies drift when the engine gains programs. With C, the formatter is tested on fewer scripts.\n\n**Recommendation.** A, the programs alone. One copy, and anything built on the language later (a studio, another formatter) has a body of real scripts to test against.\n\n**This is wrong if:** you would rather Consensus did not carry 1,275 files it never reads."
+			},
+			{
+				"Id": "rep-v20-ozf-v62",
+				"By": "andre@cube12",
+				"At": "2026-12-20T10:48:56.877Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-va9-usm-zea",
+		"Anchor": {
+			"Text": "are kept in a repository of their own",
+			"Prefix": "jects, Files, Programs and Web, ",
+			"Suffix": ", basic-script-access, which a h"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T19:34:16.320Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T19:35:08.141Z",
+			"Revision": 15,
+			"RevisionId": "rev-1qu-vcw-oz4",
+			"Outcome": "The access objects move to a repository of their own, basic-script-access. The engine keeps only the carrying of the question, has no gate when the host gives none, is MIT, and becomes 1.2.0."
+		},
+		"Created": "2026-12-20T18:46:38.794Z",
+		"Replies": [
+			{
+				"Id": "rep-o3e-k51-63y",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T18:46:38.794Z",
+				"Text": "**Question.** You wrote on the Plugins plan that the access objects were meant to live in the host application, that `basic-script` should be the language engine with a notification mechanism, and that without a gate every command proceeds. Is this the change you want built?\n\n**What I would do.**\n- Remove the folder `access` from `basic-script`, with its tests, its browser page and scenario, and its parts of the readme and the reference. `Files`, `Programs` and `Web` are then no part of the language or of the package.\n- Keep the notification in the engine: `runtime.ask( kind, target )`, which a host's own object calls before it acts, and `host.allow( act )`, which is told the kind, the target, the script and the line. A no is still error 70, and the wait for the answer still does not count against the limit of time.\n- Turn the rule for a missing gate around: a host that gives no `allow` has no gate, and `ask` lets everything proceed. Today it refuses everything.\n- Rewrite items 4 and 5 of this plan to say so.\n- Set the licence to MIT (already in the working tree).\n\n**Choices.**\n- **A. Yes, as listed,** released as version 2.0.0, since 1.1.0 offered the objects and this takes them away.\n- **B. Yes, as listed, but as 1.2.0.** Nobody uses 1.1.0's objects: WebStarter hands its scripts none.\n- **C. Something else.** Say what.\n\n**Weight.** Medium. It undoes part of step 4, which was pushed today as 1.1.0. The work is small, and the access code is not lost: it is rewritten in Consensus for step 2 of Plugins.\n\n**Detail.** With the objects gone the engine performs no act outside by itself, so \"no gate, everything proceeds\" can only concern objects a host wrote and handed over itself. An `allow` that fails or answers anything but true would still refuse.\n\n**Recommendation.** A. A version that takes something away should say so in its number, even when nobody is hurt.\n\n**This is wrong if:** you meant the three objects to stay in the repository as an optional part a host may load, and only wanted the default of the gate turned around."
+			},
+			{
+				"Id": "rep-r2v-8nw-xyp",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T19:27:54.492Z",
+				"Text": "**This replaces what I wrote above.** We talked it through in chat, and you chose a repository of its own for the access objects: `basic-script-access`, which you have created.\n\n**Question.** Is this what I build, and which version number does the engine get?\n\n**What I would do.**\n\nIn `basic-script`, the language and nothing else:\n- Remove the folder `access`, with its tests, its browser page and scenario, and its parts of the readme and the reference. The language then ships no `Files`, `Programs` or `Web`.\n- Keep the carrying of the question: a host's object calls `runtime.ask( kind, target )`, and the host's `allow` is told the kind, the target, the script and the line. A no is still error 70, and the wait for the answer still does not count against the limit of time.\n- A host that gives no `allow` has no gate: `ask` lets everything proceed. Today it refuses everything.\n- The licence is MIT.\n\nIn `basic-script-access`, new:\n- The three objects as they are built and tested today: `Files.Read` and `Files.Write`, `Programs.Run`, `Web.Get` and `Web.Post`. `Web` works in a browser too.\n- It refuses to give its objects to a runtime that has no `allow`, with a plain error. Nobody gets files and programs without a gate by forgetting one.\n- The gate's controls and what the person sees (\"Allow this time\", \"Allow always\", \"Allow for this task\") are the host's. The package asks every time and remembers nothing.\n- Its own readme, its own tests, and the chapter \"Files, programs and the web\", which leaves the language reference.\n- MIT, and version 0.1.0 until a host has used it.\n- Nothing more for now. SQLite and the rest of the list come later, each on your word.\n\nIn this plan: items 4 and 5 are rewritten to say so. WebStarter only moves to the new version of the engine.\n\n**Choices.**\n- **A. Yes, and the engine becomes 2.0.0,** since 1.1.0 offered the objects and this takes them away.\n- **B. Yes, and the engine becomes 1.2.0.** Nobody uses 1.1.0's objects: WebStarter hands its scripts none.\n- **C. Something else.** Say what.\n\n**Weight.** Medium. It undoes part of step 4, pushed today as 1.1.0. The code is moved, not lost.\n\n**Recommendation.** A. A version that takes something away should say so in its number, even when nobody is hurt.\n\n**This is wrong if:** you want the engine itself to refuse when there is no gate (then say so, and the engine keeps today's rule), or you want the new package to start with more than the three objects."
+			},
+			{
+				"Id": "rep-bjt-3ee-ht9",
+				"By": "andre@cube12",
+				"At": "2026-12-20T19:34:16.320Z",
+				"Text": "i kinda hate that we are using the version numbers so aggressively. i would much rather have version 0.0.113 than 113.0.0. So i will go with B."
+			}
+		]
+	}
+]

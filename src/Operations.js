@@ -12,7 +12,7 @@
 // the folder nor the Readme is renamed, moved, copied or deleted.
 //
 //   Operations( Context ) -> { List, Get( Name ), Perform( Name, Participant, Arguments ), Shared }
-//     Context = { Store, Settings, Events, Runs?, Runner?, Git?, Users?, Clerk? }, as Api.Attach takes it
+//     Context = { Store, Settings, Events, Runs?, Runner?, Git?, Users?, Clerk?, Plugins? }, as Api.Attach takes it
 //     List: the operations, each { Name, Method, Path, Description, Parameters, Action, Status, Perform }:
 //       Name        the operation's name, lower_case (read_plan, reply, apply, set_state, create_project ...)
 //       Method/Path the REST route it is served at (the path's :params are arguments too, by the names Api.js maps)
@@ -23,7 +23,8 @@
 //       Status      the status a plain answer is sent with (200 unless the operation creates something: 201)
 //       Perform( Participant, Arguments ) -> the JSON the route answers, or an Answer (below); throws a Refusal
 //     Perform( Name, Participant, Arguments ): the same, by name; an unknown name is a Refusal 404
-//     Shared: { RolesOf, NeededPlan, ClearRoles }, what the API's identify and Clerk's webhook need of this module
+//     Shared: { RolesOf, NeededPlan, ClearRoles }, what the API's identify and Clerk's webhook need of this module;
+//             and PluginsSettled(), which resolves when the plugins told of a moment have all run (the tests wait on it)
 //   Refusal( Status, Message, Extra? )   the error an operation throws: { Status, Error, Extra }; the route sends it
 //   Answer( Status, Body, Type? )        an answer with its own status, or a text with a content type (the reports)
 //   IsRefusal( error ), IsAnswer( value )
@@ -42,6 +43,7 @@ const REPORT = require( './Report.js' );
 const INSTRUCTIONS = require( './Instructions.js' );
 const VIEW = require( './View.js' );
 const INTERACTION = require( './Interaction.js' );
+const PLUGINS = require( './Plugins.js' );
 
 const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
@@ -102,6 +104,8 @@ function Operations( Context )
 	let runner = Context.Runner || null;
 	let git = Context.Git || null;
 	let users = Context.Users || null;
+	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
+	let plugin_pending = new Set();
 	let list = [];
 	let by_name = {};
 
@@ -207,6 +211,123 @@ function Operations( Context )
 			event.Thread = thread_id;
 		}
 		events.Send( event );
+	}
+
+
+	//-----------------------------------------------------------------
+	// Plugins (plan Plugins, Step 1): scripts run at three moments (Plugins.js): a plan's state changes, a thread is
+	// resolved, a thread comes to wait on a person. Before a moment a plugin may refuse it (the operation answers 409
+	// with the plugin's sentence); after it the plugins are told, and the operation does not wait for them.
+
+	// A plan as a script reads it: what it is, its count of threads by status, and its project.
+	function plugin_plan( plan, threads, project )
+	{
+		let tally = RULES.Tally( plan, threads || [], [] );
+		return {
+			Id: plan.Id,
+			Title: plan.Title,
+			State: plan.State || '',
+			Revision: plan.Revision || 0,
+			Created: plan.Created || '',
+			Updated: plan.Updated || '',
+			Threads: tally.Total,
+			Contested: tally.Contested,
+			Reopened: tally.Reopened,
+			Resolved: tally.Resolved,
+			Applied: tally.Applied,
+			Detached: tally.Detached,
+			Project: { Id: project ? project.Id : '', Name: project ? project.Name : '' },
+		};
+	}
+
+
+	// A thread as a script reads it: its status, the passage it is on, who opened it and who spoke last.
+	function plugin_thread( thread )
+	{
+		let replies = thread.Replies || [];
+		let first = replies[ 0 ] || {};
+		let last = replies[ replies.length - 1 ] || {};
+		return {
+			Id: thread.Id,
+			Status: thread.Status,
+			Reopened: !!thread.Reopened,
+			Detached: !!thread.Detached,
+			Anchor: thread.Anchor ? text_of( thread.Anchor.Text ) : '',
+			Created: thread.Created || '',
+			By: RULES.SpeakerOf( first ) || '',
+			Text: text_of( first.Text ),
+			Replies: replies.length,
+			LastBy: RULES.SpeakerOf( last ) || '',
+			LastText: text_of( last.Text ),
+		};
+	}
+
+
+	// Who asked for a moment, as a script is told: the speaker.
+	function plugin_by( participant )
+	{
+		return participant.Speaker || participant.Name || '';
+	}
+
+
+	// The people a thread waits on: the names of its turn that are no LLM speaker.
+	function persons_waited( thread, participants )
+	{
+		let turn = RULES.Turn( thread, participants );
+		return participants.filter( function ( one ) { return one.Role !== 'llm' && turn.includes( one.Name ); } ).map( function ( one ) { return one.Name; } );
+	}
+
+
+	// Before a moment: the first plugin that refuses it, { Plugin, Sentence }, or null.
+	async function plugin_refusal( moment, project, values )
+	{
+		if ( !plugins || !project )
+		{
+			return null;
+		}
+		return await plugins.Before( moment, project, values );
+	}
+
+
+	// After a moment: the plugins are told. Nothing waits for them; plugins_settled says when they are done.
+	function plugin_after( moment, project, values )
+	{
+		if ( !plugins || !project )
+		{
+			return;
+		}
+		let running = plugins.After( moment, project, values ).then( function () { plugin_pending.delete( running ); } );
+		plugin_pending.add( running );
+	}
+
+
+	async function plugins_settled()
+	{
+		while ( plugin_pending.size )
+		{
+			await Promise.all( Array.from( plugin_pending ) );
+		}
+	}
+
+
+	// What a write to a thread left for the plugins (its Moment: { Project, Plan, Thread, Came }), taken off the
+	// result and told: the resolve when it was one, and each person the thread has come to wait on.
+	function tell_plugins( result, participant, resolved )
+	{
+		let moment = result.Moment;
+		delete result.Moment;
+		if ( !moment )
+		{
+			return;
+		}
+		if ( resolved )
+		{
+			plugin_after( 'Resolve', moment.Project, [ moment.Plan, moment.Thread, plugin_by( participant ) ] );
+		}
+		for ( let person of moment.Came )
+		{
+			plugin_after( 'WaitingOnPerson', moment.Project, [ moment.Plan, moment.Thread, person ] );
+		}
 	}
 
 
@@ -977,6 +1098,29 @@ function Operations( Context )
 	} );
 
 
+	// The plugins named for a project and for this machine, in the order they run (plan Plugins, Step 1): each with
+	// what its plugin.json says, its scripts, the procedures it has, why it cannot run if it cannot, and its faults.
+	define( {
+		Name: 'list_plugins',
+		Method: 'GET',
+		Path: '/plugins',
+		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each moment. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json.',
+		Parameters: {
+			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
+		},
+		Perform: async function ( participant, args )
+		{
+			let project = await interaction_project( ( args || {} ).Project );
+			return {
+				Project: project.Id,
+				Named: Array.isArray( project.Plugins ) ? project.Plugins : [],
+				Plugins: plugins ? await plugins.List( project ) : [],
+				Moments: PLUGINS.MOMENTS,
+			};
+		},
+	} );
+
+
 	define( {
 		Name: 'write_interaction',
 		Method: 'PUT',
@@ -1291,11 +1435,13 @@ function Operations( Context )
 			{
 				refuse( 403, may.Reason );
 			}
-			let can = RULES.CanSetState( wanted, project_states( await store.ProjectOf( id ) ) );
+			let project = await store.ProjectOf( id );
+			let can = RULES.CanSetState( wanted, project_states( project ) );
 			if ( !can.Ok )
 			{
 				refuse( 400, can.Reason );
 			}
+			let moved = null;
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -1307,10 +1453,27 @@ function Operations( Context )
 				{
 					refuse( 409, 'a Document has no State' );
 				}
+				let from = read.Plan.State || '';
+				if ( from !== wanted )
+				{
+					let stopped = await plugin_refusal( 'StateChange', project, [ plugin_plan( read.Plan, read.Threads, project ), from, wanted, plugin_by( participant ) ] );
+					if ( stopped )
+					{
+						refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+					}
+				}
 				let plan = await store.UpdatePlan( id, { State: wanted } );
+				if ( from !== wanted )
+				{
+					moved = { From: from, Plan: plugin_plan( plan, read.Threads, project ) };
+				}
 				return summarize( plan, read.Threads, participant );
 			} );
 			changed( id, 'state' );
+			if ( moved )
+			{
+				plugin_after( 'StateChange', project, [ moved.Plan, moved.From, wanted, plugin_by( participant ) ] );
+			}
 			return { Plan: result };
 		},
 	} );
@@ -1537,6 +1700,7 @@ function Operations( Context )
 			GitSync: { Type: 'boolean' },
 			AutoCommit: { Type: 'boolean' },
 			Llm: { Type: 'string', Description: 'a connection\'s id, or null' },
+			Plugins: { Type: 'array', Description: 'the names of the project\'s plugins, in the order they run (plan Plugins); each a folder of .consensus/plugins' },
 			Version: { Type: 'integer', Description: 'the project version the change was made from; refused when it moved on' },
 		},
 		Perform: async function ( participant, args )
@@ -1577,6 +1741,10 @@ function Operations( Context )
 				if ( project.Llm === null )
 				{
 					delete project.Llm;
+				}
+				if ( Array.isArray( project.Plugins ) && !project.Plugins.length )
+				{
+					delete project.Plugins;
 				}
 				for ( let flag of [ 'GitSync', 'AutoCommit' ] )
 				{
@@ -1646,6 +1814,16 @@ function Operations( Context )
 				problems.push( 'Llm names no connection of this server' );
 			}
 			values.Llm = id;
+		}
+		// The project's plugins (plan Plugins, Step 1): their names in the order they run; an empty list drops it.
+		if ( body.Plugins !== undefined )
+		{
+			let names = Array.isArray( body.Plugins ) ? body.Plugins : null;
+			if ( !names || !names.every( PLUGINS.ValidName ) || new Set( names ).size !== names.length )
+			{
+				problems.push( 'Plugins must be a list of plugin names, each a folder of .consensus/plugins and none twice' );
+			}
+			values.Plugins = names || [];
 		}
 		return { Values: values, Problems: problems };
 	}
@@ -2380,6 +2558,7 @@ function Operations( Context )
 			{
 				return refused( 409, 'a Document has no threads' );
 			}
+			let project = plugins ? await store.ProjectOf( id ) : null;
 			let anchor = null;
 			if ( anchor_given )
 			{
@@ -2408,15 +2587,23 @@ function Operations( Context )
 				{
 					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
+				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads.concat( [ thread ] ), project ), plugin_thread( thread ), plugin_by( participant ) ] );
+				if ( stopped )
+				{
+					return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+				}
 				Object.assign( thread, RULES.ResolveEffect( participant, at ) );
 			}
 			read.Threads.push( thread );
 			await store.WriteThreads( id, read.Threads );
 			await store.UpdatePlan( id, {} );
-			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ] };
+			let came = persons_waited( thread, await speakers( id, read.Threads, participant ) );
+			let moment = { Project: project, Plan: plugin_plan( read.Plan, read.Threads, project ), Thread: plugin_thread( thread ), Came: came };
+			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Moment: moment };
 		} );
 		if ( !result.Refused )
 		{
+			tell_plugins( result, participant, result.Thread.Status === 'resolved' );
 			changed( id, ( result.Thread.Status === 'resolved' ) ? 'resolved' : 'thread', result.Thread.Id );
 		}
 		return result;
@@ -2450,6 +2637,8 @@ function Operations( Context )
 					return refused( 409, may.Reason );
 				}
 			}
+			let project = plugins ? await store.ProjectOf( id ) : null;
+			let waited = persons_waited( thread, await speakers( id, read.Threads, participant ) );
 			let effect = RULES.ReplyEffect( thread );
 			if ( effect.Reopen )
 			{
@@ -2470,14 +2659,22 @@ function Operations( Context )
 				{
 					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
+				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ] );
+				if ( stopped )
+				{
+					return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+				}
 				Object.assign( thread, RULES.ResolveEffect( participant, now() ) );
 			}
 			await store.WriteThreads( id, read.Threads );
 			await store.UpdatePlan( id, {} );
-			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Reopened: effect.Reopen, Resolved: !!resolve };
+			let came = persons_waited( thread, await speakers( id, read.Threads, participant ) ).filter( function ( person ) { return !waited.includes( person ); } );
+			let moment = { Project: project, Plan: plugin_plan( read.Plan, read.Threads, project ), Thread: plugin_thread( thread ), Came: came };
+			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Reopened: effect.Reopen, Resolved: !!resolve, Moment: moment };
 		} );
 		if ( !result.Refused )
 		{
+			tell_plugins( result, participant, result.Resolved );
 			let kind = result.Resolved ? 'resolved' : ( result.Reopened ? 'reopened' : 'reply' );
 			changed( id, kind, result.Thread.Id );
 			if ( result.Resolved )
@@ -2592,6 +2789,7 @@ function Operations( Context )
 			let id = string_of( args.Id );
 			let thread_id = string_of( args.Thread );
 			let no_preference = ( args || {} ).NoPreference === true;
+			let told = {};
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -2609,10 +2807,18 @@ function Operations( Context )
 				{
 					refuse( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
+				let project = plugins ? await store.ProjectOf( id ) : null;
+				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ] );
+				if ( stopped )
+				{
+					refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+				}
 				Object.assign( thread, no_preference ? RULES.NoPreferenceEffect( participant, now() ) : RULES.ResolveEffect( participant, now() ) );
 				await store.WriteThreads( id, read.Threads );
+				told = { Moment: { Project: project, Plan: plugin_plan( read.Plan, read.Threads, project ), Thread: plugin_thread( thread ), Came: [] } };
 				return ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ];
 			} );
+			tell_plugins( told, participant, true );
 			changed( id, 'resolved', result.Id );
 			let record = await after_resolve( id, result );
 			if ( record )
@@ -3647,6 +3853,7 @@ function Operations( Context )
 			RolesOf: roles_of,
 			NeededPlan: needed_plan,
 			ClearRoles: clear_roles,
+			PluginsSettled: plugins_settled,
 		},
 	};
 }

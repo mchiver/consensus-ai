@@ -1,1 +1,786 @@
-[]
+[
+	{
+		"Id": "thr-aaj-73o-cwr",
+		"Anchor": {
+			"Text": "There are eighteen candidates in six groups.",
+			"Prefix": "gin mechanism today. Candidates ",
+			"Suffix": " Each says what it would do for "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:14:49.071Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:15:57.660Z",
+			"Revision": 3,
+			"RevisionId": "rev-21y-715-owh",
+			"Outcome": "A, as the owner answered: the mechanism is designed around candidates 1, 5, 7 and 8. A paragraph begun with Chosen went in beneath the passage. In the same revision the opening line of Questions for the mechanism was changed to say that two of them are now asked as threads."
+		},
+		"Created": "2026-12-19T18:20:13.824Z",
+		"Replies": [
+			{
+				"Id": "rep-ejt-i3p-7ve",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-19T18:20:13.824Z",
+				"Text": "**Question.** Which of these candidates should the plugin mechanism be designed around? The mechanism will be shaped by the ones you pick; the rest wait, or are dropped.\n\n**Choices.**\n\n- A. Four that between them need context, reactions and refusal: participant and environment contexts (1), guarded states (5), notifications (7) and a git workflow (8).\n- B. Participant and environment contexts (1) alone, and grow the mechanism when a second plugin is wanted.\n- C. One from every group, the page and the runs included.\n- D. Your own pick, by number. Add candidates that are missing.\n\n**Weight.** Medium, and easy to undo: it is an input to the design, and nothing is built from it.\n\n**Detail.** The four in A are the ones the record already asks for: 1 is yours from Parameters of Interaction, 5 is from your Workflows plan, 8 is in Open work, and 7 is what a person misses first when an agent works for a long time. They need three of the seven things in \"What the candidates ask for\" (add documents, be told of changes, refuse an operation), and all three are on the server, where every operation already passes through one place. None of them adds to the page, which is the costliest thing for a plugin to do: the page is AngularJS components loaded at start, and the four applications share it. B is the least work and proves the least: a mechanism made for one data-only plugin may not fit the second. C gives the widest mechanism and the longest design.\n\n**Recommendation.** A. It covers what you have already asked for, and it tests the mechanism against code and data, and against reading and acting, without touching the page.\n\n**This is wrong if:** what you want plugins for is mainly the look and the page (15 to 17), or mainly for other people to write and share. Then the hard part is the page or trust, and the four in A would design around it."
+			},
+			{
+				"Id": "rep-6e4-kpn-j6y",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:14:49.071Z",
+				"Text": "A is good."
+			}
+		]
+	},
+	{
+		"Id": "thr-6yv-o0o-snd",
+		"Anchor": {
+			"Text": "Anyone, handed over by hand.",
+			"Prefix": "ons below. Who plugins are for. ",
+			"Suffix": " A plugin is one folder that des"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:17:52.223Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:22:45.108Z",
+			"Revision": 4,
+			"RevisionId": "rev-p90-xv6-br3",
+			"Outcome": "B, as the owner answered: plugins are for anyone, handed over by hand, each one folder that describes itself. A new section, The mechanism, holds it; the question left the list of questions."
+		},
+		"Created": "2026-12-20T06:15:57.670Z",
+		"Replies": [
+			{
+				"Id": "rep-6n3-f35-8rj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:15:57.670Z",
+				"Text": "**Question.** Who are plugins for: you alone, or other people too?\n\n**Choices.**\n\n- A. You alone. A plugin is something you write for your own projects on your own machines.\n- B. Anyone, handed over by hand. A plugin is one folder that can be copied or cloned; whoever installs it reads it and trusts it.\n- C. Anyone, through a listing. Plugins are found and installed from inside Consensus.\n\n**Weight.** Large. Going from A to B later is easy if a plugin is one folder from the start. Going to C later is a plan of its own.\n\n**Detail.** A and B cost nearly the same to build: the difference is that in B a plugin is one self-contained folder with a file that says what it is, and nothing about it depends on your machine. C needs what Consensus does not have: a place to list plugins, versions, a way to know a plugin is what it says (the installers themselves are not signed yet), and limits on what a stranger's plugin may do.\n\n**Recommendation.** B. It is A with one rule added (a plugin is one folder that describes itself), and it leaves sharing open without building anything for it.\n\n**This is wrong if:** plugins are meant to be part of what is sold or launched, where a listing is the point. Then C has to be designed now, and trust comes first."
+			},
+			{
+				"Id": "rep-43q-otq-xqs",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:17:52.223Z",
+				"Text": "Correct, B."
+			}
+		]
+	},
+	{
+		"Id": "thr-yjj-jiy-i5u",
+		"Anchor": {
+			"Text": "Scripts, and one file that says what the plugin is.",
+			"Prefix": "self. What a plugin is made of. ",
+			"Suffix": " A plugin's code is script, in t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:21:30.319Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:22:45.130Z",
+			"Revision": 5,
+			"RevisionId": "rev-t03-uq2-wzf",
+			"Outcome": "C, as the owner answered: a plugin is settings, plus programs run outside Consensus the way git runs a hook. It went in under The mechanism, with what follows from it: a plugin cannot add an operation, a run tool or anything to the page. The question left the list of questions."
+		},
+		"Created": "2026-12-20T06:15:57.681Z",
+		"Replies": [
+			{
+				"Id": "rep-acx-84p-zxg",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:15:57.681Z",
+				"Text": "**Question.** Is a plugin settings that Consensus reads, or code that Consensus runs?\n\n**Choices.**\n\n- A. Settings only. A plugin is a file that names things from a fixed list: a folder to read as context, a condition that blocks a state, a web address to call when something changes. All the code is in Consensus.\n- B. Code inside Consensus. A plugin is a JavaScript file the server loads, with functions Consensus calls before an operation, after a change, and when the context is read.\n- C. Settings, plus programs run outside. As A, and a plugin may also name a command. Consensus runs it as a separate program when something happens, hands it what happened, and reads its answer. This is how git hooks work.\n\n**Weight.** Large, and hard to undo: a plugin written for one of these does not move to another.\n\n**Detail.** Against the four chosen candidates:\n\n- Contexts (1) is settings under all three.\n- Guarded states (5): under A, Consensus needs a small fixed list of conditions (no contested thread, no unresolved build log) and can guard nothing outside the list. Under B and C a plugin decides for itself and answers with a sentence.\n- Notifications (7): a call to a web address is settings. An email or a chat message needs code or a command.\n- A git workflow (8) is commands by nature.\n\nB is the most able and the most exposed. A plugin's fault is the server's fault, a plugin sees everything the server holds (keys on a Server included), and the server's inner objects become an interface that has to be kept stable for plugins. C keeps a plugin outside: it gets only what it is handed, it can be written in any language, and when it fails the operation goes on or is refused with its words, and the server stands. C is slower (a program is started each time), so it is run only for the events a plugin names. A project already has a list of commands a run may execute; C is the same idea.\n\nIn the code: every operation passes through one function and every change through one event hub (`src/Operations.js`, `src/Events.js`), so \"before an operation\" and \"after a change\" are each one place under B and C alike.\n\n**Recommendation.** C. It does all four candidates, it adds no code to the server's process, and it fits the project's rule of configuration over convention.\n\n**This is wrong if:** you expect to want candidates 10 to 18 soon (new operations, run tools, anything on the page). A program run outside cannot add those, and B is the only choice that can."
+			},
+			{
+				"Id": "rep-6ch-bw4-7vn",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:21:30.319Z",
+				"Text": "Yeah, C looks like fun."
+			}
+		]
+	},
+	{
+		"Id": "thr-hva-r2c-2jl",
+		"Anchor": {
+			"Text": "In either of two places, and the place says whose it is.",
+			"Prefix": "to 18). Where a plugin is kept. ",
+			"Suffix": " A plugin in the project (a fold"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:27:27.704Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:28:58.932Z",
+			"Revision": 6,
+			"RevisionId": "rev-hwc-i82-r0o",
+			"Outcome": "C, confirmed by the owner in words after I asked \"are you sure\": a plugin is kept in the project or on the machine, and the place says whose it is. It went in under The mechanism; the question left the list. I was not objecting to C, so there was nothing to be persuaded of. Settled by me and listed: the same plugin in both places runs twice, the project's first."
+		},
+		"Created": "2026-12-20T06:22:45.139Z",
+		"Replies": [
+			{
+				"Id": "rep-asy-1qp-g0k",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:22:45.139Z",
+				"Text": "**Question.** Where is a plugin's folder kept?\n\n**Choices.**\n\n- A. In the project, beside its plans, in source control. Everyone who clones the project gets the plugin.\n- B. On the machine, in the person's own Consensus folder, outside every project. It serves the projects opened on that machine and nobody else.\n- C. Either, and the place says whose it is: a plugin in the project is a rule of the project, for everyone who works on it; a plugin on the machine is the person's own.\n\n**Weight.** Medium. A folder is easy to move, but two places is more to build and to explain than one.\n\n**Detail.** The four chosen candidates do not agree on one place:\n\n- Participant and environment contexts (1) is on the machine by its own definition: outside the project and outside source control.\n- Notifications (7) is the person's own: where I am told is not the project's business.\n- Guarded states (5) and a git workflow (8) are rules of the project, like its switches. If they are on one machine only, a second person, or the same person on a second machine, works the project without them.\n\nOn a Server, \"the machine\" is the Server's config folder and the plugin is the Administrator's. In the files: the project's place would be a folder under `.consensus`, the machine's a folder under `<user>/.consensus`.\n\n**Recommendation.** C. Two of the four belong to the person and two to the project, and one place would put two of them where they do not belong.\n\n**This is wrong if:** you would rather a project's folder never hold anything that can run a program. Then B alone, and a project's guards are set up again on each machine."
+			},
+			{
+				"Id": "rep-ppi-ys9-x7h",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:27:05.462Z",
+				"Text": "**Are you sure?** You resolved this with no reply, which takes my recommendation: C, a plugin is kept either in the project or on the machine. I still recommend it. I ask because the matter is of medium weight and was settled in two minutes, and this is what you would live with:\n\n- Two places to look when something runs and you do not know why.\n- A project's `.consensus` folder, in git, will hold things that can start a program. The thread beside this one is the only thing that keeps that safe.\n- The same plugin can be in both places. I would settle that myself: both run, the project's first.\n\nWhat would change my mind: if you expect to be the only person on your projects for a long while, B (the machine alone) is less to build and can be widened later.\n\nOne word is enough: \"yes\" keeps C.",
+				"Objection": true
+			},
+			{
+				"Id": "rep-2tu-so2-ui6",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:27:27.704Z",
+				"Text": "yes, C"
+			}
+		]
+	},
+	{
+		"Id": "thr-d74-5al-dkp",
+		"Anchor": {
+			"Text": "the act goes on only when the person has acknowledged it",
+			"Prefix": "the engine tells Consensus, and ",
+			"Suffix": ". Consensus asks the person, kee"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:27:34.271Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:28:58.955Z",
+			"Revision": 7,
+			"RevisionId": "rev-a0d-9ut-b8l",
+			"Outcome": "B, confirmed by the owner in words after I asked \"are you sure\": the person is asked once before a project's plugin runs a program, and again when its commands change. It went in under The mechanism, with the Server with no window and the agent that edits a plugin. In the same revision: a line on where plugins run (settled by me and listed), and two new questions in the list, each asked as a thread."
+		},
+		"Created": "2026-12-20T06:22:45.150Z",
+		"Replies": [
+			{
+				"Id": "rep-hsh-5h8-ima",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:22:45.150Z",
+				"Text": "**Question.** A plugin can name programs to run. When a project arrives with a plugin you did not put there (a clone, a pull), what happens before its programs run on your machine?\n\n**Choices.**\n\n- A. Nothing. They run, like any other setting of the project.\n- B. You are asked once. Consensus shows the plugin and the commands it names, and runs them only after you allow it. The answer is kept on the machine, outside the project, and you are asked again when the plugin's commands change.\n- C. A plugin kept in a project may name no programs at all. Only a plugin on the machine may.\n\n**Weight.** Large, and hard to undo: tightening it later breaks the plugins people already rely on.\n\n**Detail.** This is why git does not clone hooks, and why an editor asks \"do you trust this folder\". Under A, opening a cloned project in the Sidecar runs a stranger's programs with your rights. C is the simplest to build, but a git workflow (8) and a guard that runs a program (5) could then not travel with their project, which is where they belong. B costs one question per plugin per machine.\n\nThis question only arises if plugins may be kept in the project (A or C in the thread beside this one). If they are kept on the machine alone, every plugin is one you placed yourself.\n\n**Recommendation.** B. A project's rules travel with it, and nothing runs on a machine before its owner has seen it.\n\n**This is wrong if:** only you will ever open your projects. Then the question is asked of the one person who wrote the plugin, and A is enough."
+			},
+			{
+				"Id": "rep-m5h-l73-fuk",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:27:05.493Z",
+				"Text": "**Are you sure?** You resolved this with no reply, which takes my recommendation: B, you are asked once before a plugin that came with a project runs its programs. I still recommend it. I ask because I called it large and hard to undo, and this is what you would live with:\n\n- A new question in the window, one per plugin per machine, and again each time that plugin's commands change (a pull, or your own edit).\n- A Server with no window has nobody to ask. There a project's plugin stays off until the Administrator allows it in the settings.\n- An agent working in the repository can write or change a plugin's file. Under B a changed command waits for your press before it runs, so an agent cannot start a program through a plugin on its own. Under A it could. This is the strongest reason for B, and I did not say it in the thread.\n\nWhat would change my mind: nothing I know of. A is only safe while you alone, with no agent, write to your projects.\n\nOne word is enough: \"yes\" keeps B.",
+				"Objection": true
+			},
+			{
+				"Id": "rep-7br-uc7-139",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:27:34.271Z",
+				"Text": "yes, b"
+			}
+		]
+	},
+	{
+		"Id": "thr-q2d-z7z-pi2",
+		"Anchor": {
+			"Text": "By being named in a list.",
+			"Prefix": "oes. How a plugin is turned on. ",
+			"Suffix": " The project's settings name the"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:31:55.008Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:39:09.328Z",
+			"Revision": 8,
+			"RevisionId": "rev-ykz-g37-ebe",
+			"Outcome": "B, as the owner answered: a plugin is turned on by being named in a list, the project's in its settings and the machine's in one file on the machine. The owner added that the machine's files live in ~/.consensus/, which is the config folder; the line says so. It went in under The mechanism; the question left the list."
+		},
+		"Created": "2026-12-20T06:28:58.965Z",
+		"Replies": [
+			{
+				"Id": "rep-kqz-1yt-hqh",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:28:58.965Z",
+				"Text": "**Question.** How is a plugin turned on: is having its folder in place enough, or is it named in a list?\n\n**Choices.**\n\n- A. No list. A plugin whose folder is in place is on. To turn it off, take the folder away.\n- B. Lists. The project's settings name the project's plugins, in the order they run. One file on the machine names the machine's plugins, and also keeps which project plugins the person has allowed.\n- C. Each plugin says for itself, with an on or off line in its own file.\n\n**Weight.** Medium. It is a stored format: once projects carry a list, it has to be read for good.\n\n**Detail.** A is the least to do and the hardest to see: nothing in the project's settings says a plugin is at work. B is one more step after copying a folder, and it gives the Settings page something to show: the plugins, which are on, which wait to be allowed. It also gives an order, which matters when two guards answer the same question. C changes a shared plugin's own file to turn it off, which shows as a change in git for everyone.\n\nIn the files: `Plugins` in `project.json`, and a `plugins.json` of its own in `<user>/.consensus`. A file of its own keeps this apart from the open plan about one settings file for every edition.\n\n**Recommendation.** B. It follows the project's rule of configuration over convention, and a thing that can run programs should be named somewhere a person looks.\n\n**This is wrong if:** copying a folder and then editing a list feels like one step too many for something meant to be handed over by hand. Then A, with the allow question as the only gate."
+			},
+			{
+				"Id": "rep-tux-0c9-ltp",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:31:55.008Z",
+				"Text": "B. machine files can live in `~/.consensus/`"
+			}
+		]
+	},
+	{
+		"Id": "thr-nhy-vz5-2pn",
+		"Anchor": {
+			"Text": "At a short list of moments made for plugins, each named in plain words.",
+			"Prefix": "nothing. When a command is run. ",
+			"Suffix": " A plugin never names an operati"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:35:04.006Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:39:09.351Z",
+			"Revision": 9,
+			"RevisionId": "rev-j2x-4h8-m68",
+			"Outcome": "B, the owner's choice over my recommendation of A: a plugin's command runs at a short list of moments made for plugins, named in plain words, and never names an operation of the API. I do not hold it to be a mistake and did not object: it gives plugins a small interface of their own. Its cost stands as I gave it, and the line says it: a moment that is wanted and not on the list is added to Consensus. In the same revision the question was replaced in the list by the two that are left, each asked as a thread."
+		},
+		"Created": "2026-12-20T06:28:58.975Z",
+		"Replies": [
+			{
+				"Id": "rep-73a-wka-y97",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:28:58.975Z",
+				"Text": "**Question.** At which moments may a plugin ask for its command to be run?\n\n**Choices.**\n\n- A. At any operation, by its name: before it (the command may refuse it) or after it (the command is told of it). The names are the ones the API and MCP already publish: set_state, reply, resolve, apply and the rest.\n- B. At a short list of moments made for plugins, in plain words: a plan's state is about to change; a thread came to wait on a person; a build log was resolved; a plan was finished.\n- C. Both: any operation by name, and a few made moments for what no single operation says.\n\n**Weight.** Medium, and hard to undo: plugins are written against these names.\n\n**Detail.** A adds no new names to keep stable. The operations are already an interface that agents rely on, and every one of them passes through one place in the server, so before and after are each built once. Its cost is to the plugin writer: \"a thread came to wait on me\" is caused by several operations (a new thread, a reply, an objection), and a notification plugin names each. I would hand the command who the thread waits on afterwards, so the plugin does not have to work that out. B is kinder to write for, but every new wish needs a new moment built into Consensus, which is what plugins are meant to spare. C is both costs.\n\nAgainst the four candidates: guarded states is \"before set_state\"; a git workflow is \"after set_state\" and \"after resolve\"; notifications is \"after\" three or four operations; contexts needs no moment.\n\n**Recommendation.** A, with each command handed what the operation was, who did it, and what state it left the plan and the thread in.\n\n**This is wrong if:** plugins are to be written by people who do not know the API. Then B's plain moments are worth their cost."
+			},
+			{
+				"Id": "rep-1nh-w60-g0p",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:35:04.006Z",
+				"Text": "I think B is the way to go."
+			}
+		]
+	},
+	{
+		"Id": "thr-lr9-3dn-fnn",
+		"Anchor": {
+			"Text": "refuses the moment, with a sentence that names the plugin and says how to turn it off.",
+			"Prefix": " is not found or takes too long ",
+			"Suffix": " A command run after a moment ca"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:37:43.885Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:39:09.378Z",
+			"Revision": 10,
+			"RevisionId": "rev-2yh-cfd-mav",
+			"Outcome": "B, as the owner answered: a command run before a moment that breaks refuses the moment, with a sentence that names the plugin and says how to turn it off. It went in under The mechanism, in the words of moments as the thread beside it settled. Settled by me and listed: the time limit is ten seconds unless the plugin says otherwise. The question left the list."
+		},
+		"Created": "2026-12-20T06:28:58.990Z",
+		"Replies": [
+			{
+				"Id": "rep-74z-d8t-qze",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:28:58.990Z",
+				"Text": "**Question.** A command that runs before an operation may refuse it. When that command breaks instead (it crashes, is not found, or takes too long), does the operation go ahead?\n\n**Choices.**\n\n- A. It goes ahead, and the fault is recorded.\n- B. It is refused, with a sentence that names the plugin and says how to turn it off.\n- C. The plugin says for each command which of the two it wants; going ahead is the default.\n\n**Weight.** Medium. The default can be changed later, but plugins come to rely on it.\n\n**Detail.** Under A a broken guard is no guard, and nobody is told at the moment it matters: an agent sets a plan to Finished past a guard that crashed. Under B a broken plugin stops the work it guards until it is fixed or turned off, which is loud and safe. C lets each plugin choose, and a default of going ahead means most will be A without having thought about it.\n\nThis is about commands run before an operation only. A command run after one cannot undo it: its fault is recorded and nothing else happens. The time limit I would settle myself: ten seconds unless the plugin says otherwise.\n\n**Recommendation.** B. A guard that silently stops guarding is worse than one that stops you.\n\n**This is wrong if:** most commands run before an operation will be loose scripts that reach a service outside. Those belong after an operation; if they end up before it, B makes every network fault a refusal."
+			},
+			{
+				"Id": "rep-bcp-djh-5by",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:37:43.885Z",
+				"Text": "B"
+			}
+		]
+	},
+	{
+		"Id": "thr-92u-930-tuw",
+		"Anchor": {
+			"Text": "Three to begin with:",
+			"Prefix": "in says otherwise. The moments. ",
+			"Suffix": " State change: a plan's state is"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:41:15.538Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:44:32.248Z",
+			"Revision": 11,
+			"RevisionId": "rev-bdz-45i-bj8",
+			"Outcome": "A, as the owner answered: three moments to begin with, State change, Thread resolved and Waiting on a person, and what each hands a command. It went in under The mechanism; the question left the list."
+		},
+		"Created": "2026-12-20T06:39:09.451Z",
+		"Replies": [
+			{
+				"Id": "rep-1ca-k8y-1of",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:39:09.451Z",
+				"Text": "**Question.** Which moments does Consensus offer a plugin, to begin with?\n\n**Choices.**\n\n- A. Three, which is what the four chosen candidates need:\n  - **State change:** a plan's state is about to change, or has changed. The command is handed the state it was in, the state asked for, and who asked.\n  - **Thread resolved:** a thread is about to be resolved, or has been.\n  - **Waiting on a person:** a thread has come to wait on a person. After only; there is nothing to refuse.\n- B. A and two more: **Thread applied** and **Text changed**.\n- C. Your own list.\n\n**Weight.** Small, and easy to undo in one direction: a moment is easy to add and hard to take away.\n\n**Detail.** How the three serve the four:\n\n- Guarded states (5): before State change, refuse.\n- A git workflow (8): after State change to Working, a branch; after Thread resolved on a build log, a commit; after State change to Finished, a merge.\n- Notifications (7): after Waiting on a person.\n- Contexts (1) needs no moment.\n\nEach moment also hands the command the project, the plan with its state and its count of threads by status, and the thread where there is one. A guard needs the counts to say \"no contested thread\".\n\n**Recommendation.** A. The list is the smallest that does the four, and you chose a made list so that it could be kept small.\n\n**This is wrong if:** you already have a plugin in mind that needs another moment. Name it and it goes on the list."
+			},
+			{
+				"Id": "rep-xsc-6rs-swu",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:41:15.538Z",
+				"Text": "A is good"
+			}
+		]
+	},
+	{
+		"Id": "thr-aer-20b-p1r",
+		"Anchor": {
+			"Text": "One file in the plugin's folder",
+			"Prefix": "e there is one. A plugin's file ",
+			"Suffix": ", named plugin.json, in the same"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T06:43:32.434Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T06:44:32.272Z",
+			"Revision": 12,
+			"RevisionId": "rev-wa1-ewk-9nn",
+			"Outcome": "A, as the owner answered: one file, plugin.json, in four parts. It went in as a section of its own, A plugin's file, with the example and what Context, Command and Url mean, and the part left out (values the installer fills in). In the same revision: the section of questions, now empty, gave way to a section Steps, whose division is asked as a thread; three lines were added under Decided by the agent (where a command runs, that the allow question covers web addresses too, that context files are read without asking)."
+		},
+		"Created": "2026-12-20T06:39:09.460Z",
+		"Replies": [
+			{
+				"Id": "rep-2d6-9um-hhj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:39:09.460Z",
+				"Text": "**Question.** Is this the file a plugin describes itself with?\n\n**Choices.**\n\n- A. One file in the plugin's folder, in the same form as every other file of Consensus, with four parts: what the plugin is, what it adds to the context, what it runs before a moment, what it runs or calls after one. Shown below.\n- B. The same four parts at the top of a readme, so that the description a person reads and the one Consensus reads are one file.\n- C. A, with changes. Say which.\n\n**Weight.** Medium, and hard to undo: it is the format every plugin is written in.\n\n**Detail.** A plugin that guards states and tells a chat channel, as choice A would have it (`plugin.json`):\n\n```json\n{\n\t\"Name\": \"house-rules\",\n\t\"Description\": \"No plan leaves Draft with a contested thread. Tells the team channel when a thread waits on a person.\",\n\t\"Version\": \"1.0.0\",\n\t\"Context\": [ \"context/*.md\" ],\n\t\"Before\": [\n\t\t{ \"Moment\": \"State change\", \"Command\": \"node guard.js\" }\n\t],\n\t\"After\": [\n\t\t{ \"Moment\": \"Waiting on a person\", \"Url\": \"https://example.com/hook\" },\n\t\t{ \"Moment\": \"State change\", \"Command\": \"node branch.js\", \"Timeout\": 30 }\n\t]\n}\n```\n\n- **Context:** files inside the plugin's own folder. An agent is given them with the project's context, after the project's own documents, to read and never to change. They are not copied into the project.\n- **Command:** run in the plugin's own folder. What happened is handed to it as JSON on its input, the project's folder among it. It answers by how it ends: cleanly, and the moment goes on; otherwise, and a moment it runs before is refused with the first line it wrote as the sentence.\n- **Url:** the same JSON is sent to the address. After a moment only.\n\nB reads well and is harder to check: a wrong line in a readme's heading fails quietly.\n\n**Recommendation.** A.\n\n**This is wrong if:** a plugin handed to another person needs values that person fills in, such as their own web address or a key. This file has no place for them, and the address above would be the writer's. That would be a fifth part and a place on the machine for the values; I have left it out until a plugin needs it."
+			},
+			{
+				"Id": "rep-2qq-f1m-fvh",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:43:32.434Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-66n-du9-g06",
+		"Anchor": {
+			"Text": "the BASIC engine of WebStarter is moved to a repository of its own, with its tests",
+			"Prefix": "'s word. Before either of them, ",
+			"Suffix": ". WebStarter then uses that repo"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T07:06:53.759Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T07:08:18.917Z",
+			"Revision": 13,
+			"RevisionId": "rev-c3j-f9e-c9w",
+			"Outcome": "The owner's reply is the outcome: the BASIC engine is isolated in a repository of its own, with its tests, and WebStarter and Consensus both use it. The Steps section now says so, as the thing that comes before any step, and that the work is not in this project. The division into steps is not settled by this thread: the owner leaned to one build and then asked to look at WebStarter first. It stays open in the text, with how Consensus takes the engine. I read the reply as a yes to scripts in plugins; the lines that changes are asked as three threads on their passages."
+		},
+		"Created": "2026-12-20T06:44:32.282Z",
+		"Replies": [
+			{
+				"Id": "rep-u3r-wqt-zuv",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:44:32.282Z",
+				"Text": "**Question.** In what pieces is this built?\n\n**Choices.**\n\n- A. Four steps, each leaving something that can be used:\n  1. **Plugins found, and context.** Consensus reads the two lists and each plugin's file, the Settings show the plugins and what is wrong with one, and a plugin's context files reach the agent. No program runs yet. This alone gives participant and environment contexts (1).\n  2. **Moments and commands.** The three moments, commands and addresses run before and after them, a broken command refuses, faults are recorded and shown. For plugins on the machine only, which need no asking. This gives guarded states (5) and notifications (7) on your own machine.\n  3. **The allow question.** A project's plugin may run programs once the person has allowed it: the question in the window, the answer kept on the machine, asked again on a change, and the Administrator's setting on a Server. This lets a project carry its own rules.\n  4. **The four plugins and the guide.** The four chosen candidates written as plugins and kept in the repository as examples, a guide page for writing one, and the features page.\n- B. One build, no steps.\n- C. Step 1 alone for now. Use it, then decide the rest.\n\n**Weight.** Small, and easy to undo: the steps can be redrawn before any is built.\n\n**Detail.** The order in A is forced in one place: programs from a project cannot run before the allow question exists, so step 3 cannot come before step 2. Each step would be a Subplan with its own design threads, as Rearchitecturation and the Review were. Step 4 says the four plugins are examples in the repository, not parts of Consensus that are installed with it; say so if you want them shipped.\n\n**Recommendation.** A. Step 1 is small and runs no program, so the riskiest part (running programs) is built on something already in use.\n\n**This is wrong if:** the git workflow (8) is what you want first. It is a project's plugin that runs programs, so it needs steps 1 to 3 before it works at all, and B would get there sooner."
+			},
+			{
+				"Id": "rep-to1-o5w-2jc",
+				"By": "andre@cube12",
+				"At": "2026-12-20T06:55:56.663Z",
+				"Text": "I like B.\nBefore deciding, take a look at the project `../WebStarter` which implements a VB5 style scripting language.\nCould we use this to our advantage? Now that we are surfacing Consensus moments/events, could we use VB5 scripts to implement most plugins?"
+			},
+			{
+				"Id": "rep-zep-m2n-sgm",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T06:57:59.191Z",
+				"Text": "**Yes, and I would go further: scripts could replace commands.** I read WebStarter and tried its BASIC engine the way Consensus would use it. It changes my answer to an earlier thread.\n\n**What I found.**\n\n- The engine stands alone (`lang/basic`, nine files, about 10,000 lines). It uses nothing from the browser or from Node, and has no dependency.\n- A script sees only what its host hands it. It has no files, no network and no programs unless Consensus gives it an object for them.\n- It can be stopped from outside, by a limit on the statements it runs.\n\n**What I tried,** in Node, with the engine loaded from WebStarter as it is:\n\n```vb\nFunction Plan_BeforeStateChange(Plan, FromState, ToState, By)\n    If ToState = \"Plan\" And Plan.Contested > 0 Then\n        Plan_BeforeStateChange = Plan.Title & \" has \" & Plan.Contested & \" contested thread(s); settle them first.\"\n    End If\nEnd Function\n```\n\n- This guard refused a state change with its own sentence, and let a clean plan through, in about a millisecond.\n- A notification went out through an object I handed the script.\n- An endless loop was stopped at its limit, and the script worked again afterwards.\n- Two attempts to reach Node from inside a script were refused. Two attempts are a try, not a security review.\n\n**What it changes.** When we chose \"settings, plus programs run outside\", the other choice was JavaScript inside the server, which sees everything the server holds. A BASIC script inside the server is a third thing: it is inside, and it sees nothing it is not handed. Against commands it is better in four ways:\n\n- **Nothing to install.** `node guard.js` works only where node is installed, and the installers of Consensus do not install it. The engine would be part of Consensus, so a plugin handed over works on every machine.\n- **Less asking.** A script that can only read what it is handed and answer yes or no starts nothing. The allow question would be asked only of a plugin that wants more: to run a program or to reach a web address.\n- **Moments read as Visual Basic events.** A procedure is found by its name: `Plan_BeforeStateChange`, `Thread_WaitingOnPerson`. A plugin's file no longer lists what runs when.\n- **Fast.** A millisecond, where starting a program takes a tenth of a second or more.\n\n**What it costs.**\n\n- The engine comes into Consensus: 10,000 lines that are yours and are kept in another project. How it comes (a copy, a package, a shared folder) is a decision of its own.\n- Two of the four chosen candidates still need the world outside: a git workflow runs git, and notifications reach an address. A script gets there through objects Consensus hands it, and those objects are what the allow question is about.\n- Whoever writes a plugin writes BASIC. WebStarter has the language reference, and an agent can write it.\n\n**Most plugins?** Of the four: contexts needs no script; guarded states is a script alone; notifications is a script and an address; a git workflow is a script and programs. Of the fourteen that wait, a script could later do codebase facts, issue sync, report formats and importers, each given an object for it. Nothing on the page.\n\n**Recommendation.** Scripts replace commands, so there is one way to write a plugin's code. Programs and web addresses are reached only from a script, through objects that are asked for.\n\n**What it reopens.** Four settled lines would change: what a plugin is made of, the allow question, what happens when a command breaks, and a plugin's file. One question is new: how the engine comes into Consensus. On your word I open one thread on each, with the exact new wording.\n\n**The steps.** Your B (one build) is noted. I would settle it after these, because scripts change what there is to build.\n\n**This is wrong if:** WebStarter's engine is still changing in ways you would not want Consensus tied to."
+			},
+			{
+				"Id": "rep-h4x-0gt-8wd",
+				"By": "andre@cube12",
+				"At": "2026-12-20T07:06:53.759Z",
+				"Text": "we should isolate the VB engine in its own repo with tests and stuff. WebStarter then access that repo and consensus can too."
+			}
+		]
+	},
+	{
+		"Id": "thr-x6l-qoy-6d0",
+		"Anchor": {
+			"Text": "Scripts, and one file that says what the plugin is.",
+			"Prefix": "self. What a plugin is made of. ",
+			"Suffix": " A plugin's code is script, in t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T07:09:32.490Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T07:18:59.865Z",
+			"Revision": 14,
+			"RevisionId": "rev-fiw-hlx-xi5",
+			"Outcome": "A, with the owner's addition: a plugin's code is BASIC script and there are no commands; and the engine itself is to be given access to the local machine and the internet, where I had Consensus handing a script objects. The line was rewritten so. In the same revision: the three lines that spoke of a command now speak of a script or a procedure, with no change of meaning; the Steps section says the engine is given that access before any step; under Decided by the agent the time limit became two limits and the line about a command's folder went. The section A plugin's file still shows commands until its thread is settled."
+		},
+		"Created": "2026-12-20T07:08:18.926Z",
+		"Replies": [
+			{
+				"Id": "rep-blc-i5w-cyn",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:08:18.926Z",
+				"Text": "**Question.** Do scripts replace commands, or stand beside them?\n\n**Choices.**\n\n- A. Replace. A plugin's code is BASIC script and nothing else. A program or a web address is reached from a script, through an object Consensus hands it.\n- B. Beside. A plugin may have scripts, and may also name commands as settled before.\n- C. Commands only, as settled before. No scripts.\n\n**Weight.** Large, and hard to undo: it is what every plugin is written in.\n\n**Detail.** Your last reply (the engine in a repository of its own, for WebStarter and Consensus) reads to me as a yes to scripts. It does not say whether commands stay, so I ask. Under A there is one way to write a plugin and one thing to explain. Under B a plugin writer who already has a program need not write a line of BASIC to start it, and Consensus keeps two ways of running a plugin, each with its own faults and limits.\n\n**The wording under A,** in place of the line as it stands:\n\n> **What a plugin is made of.** Settings and scripts. A plugin's settings name things from a fixed list that Consensus knows, such as files to read as context. A plugin's code is script, in the BASIC of WebStarter, run inside Consensus by that engine. A script sees only what Consensus hands it: the moment, the project, the plan, the thread. It has no files, no network and no programs of its own. To run a program or to call a web address it uses an object, which Consensus hands it only when the person has allowed it. No JavaScript of a plugin runs inside Consensus. It follows that a plugin cannot add anything to the page (candidates 15 to 17). Whether a script may later add an operation is left open.\n\nThree lines that speak of a command would be reworded in the same revision to speak of a script, with no change of meaning: \"When a command is run\", \"When a command breaks\" and \"The moments\". The limit on a script becomes two limits, which I would settle myself: a count of statements, and ten seconds for what it waits on outside.\n\n**Recommendation.** A.\n\n**This is wrong if:** you expect plugins to be written by people who have a program in another language and will not want BASIC between Consensus and it. Then B."
+			},
+			{
+				"Id": "rep-utu-pmn-kue",
+				"By": "andre@cube12",
+				"At": "2026-12-20T07:09:32.490Z",
+				"Text": "A, but we will need to expand the VB5 core capabilities with access to the local machine and the internet."
+			}
+		]
+	},
+	{
+		"Id": "thr-rh2-9i1-kb4",
+		"Anchor": {
+			"Text": "the act goes on only when the person has acknowledged it",
+			"Prefix": "the engine tells Consensus, and ",
+			"Suffix": ". Consensus asks the person, kee"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T07:13:33.838Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T07:18:59.910Z",
+			"Revision": 15,
+			"RevisionId": "rev-161-o5d-xgr",
+			"Outcome": "A, in the owner's form: the gate is built into the engine. A script that only reads what it is handed runs without asking; before it touches a file, runs a program or sends data to a web address, the engine tells Consensus, and the act goes on only when the person has acknowledged it. The line was rewritten so and renamed Before a plugin reaches outside. Kept from before: the answer stays on the machine, the question comes again when the scripts change, a Server with no window waits for its Administrator, and a plugin on the machine is not asked about. Left to the engine's own design and said so: how fine the question is. A plugin no longer says beforehand what it wants. The line under Decided by the agent about web addresses went, being covered here."
+		},
+		"Created": "2026-12-20T07:08:18.937Z",
+		"Replies": [
+			{
+				"Id": "rep-por-blo-54i",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:08:18.937Z",
+				"Text": "**Question.** A script can do nothing outside Consensus on its own. What is the person still asked about?\n\n**Choices.**\n\n- A. Only a plugin that wants more. Its file says what it wants: to run programs, or to call web addresses. The person is asked once, and again when the plugin changes. A script that wants neither runs without asking.\n- B. Every plugin that comes with a project and has a script, whatever it wants.\n- C. As A, and plugins on the machine are asked about too.\n\n**Weight.** Large, and hard to undo.\n\n**Detail.** Under A, a guard that arrives with a clone runs unseen. What it can do: read the plan and the thread it is handed, and refuse a moment. It cannot send anything anywhere or change anything. The worst it does is block: a state that will not change until the plugin is taken off the project's list, which the refusal says how to do. The same goes for a guard an agent writes. B is the safer reading of \"nothing runs unseen\" and asks about harmless things, and a question asked too often is answered without reading.\n\n**The wording under A,** in place of the line as it stands:\n\n> **Before a project's plugin reaches outside.** A script on its own can read what it is handed and refuse a moment, and nothing else. It runs without asking. A plugin that wants more says so in its file: to run programs, or to call web addresses. The person is asked once. Consensus shows what the plugin wants and its scripts, and hands the plugin those objects only after the person allows it. The answer is kept on the machine, outside the project, and the person is asked again when the plugin's file or its scripts change. So nothing that arrives with a clone or a pull reaches outside unseen, and an agent that writes or changes a plugin cannot start a program through it without the person's press. A Server with no window has nobody to ask: there a project's plugin goes without those objects until the Administrator allows it in the settings. A plugin on the machine is not asked about: the person placed it.\n\n**Recommendation.** A.\n\n**This is wrong if:** the engine's walls do not hold. Nobody has yet tried in earnest to get out of a script; I tried twice. If a script can reach Node, A lets a stranger's code run unseen. I would have that tested when the engine gets its own repository, before this is built."
+			},
+			{
+				"Id": "rep-55x-2ej-2aa",
+				"By": "andre@cube12",
+				"At": "2026-12-20T07:13:33.838Z",
+				"Text": "Like A, but it seems that we can build this into the VB5 engine. it can also have events like \"write to a file\" or \"send data to a url\". These can be gated with user acknowledgements."
+			}
+		]
+	},
+	{
+		"Id": "thr-qyw-1o8-ggm",
+		"Anchor": {
+			"Text": "One file in the plugin's folder",
+			"Prefix": "e there is one. A plugin's file ",
+			"Suffix": ", named plugin.json, in the same"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T07:30:11.491Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T07:31:13.399Z",
+			"Revision": 16,
+			"RevisionId": "rev-r5o-9tf-0sv",
+			"Outcome": "C, as the owner answered: documents are left out of plugins for now, and scripts are built alone; later comes documentation written in the code, read by agents and offered through the API and MCP as part of the toolset. Settled in the replies before it: no Scripts field, every .bas file of the plugin is loaded into one program, the plugin's namespace (the owner's point, tried with the engine); the procedures found by name; refusing by returning a sentence. The section A plugin's file was rewritten so: the file is Name, Description and Version. In the same revision, what follows from it: the line What a plugin is made of no longer speaks of settings; the Chosen paragraph says the first candidate waits; a line under Decided by the agent about context files gave way to one about the order scripts load in; the Steps section points at a new thread on the division."
+		},
+		"Created": "2026-12-20T07:08:18.947Z",
+		"Replies": [
+			{
+				"Id": "rep-xde-y0e-siw",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:08:18.947Z",
+				"Text": "**Question.** Is this a plugin's file and its script, now that the code is BASIC?\n\n**Choices.**\n\n- A. As shown below: the file names the scripts and what the plugin wants, and each moment is a procedure found by its name.\n- B. A, with changes. Say which.\n\n**Weight.** Medium, and hard to undo: the names are what plugins are written against.\n\n**Detail.** The same plugin as before. Its file, `plugin.json`:\n\n```json\n{\n\t\"Name\": \"house-rules\",\n\t\"Description\": \"No plan leaves Draft with a contested thread. Tells the team channel when a thread waits on a person.\",\n\t\"Version\": \"1.0.0\",\n\t\"Context\": [ \"context/*.md\" ],\n\t\"Scripts\": [ \"Rules.bas\" ],\n\t\"Wants\": [ \"Web\" ]\n}\n```\n\nIts script, `Rules.bas`:\n\n```vb\nOption Explicit\n\nFunction Plan_BeforeStateChange(Plan, FromState, ToState, By)\n    If FromState = \"Draft\" And Plan.Contested > 0 Then\n        Plan_BeforeStateChange = Plan.Title & \" has contested threads. Settle them first.\"\n    End If\nEnd Function\n\nSub Thread_WaitingOnPerson(Thread, Person)\n    Web.Post \"https://example.com/hook\", Person & \": \" & Thread.Anchor\nEnd Sub\n```\n\n- **The procedures,** one or two for each moment:\n  - State change: `Plan_BeforeStateChange` and `Plan_StateChanged`.\n  - Thread resolved: `Thread_BeforeResolve` and `Thread_Resolved`.\n  - Waiting on a person: `Thread_WaitingOnPerson`.\n- **Refusing:** a procedure that runs before a moment is a Function. What it returns is the sentence of the refusal; returning nothing lets the moment go on.\n- **Wants:** `Web` hands the script an object named Web, to call addresses; `Programs` one named Programs, to run a program. A plugin that names neither gets neither.\n- **Context** is as before. The parts `Before` and `After`, and `Command` and `Url`, are gone.\n\n**Recommendation.** A.\n\n**This is wrong if:** a Visual Basic writer would expect to refuse the other way, by setting `Cancel = True` on a parameter, as a form's QueryUnload does. I tried only the returning form. Say so and I try the other before this is applied."
+			},
+			{
+				"Id": "rep-tht-5px-atm",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:18:59.945Z",
+				"Text": "**Changed, not removed.** Your two answers make one part of this moot: the engine gates each act as it happens, so a plugin no longer says beforehand what it wants, and `Wants` is gone. The rest still has to go into the plan, because the section this thread is on still shows commands. It is smaller now.\n\nThe file, `plugin.json`:\n\n```json\n{\n\t\"Name\": \"house-rules\",\n\t\"Description\": \"No plan leaves Draft with a contested thread. Tells the team channel when a thread waits on a person.\",\n\t\"Version\": \"1.0.0\",\n\t\"Context\": [ \"context/*.md\" ],\n\t\"Scripts\": [ \"Rules.bas\" ]\n}\n```\n\n- **The procedures** a script may have, found by name:\n  - State change: `Plan_BeforeStateChange` and `Plan_StateChanged`.\n  - Thread resolved: `Thread_BeforeResolve` and `Thread_Resolved`.\n  - Waiting on a person: `Thread_WaitingOnPerson`.\n- **Refusing:** a procedure that runs before a moment is a Function. What it returns is the sentence of the refusal; returning nothing lets the moment go on.\n- The parts `Before` and `After`, and `Command` and `Url`, are gone. How a script reaches a file or an address is the engine's, and is not written here.\n\n**Recommendation.** As shown. \"yes\" is enough, and I write it into the section in place of what is there.\n\n**This is wrong if:** a Visual Basic writer would expect to refuse by setting `Cancel = True` on a parameter, as a form's QueryUnload does, in place of returning a sentence."
+			},
+			{
+				"Id": "rep-s2h-hsi-ceu",
+				"By": "andre@cube12",
+				"At": "2026-12-20T07:22:43.741Z",
+				"Text": "What is the \"Context\" field supposed to refernce?\nDo we really need the \"Scripts\" field. I kinda think that complex plugins will have a number of source files which need to be loaded into the plugin's namespace."
+			},
+			{
+				"Id": "rep-53k-ecy-e6f",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:23:35.780Z",
+				"Text": "**Scripts: you are right, the field can go.** Every `.bas` file in the plugin's folder, and in the folders under it, is loaded into one program, which is the plugin's own namespace. I tried it with the engine as it is:\n\n- Three files, one of them a class in a folder beneath. The procedure for the moment was in one file and used a class and a function from the other two.\n- The files see each other whatever order they are loaded in. Order matters only for code that stands outside any procedure, so I would load them in the order of their names.\n- Two plugins are two programs. A variable counted in one was untouched in the other.\n\n**Context: what it is.** It has nothing to do with the project's Context folder, and the name is a poor one for that reason. It lists files inside the plugin's own folder that an agent is given to read along with the project's Readme and documents. It is what makes the first chosen candidate work with no script at all: a plugin on your machine holding `about-me.md` and `this-machine.md`, read by the agent in every project you open, and in no project's git.\n\nI would keep this one as a field and rename it `Documents`. Unlike scripts it cannot be found by its kind of file: a plugin's folder will often hold a readme written for people, and \"every markdown file\" would hand that to the agent too.\n\n**The file would then be:**\n\n```json\n{\n\t\"Name\": \"house-rules\",\n\t\"Description\": \"No plan leaves Draft with a contested thread. Tells the team channel when a thread waits on a person.\",\n\t\"Version\": \"1.0.0\",\n\t\"Documents\": [ \"about-me.md\", \"this-machine.md\" ]\n}\n```\n\n- `Documents` may be left out. A plugin with scripts and no documents has a file of three lines.\n- The procedures found by name, and refusing by returning a sentence, are as in my reply above.\n\n**Choices** for the documents, since that is the part still open:\n\n- A. A field, `Documents`, as shown.\n- B. No field: a folder of a fixed name inside the plugin, and every file in it is given to the agent.\n- C. Leave documents out of plugins for now, and build scripts alone.\n\n**Recommendation.** A. It is one line, and it says in the file what an agent will be handed.\n\n**This is wrong if:** you would rather the two parts work the same way. Then B, where scripts and documents are both found by where they are."
+			},
+			{
+				"Id": "rep-2u6-0hi-gok",
+				"By": "andre@cube12",
+				"At": "2026-12-20T07:30:11.491Z",
+				"Text": "Lets do C for now. Later we will develop in-code documentation that can be read by agents and exposed via API/MCP as part of the toolset."
+			}
+		]
+	},
+	{
+		"Id": "thr-jx9-dit-e09",
+		"Anchor": {
+			"Text": "Two steps, each built on the owner's word.",
+			"Prefix": "le has no place for them. Steps ",
+			"Suffix": " Before either of them, the BASI"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T07:33:12.264Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T07:33:44.253Z",
+			"Revision": 17,
+			"RevisionId": "rev-tub-n1b-dbo",
+			"Outcome": "B, as the owner answered: two steps. The first is plugins that reach nothing outside, which waits only for the engine to be moved to its repository; the second is reaching outside, which waits for the engine's gated access. The Steps section was rewritten so, with the engine's work before either step and the one thing still open: how Consensus takes the engine."
+		},
+		"Created": "2026-12-20T07:31:13.436Z",
+		"Replies": [
+			{
+				"Id": "rep-c8m-unm-o62",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T07:31:13.436Z",
+				"Text": "**Question.** With scripts settled, is the work in Consensus one build or two?\n\n**Choices.**\n\n- A. One build, as you leaned before. It starts when the engine is in its repository and has its gated access to the machine and the internet.\n- B. Two builds:\n  1. **Plugins that reach nothing outside.** The lists, the plugin's file, the scripts loaded and run at the three moments, refusing, faults recorded and shown, the Settings showing the plugins. This needs the engine only as it is today, moved to its repository. It gives guarded states.\n  2. **Reaching outside.** The question in the window, the answers kept on the machine, the Administrator's setting on a Server. This needs the engine's new access. It gives notifications and a git workflow.\n\n**Weight.** Small, and easy to undo.\n\n**Detail.** The engine now has two pieces of work ahead of it: moving to its own repository, and gaining access to the machine with a gate. The second is the larger and the less certain. Under A, nothing is built here until both are done. Under B, the first build waits only for the move, and the plugin mechanism is in use while the gate is being designed.\n\n**Recommendation.** B. I recommended steps before and you leaned to one build; what is new is that half of the work no longer waits on the engine's harder half.\n\n**This is wrong if:** you mean to do both pieces of the engine's work in one go before coming back to Consensus. Then A is the same wait and one build fewer."
+			},
+			{
+				"Id": "rep-135-ofx-kie",
+				"By": "andre@cube12",
+				"At": "2026-12-20T07:33:12.264Z",
+				"Text": "Fine, we will go with B."
+			}
+		]
+	},
+	{
+		"Id": "thr-cpm-2cp-h80",
+		"Anchor": {
+			"Text": "Consensus takes the two packages as dependencies",
+			"Prefix": "tifications and a git workflow. ",
+			"Suffix": ": one line for each in package.j"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T19:53:17.801Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T19:53:34.133Z",
+			"Revision": 22,
+			"RevisionId": "rev-bci-uzj-55f",
+			"Outcome": "Dependencies: each package is one line in package.json naming its tag's archive. basic-script in step 1, basic-script-access in step 2."
+		},
+		"Created": "2026-12-20T18:28:21.837Z",
+		"Replies": [
+			{
+				"Id": "rep-i86-h2d-iya",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T18:28:21.837Z",
+				"Text": "**Question.** How does Consensus get the engine's files?\n\n**Choices.**\n- **A. A copy in Consensus.** The nine engine files and the three access files are copied into a folder of Consensus (`vendor/basic-script`) at a named version, and committed. A small tool copies them again when the version changes. Nothing new is fetched when Consensus is installed.\n- **B. A dependency from git,** as the migration plan wrote it: one line in `package.json` naming the repository and a tag. Every `npm install` of Consensus then fetches it from GitHub.\n\n**Weight.** Medium. It is easy to change later, but B has a hard consequence today.\n\n**Detail.** The repository `mchiver/basic-script` is private: asked without a login, GitHub answers 404. Consensus is public. With B, `npm install` and the Docker build (`npm ci`) fail for everyone but you, until the engine's repository is public, and that waits on its licence, which is not chosen. A git dependency also needs git on the machine that installs. With A, Consensus carries about 11,000 lines it does not own, and publishes them under its own MIT licence, so the engine's source is public in effect either way.\n\n**Recommendation.** A. It is what WebStarter does, it adds no dependency to an install, and it does not wait on making the repository public.\n\n**This is wrong if:** you mean to make `basic-script` public with a licence before plugins ship, and you would sooner have one line in `package.json` than a committed copy. Or if you do not want the engine's source public at all yet, in which case neither choice works and plugins wait."
+			},
+			{
+				"Id": "rep-htg-75c-dzf",
+				"By": "andre@cube12",
+				"At": "2026-12-20T18:37:13.314Z",
+				"Text": "I made `basic-script` public and it should have an MIT license like `consensus-ai` does."
+			},
+			{
+				"Id": "rep-ei8-5q1-h7f",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T18:38:23.721Z",
+				"Text": "Confirmed: GitHub now answers for `mchiver/basic-script` without a login. I have set the licence to MIT in the working tree of `basic-script` (the `license` field of `package.json` and the readme), as Consensus has it. It is not committed.\n\nI read your reply as **B**, a dependency. One thing changes how B is written. The Docker image is built on `node:22-alpine`, which has no git, so a dependency that names the git repository would fail there. A dependency that names the tag's archive needs no git:\n\n`\"basic-script\": \"https://github.com/mchiver/basic-script/archive/refs/tags/v1.1.1.tar.gz\"`\n\nI tried it with `v1.1.0`: it installs, and both `require( 'basic-script' )` and `require( 'basic-script/access' )` work. Its cost: the archive is the whole repository, 3,100 files and 1.6 MB, where Consensus uses 14 files and 0.4 MB. The licence would go out as `v1.1.1`.\n\nResolve this thread if B, written as the tag's archive, is what you mean. Say A if you would still sooner have the committed copy."
+			},
+			{
+				"Id": "rep-86f-v0a-f6r",
+				"By": "andre@cube12",
+				"At": "2026-12-20T18:45:49.490Z",
+				"Text": "The `access` portion of `basic-script` was meant to reside in the host application. `basic-script` should just be the language engine with a notification mechanism. if the host does not provide a gate, then no gate exists and all commands proceed."
+			},
+			{
+				"Id": "rep-7fu-exi-ufz",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T18:46:38.825Z",
+				"Text": "Understood, and I built it otherwise: `Files`, `Programs` and `Web` are in `basic-script` today (the folder `access`, version 1.1.0), and a host without a gate refuses everything. Both came from the migration plan as it was written, so I have opened a thread there to change it. Nothing is rebuilt until you resolve that one.\n\nWhat it means for this plan:\n\n- `Files`, `Programs` and `Web` become Consensus's own, written in Consensus and built in step 2. The engine only carries the question from a host's object to the host's gate.\n- Consensus always gives its plugins a gate, so \"no gate, everything proceeds\" changes nothing a plugin can do here.\n- Consensus then takes less from `basic-script`: the nine engine files and the entry for Node.\n\nI see no reason to object. One cost, so that it is said: a host that hands its scripts such objects and forgets the gate is no longer protected by the engine. That is the host's own doing.\n\nThis thread's own question is still open: **A**, a committed copy in Consensus, or **B**, a dependency that names the tag's archive. Now that the repository is public, either works. I lean to B, since it is the one line the migration plan meant."
+			},
+			{
+				"Id": "rep-bm3-exp-wgj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T19:50:21.197Z",
+				"Text": "**This replaces everything above in this thread.** The facts have changed: both repositories are public and MIT, and the language and the access objects are two packages now, `basic-script` (1.2.0) and `basic-script-access` (0.1.0).\n\n**Question.** How does Consensus get the files of the two packages?\n\n**Choices.**\n- **A. Committed copies.** The files Consensus uses are copied into a folder of Consensus (`vendor/basic-script`, and later `vendor/basic-script-access`) at a named version, and committed. A small tool copies them again when a version changes. Nothing is fetched when Consensus is installed.\n- **B. Dependencies.** One line for each package in `package.json`, naming the archive of its tag on GitHub. Every `npm install` and every Docker build fetches them.\n\nIn both, `basic-script` is taken now, for step 1, and `basic-script-access` only when step 2 is built. Step 1 then ships with nothing in it that can reach outside.\n\n**Weight.** Small to medium. Either can be changed for the other in an hour.\n\n**Detail.**\n- B is written with the tag's archive, not the git repository, because the Docker image (`node:22-alpine`) has no git. I tried that form and it works: `\"basic-script\": \"https://github.com/mchiver/basic-script/archive/refs/tags/v1.2.0.tar.gz\"`.\n- With B the archive is the whole repository: about 3,100 files and 1.6 MB for the engine, where Consensus uses ten files and 0.4 MB. The access package is small either way.\n- With B a build of Consensus needs GitHub to answer. With A it does not.\n- With A the copies are about 11,000 lines in Consensus's own repository that are not Consensus's, and a change of version is a commit that touches them.\n- Consensus has eleven dependencies today, all from the npm registry. B adds the first that come from somewhere else.\n\n**Recommendation.** B. It is the one line the migration plan meant, Consensus already installs with npm everywhere it runs, and it keeps another project's code out of this repository.\n\n**This is wrong if:** you want a build of Consensus to depend on nothing but the npm registry, or the 3,100 files in every install and every Docker image bother you (then A)."
+			},
+			{
+				"Id": "rep-irm-ijo-lmk",
+				"By": "andre@cube12",
+				"At": "2026-12-20T19:53:17.801Z",
+				"Text": "B"
+			}
+		]
+	},
+	{
+		"Id": "thr-qv0-rf0-q1u",
+		"Anchor": {
+			"Text": "The question is asked by kind of act, with a fence for each",
+			"Prefix": "en the plugin's scripts change. ",
+			"Suffix": ": Files inside the project's fol"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T18:31:28.772Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T18:38:23.684Z",
+			"Revision": 19,
+			"RevisionId": "rev-ies-4it-f69",
+			"Outcome": "The person is asked by kind, with a fence for each: files inside the project by kind, files outside it by path, programs by name, the internet by site."
+		},
+		"Created": "2026-12-20T18:28:21.850Z",
+		"Replies": [
+			{
+				"Id": "rep-69j-ohv-xzr",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T18:28:21.850Z",
+				"Text": "**Question.** When a project's plugin reaches outside, what exactly is the person asked, and how long does a yes hold?\n\n**Choices.**\n- **A. By kind.** At most four questions for a plugin: may it read files, write files, run programs, send to the internet. A yes covers every file, every command, every address.\n- **B. By kind, with a fence for each.** Files inside the project's folder: one yes for reading, one for writing. A file outside it: asked by its path. Programs: asked by the program (`git`), not the whole command. The internet: asked by the site (`chat.example.com`), not the whole address.\n- **C. Each target.** Every path, every exact command, every exact address is its own question.\n\nIn all three a yes holds until the plugin's scripts change, as already settled, and a no holds as long. Both can be taken back in the Settings.\n\n**Weight.** Large. This is what stands between a cloned project and the machine.\n\n**Detail.** Under A, \"may send to the internet\" with \"may read files\" lets a script send any file of the machine anywhere, on two presses. Under C a git workflow asks at every commit, because each commit's command differs, and people learn to press yes without reading. B asks a git workflow once (\"run git\") and a notifier once (\"send to chat.example.com\"), and a script that reaches for a file outside the project is asked about by name. Under B a command that chains others (`&`, `|`, `;`, `>`) cannot be judged by its first word, so it is asked whole, every time it differs. \"Run git\" is still wide: git can push, and can run hooks.\n\n**Recommendation.** B.\n\n**This is wrong if:** you want the first version small and trust the rule that whoever turns a plugin on has read it (then A), or if a yes to \"run git\" is wider than you will accept (then C for programs)."
+			},
+			{
+				"Id": "rep-0gl-qzz-8au",
+				"By": "andre@cube12",
+				"At": "2026-12-20T18:31:28.772Z",
+				"Text": "B"
+			}
+		]
+	},
+	{
+		"Id": "thr-kf1-5wk-9zv",
+		"Anchor": {
+			"Text": "While a question has no answer yet",
+			"Prefix": " it without the person's press. ",
+			"Suffix": ", a procedure run before a momen"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-20T18:33:09.399Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-20T18:38:23.710Z",
+			"Revision": 20,
+			"RevisionId": "rev-oqn-x04-l96",
+			"Outcome": "Before refuses, after waits: in a procedure run before a moment an unanswered act is refused at once; in one run after a moment the script waits for the press."
+		},
+		"Created": "2026-12-20T18:28:21.861Z",
+		"Replies": [
+			{
+				"Id": "rep-ua0-bia-h6z",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-20T18:28:21.861Z",
+				"Text": "**Question.** A script reaches outside and the person has not answered that question yet. What happens to the moment meanwhile?\n\n**Choices.**\n- **A. Everything waits for the press.** The question appears in the window and the script waits, however long. For a procedure run before a moment, the state change or the resolve waits with it.\n- **B. Nothing waits.** The act is refused at once, the question appears in the window, and the answer counts from the next time on.\n- **C. Before refuses, after waits.** In a procedure run before a moment the act is refused at once, as in B. In a procedure run after a moment the script waits for the press, as in A, since nothing else waits on it.\n\n**Weight.** Medium.\n\n**Detail.** Under A an agent that sets a plan's state through the API gets no answer until a person presses, and its call may give up while the question still hangs. Under B the first notification of a new plugin is lost: the question it raised is answered too late for it. Under C a refused act in a before-procedure fails the script unless the script handles the error, and a script that fails before a moment refuses the moment (already settled), so the person sees the refusal, answers the question, and does it again. A Server with no window is B in every case, already settled.\n\n**Recommendation.** C.\n\n**This is wrong if:** a waiting after-procedure can hold something up that I have not seen (the moments are run one after another for a plan, say), or if you would sooner have one rule than two (then B)."
+			},
+			{
+				"Id": "rep-qca-ntf-c9v",
+				"By": "andre@cube12",
+				"At": "2026-12-20T18:33:09.399Z",
+				"Text": "C"
+			}
+		]
+	}
+]

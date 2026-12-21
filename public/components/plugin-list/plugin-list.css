@@ -1,0 +1,36 @@
+/* plugin-list - the plugins of a project and of this machine, in the order they run (plan Plugins, Step 1). */
+
+.plugin-list
+{
+	margin: 0.4rem 0;
+}
+
+.plugin-list .plugin
+{
+	margin: 0.35rem 0;
+	padding-left: 0.6rem;
+	border-left: 2px solid var( --bs-border-color );
+}
+
+.plugin-list .plugin.broken
+{
+	border-left-color: var( --bs-danger );
+}
+
+.plugin-list .plugin-head
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.2rem 0.6rem;
+}
+
+.plugin-list .plugin-name
+{
+	font-weight: 600;
+}
+
+.plugin-list .plugin-fault
+{
+	color: var( --bs-danger );
+}

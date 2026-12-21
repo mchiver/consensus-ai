@@ -6,7 +6,6 @@
 		"consensus.w:/code-projects/orgs/mchiver/consensus.git.project": "prj-it2-sbq-gmm",
 		"consensus.w:/code-projects/orgs/mchiver/consensus.git.folded": [
 			"pln-jvc-db6-e0r",
-			"fld-c5p-119-ks1",
 			"pln-rw5-vko-1n7",
 			"pln-5kb-cer-2qb",
 			"pln-koi-o90-0rd",
@@ -16,40 +15,27 @@
 			"pln-aar-819-abl",
 			"pln-br5-xas-ez7",
 			"pln-1ah-dti-j4z",
+			"fld-c5p-119-ks1",
 			"fld-7te-6rc-hpl"
 		],
 		"consensus.tabs": {
 			"Tabs": [
 				{
-					"Key": "local|p:ctx-263-g6x-2oh",
+					"Key": "local|p:pln-hv9-t4n-45m",
 					"Kind": "p",
-					"Id": "ctx-263-g6x-2oh",
+					"Id": "pln-hv9-t4n-45m",
 					"Root": "local",
-					"Hash": "#/s/local/p/ctx-263-g6x-2oh",
-					"Title": "Readme · Consensus",
+					"Hash": "#/s/local/p/pln-hv9-t4n-45m",
+					"Title": "Plugins",
 					"Place": {
 						"Read": 0,
-						"Scroll": 4667,
-						"Anchor": 15119,
-						"Head": 15119
-					}
-				},
-				{
-					"Key": "local|p:doc-5ac-iyc-1u4",
-					"Kind": "p",
-					"Id": "doc-5ac-iyc-1u4",
-					"Root": "local",
-					"Hash": "#/s/local/p/doc-5ac-iyc-1u4",
-					"Title": "Changes",
-					"Place": {
-						"Read": 0,
-						"Scroll": 0,
-						"Anchor": 0,
-						"Head": 0
+						"Scroll": 6415,
+						"Anchor": 447,
+						"Head": 447
 					}
 				}
 			],
-			"Active": "local|p:ctx-263-g6x-2oh"
+			"Active": "local|p:pln-hv9-t4n-45m"
 		},
 		"consensus.comment-height": 81
 	}
