@@ -2,7 +2,7 @@
 
 // Plugins - scripts that are run at moments of Consensus (plan Plugins, Step 1). A plugin is one folder that holds
 // plugin.json ({ Name, Description, Version }) and BASIC scripts (.bas, in the folder and the folders under it). Its
-// scripts are compiled into one program by the BasicScript engine (the package basic-script) and run inside this
+// scripts are compiled into one program by the BasicScript engine (the package @mchiver/basic-script) and run inside this
 // process: a script reaches nothing but what it is handed, and what it is handed it can read and not change.
 //
 // Where a plugin is kept says whose it is, and a plugin runs only when a list names it:
@@ -25,7 +25,7 @@
 // is seen at the next moment: the plugin is loaded again.
 //
 // Reaching outside (Step 2): given a Gate (PluginGate.js), each plugin's scripts are handed Files, Programs and Web
-// (the package basic-script-access), with the project's folder as the place of names that are no whole path. Before
+// (the package @mchiver/basic-script-access), with the project's folder as the place of names that are no whole path. Before
 // each act the engine asks, and the gate answers: a project's plugin is asked about, by kind and fence; a machine's
 // plugin is not, since the person placed it. An act of code that stands outside any procedure is refused: it is
 // run when the plugin is loaded, at no moment. A procedure run before a moment whose question has no answer yet
@@ -155,14 +155,14 @@ function signature_of( folder, files )
 function Plugins( Options )
 {
 	let options = Options || {};
-	let engine = options.Engine || require( 'basic-script' );
+	let engine = options.Engine || require( '@mchiver/basic-script' );
 	let machine_folder = options.MachineFolder ? PATH.resolve( String( options.MachineFolder ) ) : null;
 	let max_steps = options.MaxSteps || MAX_STEPS;
 	let max_ms = options.MaxMs || MAX_MS;
 	let on_fault = ( typeof options.OnFault === 'function' ) ? options.OnFault : null;
 	let log = ( typeof options.Log === 'function' ) ? options.Log : function () {};
 	let gate = options.Gate || null;
-	let access = gate ? ( options.Access || require( 'basic-script-access' )( engine ) ) : null;
+	let access = gate ? ( options.Access || require( '@mchiver/basic-script-access' )( engine ) ) : null;
 	let calls = new ASYNC_HOOKS.AsyncLocalStorage();	// the call a script's act came from: { Project, Plan, Side, By, Agent, Opened }
 	let loaded = new Map();		// folder and project -> { Signature, Plugin }
 	let faults = [];

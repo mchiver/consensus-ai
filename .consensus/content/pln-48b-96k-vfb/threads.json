@@ -1,0 +1,184 @@
+[
+	{
+		"Id": "thr-tv3-4uc-xds",
+		"Anchor": {
+			"Text": "Both packages first appear on npm as 0.1.0",
+			"Prefix": "holds it, is not checked. Steps ",
+			"Suffix": ". The engine's numbers ran ahead"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-21T06:43:56.378Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-21T06:44:55.713Z",
+			"Revision": 7,
+			"RevisionId": "rev-lxz-zth-kfp",
+			"Outcome": "B, in the owner's order: both packages start at 0.1.0; the old tags go first, then WebStarter and Consensus are repaired, then the publish is prepared. The agent's reading: the rename is done with the tags, so that the commit tagged v0.1.0 is the one published; the hosts install from the new tags until npm holds the packages."
+		},
+		"Created": "2026-12-21T06:29:40.747Z",
+		"Replies": [
+			{
+				"Id": "rep-fvc-1xs-i35",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T06:29:40.747Z",
+				"Text": "**Question.** Which version numbers do the two packages carry when they first appear on npm?\n\n**Choices.**\n\n- **A. One patch step each:** `@mchiver/basic-script` 1.2.1 and `@mchiver/basic-script-access` 0.1.1.\n- **B. The numbers they have now:** 1.2.0 and 0.1.0.\n\n**Weight.** Small, but it cannot be undone: npm never lets a published number be used again.\n\n**Detail.**\n\n- Nothing in the language or its objects changes. Only the name, `package.json` and the documents do.\n- The tags `v1.2.0` and `v0.1.0` already exist on GitHub and hold the unscoped name. With B, the code on npm under 1.2.0 would differ from the tag `v1.2.0`, or the tags would have to be moved.\n- With A, each tag matches what npm holds, and a host can tell an install from npm from an install by tag.\n\n**Recommendation.** A.\n\n**This is wrong if:** you want the first number on npm to be the number the hosts run today, and do not mind a tag and a published version of the same number that differ."
+			},
+			{
+				"Id": "rep-bmu-6sl-wyz",
+				"By": "andre@cube12",
+				"At": "2026-12-21T06:37:04.068Z",
+				"Text": "A. But I want to reset the `basic-script` version numbers. Something happened and they started to jump into 1.0.0 prematurely. Is there a way we can reset the version number to publish as `0.1.0`, the same as `access`."
+			},
+			{
+				"Id": "rep-klm-y4x-uh1",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T06:38:39.496Z",
+				"Text": "Yes. npm has never held either package, so the first number there is free to choose. Only the git tags remember the old numbers.\n\n**Question.** Which numbers exactly? \"A\" gives the access package 0.1.1, and \"0.1.0, the same as access\" reads as both at 0.1.0. They cannot both hold.\n\n**Choices.**\n\n- **A. Engine 0.1.0, access 0.1.1.** No tag is moved.\n- **B. Both 0.1.0.** The access repository's tag `v0.1.0` is moved to the new commit, by a forced push of that tag.\n- **C. Engine 0.11.0, access 0.1.1.** The engine picks up where it was before the jump.\n\n**Weight.** Small, and final once published.\n\n**Detail.**\n\n- The engine's tags are `v0.9.0`, `v0.10.0`, `v1.0.0`, `v1.1.0` and `v1.2.0`. `v0.1.0` is free there, but it sorts below all five. With A or B the old tags stay as the history of the unscoped name, and the Readme says in one line that numbering began again at 0.1.0 with the scoped package.\n- With C the tags read in order (0.9, 0.10, then 0.11), with the three 1.x tags left as the jump that was taken back.\n- The access repository already has `v0.1.0`, holding the unscoped name. Consensus installs that tag's archive today, and its lock file holds the archive's checksum; with B that archive changes under it, and `npm install` in Consensus fails until step 6.\n- Below 1.0.0, npm treats a step of the middle number as breaking. So the peer range of the access package becomes \"0.1.x\" of the engine (or \"0.11.x\" with C), and each middle step of the engine needs a release of the access package too.\n\n**Recommendation.** A.\n\n**This is wrong if:** the two numbers being equal matters more to you than leaving a pushed tag alone (then B), or you would rather the engine's tags read in order (then C)."
+			},
+			{
+				"Id": "rep-mir-4so-uce",
+				"By": "andre@cube12",
+				"At": "2026-12-21T06:41:14.096Z",
+				"Text": "B. Can we remove the engine's tags? Nothing depends on them."
+			},
+			{
+				"Id": "rep-yho-a6y-m01",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T06:41:47.031Z",
+				"Text": "Yes, they can be removed. One correction first: three things depend on them today.\n\n- Consensus installs the engine from the archive of the tag `v1.2.0` and the access package from the archive of `v0.1.0`. GitHub stops serving a tag's archive when the tag is gone, so a fresh `npm install` in Consensus would fail.\n- `basic-script-access` installs the engine from the same `v1.2.0` archive for its tests.\n- WebStarter names `github:mchiver/basic-script#v1.2.0`. Its lock file holds the commit, so an install from the lock file should keep working, but an install without it would not. I have not tried it.\n\nAll three go away once the hosts use npm. So the order settles it: the old tags are removed last, after step 6, and nothing is broken in between. The same holds for moving the access tag, which B needs.\n\nIf you resolve this, I will write it into the plan like this:\n\n- Both packages first appear on npm as 0.1.0.\n- Steps 2 to 4 commit and push, but tag nothing yet. You publish from the pushed commits.\n- A new last step, **7. The tags**, after both hosts have moved: in the engine's repository the five old tags (`v0.9.0`, `v0.10.0`, `v1.0.0`, `v1.1.0`, `v1.2.0`) are removed, here and on GitHub, and `v0.1.0` is put on the published commit. In the access repository `v0.1.0` is moved to the published commit by a forced push of that one tag. Each on your word.\n- The peer range of the access package is \"0.1.x\" of the engine.\n\nTwo things to know before you say yes:\n\n- Removing a tag from GitHub cannot be undone from there, though the commits stay and I would list each tag with its commit in the step, so any could be put back.\n- If either repository has a GitHub release made from one of those tags, removing the tag leaves that release as a draft without a tag. I have not looked on GitHub for any.\n\n**This is wrong if:** you want the tags gone before the hosts move, and accept that a fresh install of Consensus fails until step 6 is done."
+			},
+			{
+				"Id": "rep-97y-x7d-pnw",
+				"By": "andre@cube12",
+				"At": "2026-12-21T06:43:56.378Z",
+				"Text": "I want the tags gone before the hosts move. lets sort that out first, then repair WebStarter and Consensus, then prepare the publish"
+			}
+		]
+	},
+	{
+		"Id": "thr-k5a-2dg-dgr",
+		"Anchor": {
+			"Text": "owner publishes each from their own terminal, at the commit tagged v0.1.0",
+			"Prefix": "t, then the access package. The ",
+			"Suffix": ", with the one command they are "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-21T06:37:23.796Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-21T06:38:39.438Z",
+			"Revision": 4,
+			"RevisionId": "rev-05w-pzk-uam",
+			"Outcome": "A: the owner runs npm publish in their own terminal. The agent prepares each package, shows what it would ship and gives the one command; no npm credential is kept for the agent or at GitHub."
+		},
+		"Created": "2026-12-21T06:29:40.758Z",
+		"Replies": [
+			{
+				"Id": "rep-fdl-ein-xik",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T06:29:40.758Z",
+				"Text": "**Question.** Who runs `npm publish`?\n\n**Choices.**\n\n- **A. You do,** in your own terminal. I prepare each package, show what it would ship, and give you the one command.\n- **B. I do, on your word each time,** after you have logged in to npm on this machine (`npm login`).\n- **C. GitHub does,** by a workflow that publishes when a version tag is pushed, with an npm token kept as a secret of each repository.\n\n**Weight.** Medium. Publishing is public and cannot be taken back after 72 hours; a version number never.\n\n**Detail.**\n\n- With two-factor sign-in on your npm account, each publish asks for a code. With A you type it; with B you would have to give me a code each time, or make a token that skips it.\n- C needs a token with the right to publish stored at GitHub, and a workflow file in each repository. It pays off when releases are frequent; these two have had three between them.\n- B and C both leave a credential that can publish under your name on a machine or a service. A leaves none.\n\n**Recommendation.** A. Two packages, rare releases, and the credential stays with you.\n\n**This is wrong if:** you expect to release often enough that typing a command is a nuisance (then C), or you want the whole run done in one go here (then B)."
+			},
+			{
+				"Id": "rep-v0k-egj-aa1",
+				"By": "andre@cube12",
+				"At": "2026-12-21T06:37:23.796Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-sjr-ixe-2h9",
+		"Anchor": {
+			"Text": "It declares the engine as a peer dependency",
+			"Prefix": "e engine and never requires it. ",
+			"Suffix": ": @mchiver/basic-script, from th"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-21T06:34:46.859Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-21T06:38:39.461Z",
+			"Revision": 5,
+			"RevisionId": "rev-8em-fy4-39v",
+			"Outcome": "A: the access package declares the engine as a peer dependency. The range starts at the engine's first version on npm, which the versions thread still has to settle."
+		},
+		"Created": "2026-12-21T06:29:40.769Z",
+		"Replies": [
+			{
+				"Id": "rep-xiy-3nq-8x2",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T06:29:40.769Z",
+				"Text": "**Question.** Does `@mchiver/basic-script-access` declare the engine in its `package.json`, and how?\n\n**Choices.**\n\n- **A. As a peer dependency,** `@mchiver/basic-script` from 1.2.1 up to, not including, 2.0.0. npm installs the engine beside it when the host has none, and warns when the host has one outside that range.\n- **B. Not at all,** as today. The host installs both by name; a mismatch shows only when a script runs.\n- **C. As an ordinary dependency.** The access package brings its own copy of the engine.\n\n**Weight.** Medium. It decides what a host has to write to install the pair, and what happens when the engine moves on.\n\n**Detail.**\n\n- The access package is handed the engine by the host and never requires it. That stays in all three.\n- C can give a host two copies of the engine, the one it handed over and the one the access package brought. That is the fault the handing-over was built to avoid.\n- A host that runs the engine from a copy of its own, as WebStarter's pages do from `vendor/`, gets an engine in `node_modules` it may not use. WebStarter installs it there anyway, to copy from.\n\n**Recommendation.** A. It says in the one place npm reads which engine the objects were built against.\n\n**This is wrong if:** a host must be able to use the access package with an engine that never came from npm, without npm fetching one."
+			},
+			{
+				"Id": "rep-199-shf-je4",
+				"By": "andre@cube12",
+				"At": "2026-12-21T06:34:46.859Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-jlp-asp-sig",
+		"Anchor": {
+			"Text": "The conformance programs stay in the repository",
+			"Prefix": " the documents of the language. ",
+			"Suffix": ", and so does the document on th"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-21T06:32:51.210Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-21T06:38:39.485Z",
+			"Revision": 6,
+			"RevisionId": "rev-rdl-wpy-w7b",
+			"Outcome": "B: the conformance programs stay in the repository only, and the designer document with them. WebStarter's test over those programs is removed, so its formatter is proven over fewer programs than before."
+		},
+		"Created": "2026-12-21T06:29:40.779Z",
+		"Replies": [
+			{
+				"Id": "rep-rd3-b0p-biv",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T06:29:40.779Z",
+				"Text": "**Question.** Do the conformance programs ship inside `@mchiver/basic-script`?\n\n**Choices.**\n\n- **A. They ship,** as they do in the tag archives today.\n- **B. They stay in the repository only.** The package is the engine, the command and the documents.\n- **C. They ship in a package of their own,** `@mchiver/basic-script-conformance`.\n\n**Weight.** Small. It is size against one use.\n\n**Detail.**\n\n- They are about 1,280 of the package's 1,294 files and 396 KB of its 1.06 MB unpacked. Without them the package is some 660 KB and 14 files.\n- One thing uses them from the package: a WebStarter test that runs its editor's assistance over every program, asking the package where they are (`PROGRAMS`). With B that test needs the programs from somewhere else, or goes.\n- Consensus does not use them.\n- The document `basic-spec-designer.md` (8 KB) also ships, though the designer did not come along. I would leave it out of the package in any of the three.\n\n**Recommendation.** A for now. One megabyte is small for npm, and the programs are what lets another host prove its own use of the engine.\n\n**This is wrong if:** you want the published package to be the pure language and nothing else, and accept changing or dropping the WebStarter test."
+			},
+			{
+				"Id": "rep-rzo-iju-nu5",
+				"By": "andre@cube12",
+				"At": "2026-12-21T06:32:51.209Z",
+				"Text": "B. WebStarter will need to be modified to not use the conformance tests."
+			}
+		]
+	}
+]

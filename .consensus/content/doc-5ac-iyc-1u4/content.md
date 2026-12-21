@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-21: the engine's packages take the scope @mchiver
+
+- **What and where:** the plan basic-script NPM, step 5, where the detail is. Consensus depends on `@mchiver/basic-script` 0.1.0 and `@mchiver/basic-script-access` 0.1.0 in place of the unscoped `basic-script` 1.2.0 and `basic-script-access` 0.1.0; both still come from their tags on GitHub, until npm holds them. Changed: `package.json`, `package-lock.json`, the two `require` lines of `src/Plugins.js`, the author's guide. Nothing a plugin or a person sees changes.
+- **Why:** the owner is publishing the two packages on npm under the scope, with the numbering begun again at 0.1.0; the old tags Consensus named are gone.
+- **How it was checked:** `npm install`, then the 35 tests of the plugin files and of the operations passed. Not done: nothing was tried in the running Sidecar, which runs the old packages from memory until it is restarted; the other test files were not run.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-20: Plugins, step 2
 
 - **What and where:** the plan Plugins, step 2, where the detail is. A plugin's script reaches outside through `Files`, `Programs` and `Web`, and a project's plugin is asked about first: a mark in the title bar, a popup to answer in (Allow or Deny; this time only, for the plan, for the project, always), the kept answers in Project settings with a Take back. New: `src/PluginGate.js`, four operations under `/api/plugins/questions` and `/api/plugins/answers`, the components `plugin-questions` and `plugin-answers`, and the dependency `basic-script-access` 0.1.0. Changed: `src/Plugins.js`, `src/Operations.js`, `src/Roles.js`, `src/Server.js`, `sidecar/main.js`, the title bar, `public/index.html`, the guide page Plugins, `features.md`, the author's guide, the API reference.

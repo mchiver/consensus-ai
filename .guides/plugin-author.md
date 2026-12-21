@@ -4,7 +4,7 @@ For someone writing a plugin for Consensus. The guide for the person using Conse
 
 ## What a plugin is
 
-One folder: `plugin.json` and BASIC scripts (`.bas`), run inside Consensus by the BasicScript engine (the package `basic-script`).
+One folder: `plugin.json` and BASIC scripts (`.bas`), run inside Consensus by the BasicScript engine (the package `@mchiver/basic-script`).
 
 ```
 .consensus/plugins/house-rules/
