@@ -2,7 +2,7 @@
 
 A plugin adds a rule or a reaction to Consensus without a change to Consensus itself. It is a folder of small scripts that Consensus runs at certain moments: when a plan's state changes, when a thread is resolved, and when a thread comes to wait on a person. A script can **refuse** a moment before it happens, with a sentence that says why, or be **told** of it afterwards.
 
-A plugin's scripts are written in BASIC and run inside Consensus by the [BasicScript](https://github.com/mchiver/basic-script) engine. A script reaches nothing outside itself: no file, no program, no address on the internet. It reads what it is handed, and it cannot change it.
+A plugin's scripts are written in BASIC and run inside Consensus by the [BasicScript](https://github.com/mchiver/basic-script) engine. A script reads what it is handed and cannot change it. It can also read and write files, run programs and reach the internet, and before a project's plugin does any of that, you are asked.
 
 ## A plugin, whole
 
@@ -108,6 +108,58 @@ All of it is read-only: a script that assigns to a member gets error 440.
 - `Debug.Print` writes a line to Consensus's log.
 - The language is described in the [BasicScript reference](https://github.com/mchiver/basic-script/blob/main/docs/language.md).
 
+## Reaching outside
+
+A script has three objects for what is outside it:
+
+| Call | What it does |
+|---|---|
+| `Files.Read(name)` | The text of a file. |
+| `Files.Write name, text` | Writes a file, in place of what was there. |
+| `Programs.Run(command)` | Runs a command and gives what it printed. |
+| `Web.Get(address)` | The text an address answers with. |
+| `Web.Post(address, text [, type])` | Sends text to an address and gives the text of the answer. |
+
+A name that is no whole path is taken from the project's folder, and a command runs there. The calls and their errors are described in [Files, programs and the web](https://github.com/mchiver/basic-script-access/blob/main/docs/access.md).
+
+This plugin tells a chat channel when a thread comes to wait on someone:
+
+```vb
+Sub Thread_WaitingOnPerson(Plan, Thread, Person)
+    Web.Post "https://chat.example.com/hook", Plan.Title & ": a thread waits on " & Person
+End Sub
+```
+
+### You are asked first
+
+Before a project's plugin reads or writes a file, runs a program or sends anything, Consensus asks you. So nothing that arrives with a clone or a pull reaches outside unseen, and an agent that writes or changes a plugin cannot reach outside through it.
+
+The question is asked by kind of act:
+
+| The act | Asked about |
+|---|---|
+| A file inside the project's folder | Once for reading and once for writing, for all of them. |
+| A file outside it, or inside its `.git` or `.consensus` folder | That file, by its path, for reading and for writing each. |
+| A program | The program (`git`), not the whole command. A command that chains others (with `&`, a pipe, `;` or `>`) is asked whole. |
+| The internet | The site (`chat.example.com`), not the whole address. |
+
+You answer **Allow** or **Deny**, and say how far the answer holds:
+
+- **This time only:** this one act.
+- **For this plan:** every such act of the plugin at moments of this plan.
+- **For this project:** the same, in this project.
+- **Always:** the same, in every project on this machine that holds this plugin with the same scripts.
+
+Every answer ends when the plugin's scripts change: a changed script is asked about again. Answers that are kept are kept on your machine, in the config folder's `plugins.json`, never in the project. **Project settings** lists them, each with a **Take back**.
+
+- **How the question comes to you.** A mark in the title bar says that a plugin asks, and opens the question when you press it. The question opens by itself only when your own press set the plugin going. An agent's work never opens it.
+- **While a question is open.** A procedure run after a moment waits for your answer. A procedure run before a moment does not: the moment is refused with a sentence that says the plugin's question waits, and your answer counts from the next try. Answered "This time only", it counts for that next try, once.
+- **Denied,** the call fails with error 70, which a script can handle.
+- **An agent cannot answer.** The API refuses an answer, and the taking back of one, from a caller that names itself a service.
+- **A plugin on the machine is not asked about.** You placed it there.
+- **On a Server** a script never waits. The act is refused until the Administrator has answered the question, in the page.
+- **Code outside any procedure** cannot reach outside. It runs when the plugin is loaded, at no moment.
+
 ## When a script breaks
 
 - **Before a moment,** a procedure that fails, or returns something that is not a sentence, refuses the moment. The sentence names the plugin and says how to turn it off.
@@ -119,13 +171,12 @@ To turn a plugin off, take its name out of the list that names it.
 
 ## Seeing them
 
-**Project settings** lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs.
+**Project settings** lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins' questions, each with its **Take back**.
 
-The same is served by [the API](api.html) as `GET /api/plugins`, and a project's list is set with `PUT /api/projects/<id>` and `Plugins`.
+The same is served by [the API](api.html): `GET /api/plugins`, the open questions as `GET /api/plugins/questions` and the kept answers as `GET /api/plugins/answers`. A project's list is set with `PUT /api/projects/<id>` and `Plugins`.
 
 ## What a plugin cannot do yet
 
-- **Reach outside.** Files, programs and the internet come with a later version, each act asked of you first.
 - **Add anything to the page,** or an operation to the API.
 - **Hand an agent documents to read.**
 - **Take values from whoever installs it,** such as an address or a key.

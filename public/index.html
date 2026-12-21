@@ -13,6 +13,8 @@
 	<link rel="stylesheet" href="/components/view-settings/view-settings.css">
 	<link rel="stylesheet" href="/components/interaction-settings/interaction-settings.css">
 	<link rel="stylesheet" href="/components/plugin-list/plugin-list.css">
+	<link rel="stylesheet" href="/components/plugin-answers/plugin-answers.css">
+	<link rel="stylesheet" href="/components/plugin-questions/plugin-questions.css">
 	<link rel="stylesheet" href="/components/project-tree/project-tree.css">
 	<link rel="stylesheet" href="/components/server-row/server-row.css">
 	<link rel="stylesheet" href="/components/project-view/project-view.css">
@@ -313,6 +315,7 @@
 			<div id="project-plugins" ng-if="Panel.Project">
 				<div class="settings-label">Plugins <span class="muted small fw-normal">scripts that run when a plan changes state, a thread is resolved, or a thread comes to wait on a person</span></div>
 				<plugin-list project="Panel.Project"></plugin-list>
+				<plugin-answers project="Panel.Project"></plugin-answers>
 			</div>
 			<!-- The project's look (plan Project settings, Step 3): in the Desktop, kept in project.json View. -->
 			<div id="project-view" ng-if="Panel.View">
@@ -503,6 +506,8 @@
 	<script src="/components/view-settings/view-settings.js"></script>
 	<script src="/components/interaction-settings/interaction-settings.js"></script>
 	<script src="/components/plugin-list/plugin-list.js"></script>
+	<script src="/components/plugin-answers/plugin-answers.js"></script>
+	<script src="/components/plugin-questions/plugin-questions.js"></script>
 	<script src="/components/project-tree/project-tree.js"></script>
 	<script src="/components/server-row/server-row.js"></script>
 	<script src="/components/project-view/project-view.js"></script>

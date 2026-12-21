@@ -50,7 +50,7 @@
 			<article class="guide-article">
 <h1 id="plugins">Plugins</h1>
 <p>A plugin adds a rule or a reaction to Consensus without a change to Consensus itself. It is a folder of small scripts that Consensus runs at certain moments: when a plan&#39;s state changes, when a thread is resolved, and when a thread comes to wait on a person. A script can <strong>refuse</strong> a moment before it happens, with a sentence that says why, or be <strong>told</strong> of it afterwards.</p>
-<p>A plugin&#39;s scripts are written in BASIC and run inside Consensus by the <a href="https://github.com/mchiver/basic-script">BasicScript</a> engine. A script reaches nothing outside itself: no file, no program, no address on the internet. It reads what it is handed, and it cannot change it.</p>
+<p>A plugin&#39;s scripts are written in BASIC and run inside Consensus by the <a href="https://github.com/mchiver/basic-script">BasicScript</a> engine. A script reads what it is handed and cannot change it. It can also read and write files, run programs and reach the internet, and before a project&#39;s plugin does any of that, you are asked.</p>
 <h2 id="a-plugin-whole">A plugin, whole</h2>
 <p>This plugin keeps a plan in Draft while any of its threads is still contested. It is one folder with two files.</p>
 <p><code>.consensus/plugins/house-rules/plugin.json</code> says what the plugin is:</p>
@@ -202,6 +202,86 @@ End Function
 <li><code>Debug.Print</code> writes a line to Consensus&#39;s log.</li>
 <li>The language is described in the <a href="https://github.com/mchiver/basic-script/blob/main/docs/language.md">BasicScript reference</a>.</li>
 </ul>
+<h2 id="reaching-outside">Reaching outside</h2>
+<p>A script has three objects for what is outside it:</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Files.Read(name)</code></td>
+<td>The text of a file.</td>
+</tr>
+<tr>
+<td><code>Files.Write name, text</code></td>
+<td>Writes a file, in place of what was there.</td>
+</tr>
+<tr>
+<td><code>Programs.Run(command)</code></td>
+<td>Runs a command and gives what it printed.</td>
+</tr>
+<tr>
+<td><code>Web.Get(address)</code></td>
+<td>The text an address answers with.</td>
+</tr>
+<tr>
+<td><code>Web.Post(address, text [, type])</code></td>
+<td>Sends text to an address and gives the text of the answer.</td>
+</tr>
+</tbody></table>
+<p>A name that is no whole path is taken from the project&#39;s folder, and a command runs there. The calls and their errors are described in <a href="https://github.com/mchiver/basic-script-access/blob/main/docs/access.md">Files, programs and the web</a>.</p>
+<p>This plugin tells a chat channel when a thread comes to wait on someone:</p>
+<pre><code class="language-vb">Sub Thread_WaitingOnPerson(Plan, Thread, Person)
+    Web.Post &quot;https://chat.example.com/hook&quot;, Plan.Title &amp; &quot;: a thread waits on &quot; &amp; Person
+End Sub
+</code></pre>
+<h3 id="you-are-asked-first">You are asked first</h3>
+<p>Before a project&#39;s plugin reads or writes a file, runs a program or sends anything, Consensus asks you. So nothing that arrives with a clone or a pull reaches outside unseen, and an agent that writes or changes a plugin cannot reach outside through it.</p>
+<p>The question is asked by kind of act:</p>
+<table>
+<thead>
+<tr>
+<th>The act</th>
+<th>Asked about</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A file inside the project&#39;s folder</td>
+<td>Once for reading and once for writing, for all of them.</td>
+</tr>
+<tr>
+<td>A file outside it, or inside its <code>.git</code> or <code>.consensus</code> folder</td>
+<td>That file, by its path, for reading and for writing each.</td>
+</tr>
+<tr>
+<td>A program</td>
+<td>The program (<code>git</code>), not the whole command. A command that chains others (with <code>&amp;</code>, a pipe, <code>;</code> or <code>&gt;</code>) is asked whole.</td>
+</tr>
+<tr>
+<td>The internet</td>
+<td>The site (<code>chat.example.com</code>), not the whole address.</td>
+</tr>
+</tbody></table>
+<p>You answer <strong>Allow</strong> or <strong>Deny</strong>, and say how far the answer holds:</p>
+<ul>
+<li><strong>This time only:</strong> this one act.</li>
+<li><strong>For this plan:</strong> every such act of the plugin at moments of this plan.</li>
+<li><strong>For this project:</strong> the same, in this project.</li>
+<li><strong>Always:</strong> the same, in every project on this machine that holds this plugin with the same scripts.</li>
+</ul>
+<p>Every answer ends when the plugin&#39;s scripts change: a changed script is asked about again. Answers that are kept are kept on your machine, in the config folder&#39;s <code>plugins.json</code>, never in the project. <strong>Project settings</strong> lists them, each with a <strong>Take back</strong>.</p>
+<ul>
+<li><strong>How the question comes to you.</strong> A mark in the title bar says that a plugin asks, and opens the question when you press it. The question opens by itself only when your own press set the plugin going. An agent&#39;s work never opens it.</li>
+<li><strong>While a question is open.</strong> A procedure run after a moment waits for your answer. A procedure run before a moment does not: the moment is refused with a sentence that says the plugin&#39;s question waits, and your answer counts from the next try. Answered &quot;This time only&quot;, it counts for that next try, once.</li>
+<li><strong>Denied,</strong> the call fails with error 70, which a script can handle.</li>
+<li><strong>An agent cannot answer.</strong> The API refuses an answer, and the taking back of one, from a caller that names itself a service.</li>
+<li><strong>A plugin on the machine is not asked about.</strong> You placed it there.</li>
+<li><strong>On a Server</strong> a script never waits. The act is refused until the Administrator has answered the question, in the page.</li>
+<li><strong>Code outside any procedure</strong> cannot reach outside. It runs when the plugin is loaded, at no moment.</li>
+</ul>
 <h2 id="when-a-script-breaks">When a script breaks</h2>
 <ul>
 <li><strong>Before a moment,</strong> a procedure that fails, or returns something that is not a sentence, refuses the moment. The sentence names the plugin and says how to turn it off.</li>
@@ -211,11 +291,10 @@ End Function
 </ul>
 <p>To turn a plugin off, take its name out of the list that names it.</p>
 <h2 id="seeing-them">Seeing them</h2>
-<p><strong>Project settings</strong> lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs.</p>
-<p>The same is served by <a href="api.html">the API</a> as <code>GET /api/plugins</code>, and a project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
+<p><strong>Project settings</strong> lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins&#39; questions, each with its <strong>Take back</strong>.</p>
+<p>The same is served by <a href="api.html">the API</a>: <code>GET /api/plugins</code>, the open questions as <code>GET /api/plugins/questions</code> and the kept answers as <code>GET /api/plugins/answers</code>. A project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
 <h2 id="what-a-plugin-cannot-do-yet">What a plugin cannot do yet</h2>
 <ul>
-<li><strong>Reach outside.</strong> Files, programs and the internet come with a later version, each act asked of you first.</li>
 <li><strong>Add anything to the page,</strong> or an operation to the API.</li>
 <li><strong>Hand an agent documents to read.</strong></li>
 <li><strong>Take values from whoever installs it,</strong> such as an address or a key.</li>

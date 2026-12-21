@@ -44,6 +44,7 @@ const INSTRUCTIONS = require( './Instructions.js' );
 const VIEW = require( './View.js' );
 const INTERACTION = require( './Interaction.js' );
 const PLUGINS = require( './Plugins.js' );
+const PLUGIN_GATE = require( './PluginGate.js' );
 
 const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
@@ -106,6 +107,7 @@ function Operations( Context )
 	let users = Context.Users || null;
 	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
 	let plugin_pending = new Set();
+	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
 	let list = [];
 	let by_name = {};
 
@@ -279,24 +281,31 @@ function Operations( Context )
 
 
 	// Before a moment: the first plugin that refuses it, { Plugin, Sentence }, or null.
-	async function plugin_refusal( moment, project, values )
+	// Who set a moment going, for a question a plugin may come to ask: the speaker, and whether it is an agent.
+	function plugin_cause( participant )
+	{
+		return { By: participant ? plugin_by( participant ) : '', Agent: !!( participant && participant.Service ) };
+	}
+
+
+	async function plugin_refusal( moment, project, values, participant )
 	{
 		if ( !plugins || !project )
 		{
 			return null;
 		}
-		return await plugins.Before( moment, project, values );
+		return await plugins.Before( moment, project, values, plugin_cause( participant ) );
 	}
 
 
 	// After a moment: the plugins are told. Nothing waits for them; plugins_settled says when they are done.
-	function plugin_after( moment, project, values )
+	function plugin_after( moment, project, values, participant )
 	{
 		if ( !plugins || !project )
 		{
 			return;
 		}
-		let running = plugins.After( moment, project, values ).then( function () { plugin_pending.delete( running ); } );
+		let running = plugins.After( moment, project, values, plugin_cause( participant ) ).then( function () { plugin_pending.delete( running ); } );
 		plugin_pending.add( running );
 	}
 
@@ -322,11 +331,11 @@ function Operations( Context )
 		}
 		if ( resolved )
 		{
-			plugin_after( 'Resolve', moment.Project, [ moment.Plan, moment.Thread, plugin_by( participant ) ] );
+			plugin_after( 'Resolve', moment.Project, [ moment.Plan, moment.Thread, plugin_by( participant ) ], participant );
 		}
 		for ( let person of moment.Came )
 		{
-			plugin_after( 'WaitingOnPerson', moment.Project, [ moment.Plan, moment.Thread, person ] );
+			plugin_after( 'WaitingOnPerson', moment.Project, [ moment.Plan, moment.Thread, person ], participant );
 		}
 	}
 
@@ -1120,6 +1129,92 @@ function Operations( Context )
 		},
 	} );
 
+	// The questions of plugins (plan Plugins, Step 2; PluginGate.js): before a project's plugin reaches outside, the
+	// person is asked. The open questions, the answer to one, the answers that are kept, and one taken back. They
+	// are the Administrator's (the owner of a Sidecar), and an answer is a person's: a caller under a service name
+	// is refused.
+	define( {
+		Name: 'list_plugin_questions',
+		Method: 'GET',
+		Path: '/plugins/questions',
+		Description: 'The open questions of plugins: each a plugin of a project asking to reach outside (Kind: file.read, file.write, program.run or web.send; Words says it plainly; Target is the act that raised it), with its Project, its Plan, who set it going (By, Agent) and whether a script waits on it (Waiting). Waits says whether a script waits for an answer here at all.',
+		Parameters: {},
+		Perform: async function ()
+		{
+			return { Questions: plugin_gate ? plugin_gate.Questions() : [], Waits: plugin_gate ? plugin_gate.Waits : false, Scopes: PLUGIN_GATE.SCOPES };
+		},
+	} );
+
+
+	define( {
+		Name: 'answer_plugin_question',
+		Method: 'POST',
+		Path: '/plugins/questions/:id/answer',
+		Description: 'Answers a plugin\'s question: Allow or deny, and how far the answer holds. Answered by a person only; an agent is refused.',
+		Parameters: {
+			Id: { Type: 'string', Required: true },
+			Allow: { Type: 'boolean', Required: true, Description: 'true allows the act, false denies it' },
+			Scope: { Type: 'string', Required: true, Description: 'how far the answer holds: once (this time only), plan, project or always; each until the plugin\'s scripts change' },
+		},
+		Perform: async function ( participant, args )
+		{
+			if ( participant && participant.Service )
+			{
+				refuse( 403, 'a plugin\'s question is answered by a person, in the window: an agent neither answers it nor takes an answer back' );
+			}
+			let question = null;
+			try
+			{
+				question = plugin_gate ? plugin_gate.Answer( string_of( args.Id ), { Allow: args.Allow, Scope: args.Scope } ) : null;
+			}
+			catch ( error )
+			{
+				refuse( 400, error.message );
+			}
+			if ( !question )
+			{
+				refuse( 404, 'no such question' );
+			}
+			return { Question: question, Questions: plugin_gate.Questions() };
+		},
+	} );
+
+
+	define( {
+		Name: 'list_plugin_answers',
+		Method: 'GET',
+		Path: '/plugins/answers',
+		Description: 'The answers to plugins\' questions that are kept on this machine, the newest first: each with its Plugin, what was asked (Kind, Subject, Words), Allow, its Scope (plan, project or always), and the Project and Plan it holds for.',
+		Parameters: {},
+		Perform: async function ()
+		{
+			return { Answers: plugin_gate ? plugin_gate.Answers() : [] };
+		},
+	} );
+
+
+	define( {
+		Name: 'forget_plugin_answer',
+		Method: 'DELETE',
+		Path: '/plugins/answers/:id',
+		Description: 'Takes back a kept answer to a plugin\'s question, so the plugin asks again. Done by a person only; an agent is refused.',
+		Parameters: {
+			Id: { Type: 'string', Required: true },
+		},
+		Perform: async function ( participant, args )
+		{
+			if ( participant && participant.Service )
+			{
+				refuse( 403, 'a plugin\'s question is answered by a person, in the window: an agent neither answers it nor takes an answer back' );
+			}
+			if ( !plugin_gate || !plugin_gate.Forget( string_of( args.Id ) ) )
+			{
+				refuse( 404, 'no such answer' );
+			}
+			return { Answers: plugin_gate.Answers() };
+		},
+	} );
+
 
 	define( {
 		Name: 'write_interaction',
@@ -1456,7 +1551,7 @@ function Operations( Context )
 				let from = read.Plan.State || '';
 				if ( from !== wanted )
 				{
-					let stopped = await plugin_refusal( 'StateChange', project, [ plugin_plan( read.Plan, read.Threads, project ), from, wanted, plugin_by( participant ) ] );
+					let stopped = await plugin_refusal( 'StateChange', project, [ plugin_plan( read.Plan, read.Threads, project ), from, wanted, plugin_by( participant ) ], participant );
 					if ( stopped )
 					{
 						refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
@@ -1472,7 +1567,7 @@ function Operations( Context )
 			changed( id, 'state' );
 			if ( moved )
 			{
-				plugin_after( 'StateChange', project, [ moved.Plan, moved.From, wanted, plugin_by( participant ) ] );
+				plugin_after( 'StateChange', project, [ moved.Plan, moved.From, wanted, plugin_by( participant ) ], participant );
 			}
 			return { Plan: result };
 		},
@@ -2587,7 +2682,7 @@ function Operations( Context )
 				{
 					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
-				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads.concat( [ thread ] ), project ), plugin_thread( thread ), plugin_by( participant ) ] );
+				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads.concat( [ thread ] ), project ), plugin_thread( thread ), plugin_by( participant ) ], participant );
 				if ( stopped )
 				{
 					return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
@@ -2659,7 +2754,7 @@ function Operations( Context )
 				{
 					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
-				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ] );
+				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ], participant );
 				if ( stopped )
 				{
 					return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
@@ -2808,7 +2903,7 @@ function Operations( Context )
 					refuse( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
 				let project = plugins ? await store.ProjectOf( id ) : null;
-				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ] );
+				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ], participant );
 				if ( stopped )
 				{
 					refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );

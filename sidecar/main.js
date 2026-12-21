@@ -125,6 +125,7 @@ async function start_server()
 		Ports: SIDECAR.SIDECAR_APP_RANGE,
 		Guide: INSTRUCTIONS.SIDECAR_GUIDE_PATH,
 		MachineFolder: PATH.join( OS.homedir(), '.consensus' ),	// the person's own plugins and their list (plan Plugins, Step 1)
+		PluginsWait: true,	// a plugin's question is asked in this window, and a script told of a moment waits for the answer (Step 2)
 		Port: options.Port,
 	} );
 }

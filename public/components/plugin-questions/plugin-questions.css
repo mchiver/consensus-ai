@@ -1,0 +1,55 @@
+/* plugin-questions - the questions of plugins, in the title bar: the mark and the popup (plan Plugins, Step 2). */
+
+plugin-questions
+{
+	-webkit-app-region: no-drag;
+}
+
+.plugin-ask-link
+{
+	display: inline-block;
+	padding: 0.1rem 0.6rem;
+	border-radius: 0.3rem;
+	border: 1px solid var( --bs-warning );
+	background: var( --bs-warning );
+	color: #000;
+	text-decoration: none;
+	font-size: 0.85rem;
+	white-space: nowrap;
+	-webkit-app-region: no-drag;
+}
+
+.plugin-ask-link:hover
+{
+	color: #000;
+	filter: brightness( 0.93 );
+}
+
+.plugin-ask-popup
+{
+	-webkit-app-region: no-drag;
+}
+
+.plugin-ask-form .plugin-ask-detail
+{
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+.plugin-ask-form .plugin-ask-detail code
+{
+	word-break: break-all;
+}
+
+.plugin-ask-form .plugin-ask-scopes
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem 1rem;
+}
+
+.plugin-ask-form .plugin-ask-scope
+{
+	white-space: nowrap;
+}

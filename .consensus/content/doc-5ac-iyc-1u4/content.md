@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-20: Plugins, step 2
+
+- **What and where:** the plan Plugins, step 2, where the detail is. A plugin's script reaches outside through `Files`, `Programs` and `Web`, and a project's plugin is asked about first: a mark in the title bar, a popup to answer in (Allow or Deny; this time only, for the plan, for the project, always), the kept answers in Project settings with a Take back. New: `src/PluginGate.js`, four operations under `/api/plugins/questions` and `/api/plugins/answers`, the components `plugin-questions` and `plugin-answers`, and the dependency `basic-script-access` 0.1.0. Changed: `src/Plugins.js`, `src/Operations.js`, `src/Roles.js`, `src/Server.js`, `sidecar/main.js`, the title bar, `public/index.html`, the guide page Plugins, `features.md`, the author's guide, the API reference.
+- **Why:** the owner asked for step 2, after settling how far an answer holds and how the question comes to the person.
+- **How it was checked:** 13 new tests passed: 7 of the gate, 3 through the API, 3 in a browser. Every other test file passed too, the two unstable browser files included, on one run. Not done: no script of Consensus's tests reaches the internet (the site fence is tested on its own); nothing was tried in the running Sidecar, which runs the code from before the change until it is restarted; no picture for the guide.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-20: Plugins, step 1
 
 - **What and where:** the plan Plugins, step 1, where the detail is. Consensus runs a project's and a machine's plugins (folders of BASIC scripts) before and after a plan's state change and a thread's resolve, and when a thread comes to wait on a person; a script can refuse the first two with a sentence. New: `src/Plugins.js`, the operation `GET /api/plugins`, `Plugins` in a project's settings, the component `plugin-list` in Project settings, the guide page `plugins.md`, the guide `.guides/plugin-author.md`, and the dependency `basic-script` 1.2.0. Changed: `src/Operations.js`, `src/Roles.js`, `src/Server.js`, `sidecar/main.js`, `public/index.html`, `features.md`, the API reference.

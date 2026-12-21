@@ -56,6 +56,7 @@ const ROLES = require( './Roles.js' );
 const LICENSE = require( './License.js' );
 const GATE = require( './Gate.js' );
 const PLUGINS = require( './Plugins.js' );
+const PLUGIN_GATE = require( './PluginGate.js' );
 
 const DEFAULT_PORT = 3500;
 const DEFAULT_CONFIG = PATH.join( OS.homedir(), '.consensus' );
@@ -188,8 +189,17 @@ async function Start( Options )
 	}
 	let git = GIT.Git();
 	let machine_folder = ( options.MachineFolder !== undefined ) ? options.MachineFolder : ( given ? null : store.Folder );
+	// The questions of plugins (plan Plugins, Step 2): asked of the person in the window; a script run after a moment
+	// waits for the answer only where options.PluginsWait says there is a window to ask in (the Sidecar).
+	let plugin_gate = PLUGIN_GATE.Gate( {
+		MachineFolder: machine_folder,
+		Waits: options.PluginsWait === true,
+		Log: function ( line ) { console.log( line ); },
+		OnChange: function ( question ) { events.Send( { Kind: 'plugin-question', Question: question ? question.Id : null } ); },
+	} );
 	let plugins = PLUGINS.Plugins( {
 		MachineFolder: machine_folder,
+		Gate: plugin_gate,
 		Log: function ( line ) { console.log( line ); },
 		OnFault: function ( fault ) { events.Send( { Kind: 'plugin', Plugin: fault.Plugin, Place: fault.Place } ); },
 	} );
@@ -203,7 +213,7 @@ async function Start( Options )
 			response.json( { Ok: true } );
 		} );
 	}
-	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
+	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, PluginGate: plugin_gate, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
 	// The instructions of a one-project server name the project's switches of interaction (plan Parameters of
 	// Interaction, Step 2), which change while it runs: the project read at the start is brought up to date first.
 	app.get( '/instructions', async function ( request, response, next )
@@ -328,6 +338,7 @@ async function Start( Options )
 		Runs: runs,
 		Runner: runner,
 		Plugins: plugins,
+		PluginGate: plugin_gate,
 		Close: Close,
 	};
 }

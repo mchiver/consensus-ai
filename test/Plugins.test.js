@@ -74,7 +74,7 @@ TEST( 'a plugin named in the project\'s list is found, described by its file, an
 		[ views[ 0 ].Name, views[ 0 ].Place, views[ 0 ].Title, views[ 0 ].Description, views[ 0 ].Version, views[ 0 ].Scripts, views[ 0 ].Procedures, views[ 0 ].Problem ],
 		[ 'house-rules', 'project', 'house-rules', 'No plan leaves Draft with a contested thread.', '1.0.0', [ 'Rules.bas' ], [ 'Plan_BeforeStateChange' ], null ] );
 	let refused = await plugins.Before( 'StateChange', made.Project, [ PLAN, 'Draft', 'Plan', 'andre' ] );
-	ASSERT.deepEqual( refused, { Plugin: 'house-rules', Place: 'project', Fault: false, Sentence: 'Plugins has contested threads. Settle them first.' } );
+	ASSERT.deepEqual( refused, { Plugin: 'house-rules', Place: 'project', Fault: false, Asks: false, Sentence: 'Plugins has contested threads. Settle them first.' } );
 	ASSERT.equal( await plugins.Before( 'StateChange', made.Project, [ Object.assign( {}, PLAN, { Contested: 0 } ), 'Draft', 'Plan', 'andre' ] ), null );
 	ASSERT.equal( await plugins.Before( 'StateChange', made.Project, [ PLAN, 'Plan', 'Working', 'andre' ] ), null );
 	ASSERT.equal( await plugins.Before( 'Resolve', made.Project, [ PLAN, {}, 'andre' ] ), null, 'it has no procedure for that moment' );

@@ -41,7 +41,11 @@ Sub      Thread_WaitingOnPerson(Plan, Thread, Person)
 - A `Function` run before a moment returns a sentence to refuse, and nothing to let it go on. Anything else is a fault, and a fault before a moment refuses it.
 - A plugin that cannot be loaded refuses every state change and every resolve. Keep a plugin compiling.
 - All `.bas` files of the folder, and of the folders under it, are one program. Two plugins share nothing.
-- A script reaches nothing outside itself in this version: no `Files`, `Programs` or `Web`.
+- A script reaches outside through `Files.Read`, `Files.Write`, `Programs.Run`, `Web.Get` and `Web.Post`. A name that is no whole path is taken from the project's folder, and a command runs there.
+- A project's plugin is asked about before each such act, by kind: files in the project (reading, writing), a file elsewhere by path, a program by name, the internet by site. Until the person has answered, the call fails with error 70; handle it (`On Error Resume Next`, `Err.Number = 70`) where the plugin can go on without the act.
+- Do not reach outside in a procedure run before a moment unless the moment should wait on the person: with no answer yet the moment is refused.
+- Code outside any procedure cannot reach outside. A machine's plugin is not asked about.
+- An answer is a person's. An agent never answers a plugin's question or takes an answer back; the API refuses it.
 - Limits for each procedure: a million statements, ten seconds.
 - `Debug.Print` goes to Consensus's log.
 

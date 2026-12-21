@@ -1,0 +1,32 @@
+/* plugin-answers - the kept answers to plugins' questions, each with its Take back (plan Plugins, Step 2). */
+
+.plugin-answers
+{
+	margin: 0.4rem 0;
+}
+
+.plugin-answers .plugin-answer
+{
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	margin: 0.3rem 0;
+	padding-left: 0.6rem;
+	border-left: 2px solid var( --bs-success );
+}
+
+.plugin-answers .plugin-answer.denied
+{
+	border-left-color: var( --bs-danger );
+}
+
+.plugin-answers .plugin-answer-text
+{
+	flex: 1 1 auto;
+}
+
+.plugin-answers .plugin-answer-back
+{
+	flex: 0 0 auto;
+	white-space: nowrap;
+}

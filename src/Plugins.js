@@ -24,20 +24,31 @@
 // A script is limited in the statements it runs and in time (MAX_STEPS, MAX_MS), for each procedure. A changed file
 // is seen at the next moment: the plugin is loaded again.
 //
-//   Plugins( { MachineFolder, Engine?, MaxSteps?, MaxMs?, OnFault?, Log? } ) -> {
+// Reaching outside (Step 2): given a Gate (PluginGate.js), each plugin's scripts are handed Files, Programs and Web
+// (the package basic-script-access), with the project's folder as the place of names that are no whole path. Before
+// each act the engine asks, and the gate answers: a project's plugin is asked about, by kind and fence; a machine's
+// plugin is not, since the person placed it. An act of code that stands outside any procedure is refused: it is
+// run when the plugin is loaded, at no moment. A procedure run before a moment whose question has no answer yet
+// refuses the moment with a sentence that says so. Without a Gate the three objects are not there.
+//
+//   Plugins( { MachineFolder, Engine?, Gate?, Access?, MaxSteps?, MaxMs?, OnFault?, Log? } ) -> {
 //     List( Project ) -> [ view ] (async): the plugins named for the project and for the machine, in the order they run
-//     Before( Moment, Project, Arguments ) -> null | { Plugin, Place, Sentence, Fault } (async): the first refusal
-//     After( Moment, Project, Arguments ) -> (async) when every procedure has run; never throws
+//     Before( Moment, Project, Arguments, Cause? ) -> null | { Plugin, Place, Sentence, Fault } (async): the first refusal
+//     After( Moment, Project, Arguments, Cause? ) -> (async) when every procedure has run; never throws
 //     Faults() -> [ fault ]: the newest first }
 //   MachineFolder: the folder of the machine's plugins and their list; null for none
 //   Project: { Id, Name, Path, Plugins: [ name ] }, as the store reads it
-//   Arguments: the values the procedure is called with, plain objects and values; they are handed as data
+//   Arguments: the values the procedure is called with, plain objects and values; they are handed as data; the first
+//              is the plan ({ Id, Title, ... }), which a question names
+//   Cause: { By, Agent }: who set the moment going, and whether that was an agent; a question carries both
 //   view = { Name, Place: 'project' | 'machine', Folder, Title, Description, Version, Scripts: [ file ],
 //            Procedures: [ name ], Problem: null | sentence, Faults: [ fault ] }
 //   fault = { At, Plugin, Place, Moment, Procedure, Message, Script, Line }
 
 const FS = require( 'fs' );
 const PATH = require( 'path' );
+const CRYPTO = require( 'crypto' );
+const ASYNC_HOOKS = require( 'async_hooks' );
 
 const HOME_FOLDER = '.consensus';
 const PLUGINS_FOLDER = 'plugins';
@@ -112,6 +123,20 @@ function script_files( folder )
 }
 
 
+// The hash of a plugin's scripts, their names and their text: an answer to a question is for these scripts.
+function hash_of( folder, files )
+{
+	let hash = CRYPTO.createHash( 'sha256' );
+	for ( let file of files )
+	{
+		hash.update( file + '\n' );
+		hash.update( FS.readFileSync( PATH.join( folder, file ) ) );
+		hash.update( '\n' );
+	}
+	return hash.digest( 'hex' );
+}
+
+
 // What a folder's files are right now: a change of any is a change of this text.
 function signature_of( folder, files )
 {
@@ -136,7 +161,10 @@ function Plugins( Options )
 	let max_ms = options.MaxMs || MAX_MS;
 	let on_fault = ( typeof options.OnFault === 'function' ) ? options.OnFault : null;
 	let log = ( typeof options.Log === 'function' ) ? options.Log : function () {};
-	let loaded = new Map();		// folder -> { Signature, Plugin }
+	let gate = options.Gate || null;
+	let access = gate ? ( options.Access || require( 'basic-script-access' )( engine ) ) : null;
+	let calls = new ASYNC_HOOKS.AsyncLocalStorage();	// the call a script's act came from: { Project, Plan, Side, By, Agent, Opened }
+	let loaded = new Map();		// folder and project -> { Signature, Plugin }
 	let faults = [];
 
 
@@ -167,12 +195,12 @@ function Plugins( Options )
 		{
 			for ( let name of clean_names( Project.Plugins ) )
 			{
-				found.push( { Name: name, Place: 'project', Folder: PATH.join( Project.Path, HOME_FOLDER, PLUGINS_FOLDER, name ) } );
+				found.push( { Name: name, Place: 'project', Folder: PATH.join( Project.Path, HOME_FOLDER, PLUGINS_FOLDER, name ), Project: Project } );
 			}
 		}
 		for ( let name of machine_names() )
 		{
-			found.push( { Name: name, Place: 'machine', Folder: PATH.join( machine_folder, PLUGINS_FOLDER, name ) } );
+			found.push( { Name: name, Place: 'machine', Folder: PATH.join( machine_folder, PLUGINS_FOLDER, name ), Project: Project || null } );
 		}
 		return found;
 	}
@@ -219,11 +247,56 @@ function Plugins( Options )
 	}
 
 
+	// The gate's answer to an act of a plugin's script. A machine's plugin is not asked about. An act that comes from
+	// no call (code outside any procedure, run at loading) is refused.
+	function allowed( plugin, request )
+	{
+		if ( plugin.Place === 'machine' )
+		{
+			return true;
+		}
+		let call = calls.getStore();
+		if ( !call )
+		{
+			return false;
+		}
+		return gate.Allow( {
+			Plugin: plugin.Name,
+			Title: plugin.Title,
+			Folder: plugin.Folder,
+			Scripts: plugin.Hash,
+			Project: call.Project,
+			Plan: call.Plan,
+			Side: call.Side,
+			By: call.By,
+			Agent: call.Agent,
+			Opened: call.Opened,
+		}, request );
+	}
+
+
+	// What a call into a script carries to the gate: where it came from, and the questions it opened.
+	function call_of( side, Project, Arguments, Cause )
+	{
+		let first = Array.isArray( Arguments ) ? Arguments[ 0 ] : null;
+		let plan = ( first && typeof first === 'object' && first.Id ) ? { Id: first.Id, Title: first.Title || '' } : null;
+		let cause = Cause || {};
+		return { Project: Project, Plan: plan, Side: side, By: cause.By || '', Agent: cause.Agent === true, Opened: [] };
+	}
+
+
+	// The sentence of a refusal made because a question of the plugin has no answer yet.
+	function asks( place, call )
+	{
+		return 'The plugin "' + place.Name + '" asks to ' + call.Opened[ 0 ] + ' and has no answer yet';
+	}
+
+
 	// One plugin read from its folder and compiled: { Name, Place, Folder, Title, Description, Version, Scripts,
 	// Runtime, Problem }. Problem says why it cannot run; Runtime is then null.
 	async function build( place )
 	{
-		let plugin = { Name: place.Name, Place: place.Place, Folder: place.Folder, Title: place.Name, Description: '', Version: '', Scripts: [], Runtime: null, Problem: null };
+		let plugin = { Name: place.Name, Place: place.Place, Folder: place.Folder, Title: place.Name, Description: '', Version: '', Scripts: [], Hash: '', Runtime: null, Problem: null };
 		let about = null;
 		try
 		{
@@ -243,11 +316,19 @@ function Plugins( Options )
 		plugin.Description = ( typeof about.Description === 'string' ) ? about.Description : '';
 		plugin.Version = ( typeof about.Version === 'string' ) ? about.Version : '';
 		plugin.Scripts = script_files( place.Folder );
-		let runtime = new engine.Runtime( {
-			maxSteps: max_steps,
-			maxMs: max_ms,
-			host: { print: function ( line ) { log( 'plugin ' + place.Name + ': ' + line ); } },
-		} );
+		plugin.Hash = hash_of( place.Folder, plugin.Scripts );
+		let host = { print: function ( line ) { log( 'plugin ' + place.Name + ': ' + line ); } };
+		if ( gate )
+		{
+			host.allow = function ( request ) { return allowed( plugin, request ); };
+		}
+		let runtime = new engine.Runtime( { maxSteps: max_steps, maxMs: max_ms, host: host } );
+		if ( gate )
+		{
+			// Files, Programs and Web: a name that is no whole path is taken from the project's folder, and a program runs there.
+			let where = ( place.Project && place.Project.Path ) ? { folder: place.Project.Path } : true;
+			access.install( runtime, { files: where, programs: where, web: true } );
+		}
 		let current = null;
 		try
 		{
@@ -283,13 +364,14 @@ function Plugins( Options )
 		{
 			signature = 'unreadable';
 		}
-		let held = loaded.get( place.Folder );
+		let key = place.Folder + '|' + ( ( place.Project && place.Project.Path ) || '' );
+		let held = loaded.get( key );
 		if ( held && held.Signature === signature && held.Plugin.Place === place.Place )
 		{
 			return held.Plugin;
 		}
 		let plugin = await build( place );
-		loaded.set( place.Folder, { Signature: signature, Plugin: plugin } );
+		loaded.set( key, { Signature: signature, Plugin: plugin } );
 		return plugin;
 	}
 
@@ -347,7 +429,7 @@ function Plugins( Options )
 
 
 	// Before a moment: every plugin's procedure in order, until one refuses. Returns the refusal, or null.
-	async function Before( Moment, Project, Arguments )
+	async function Before( Moment, Project, Arguments, Cause )
 	{
 		let procedure = MOMENTS[ Moment ] ? MOMENTS[ Moment ].Before : null;
 		if ( !procedure )
@@ -366,19 +448,24 @@ function Plugins( Options )
 				continue;
 			}
 			let answer;
+			let call = call_of( 'before', Project, Arguments, Cause );
 			try
 			{
-				answer = await plugin.Runtime.call( procedure, handed( Arguments ) );
+				answer = await calls.run( call, function () { return plugin.Runtime.call( procedure, handed( Arguments ) ); } );
 			}
 			catch ( error )
 			{
+				if ( call.Opened.length )
+				{
+					return { Plugin: place.Name, Place: place.Place, Fault: false, Asks: true, Sentence: asks( place, call ) + ', so it refuses this for now. Once its question is answered, try again.' };
+				}
 				let what = describe( error );
 				record_fault( place, Moment, procedure, what.Message, what.Script, what.Line );
 				return { Plugin: place.Name, Place: place.Place, Fault: true, Sentence: 'The plugin "' + place.Name + '" failed (' + what.Message + '), so it refuses this. ' + turn_off( place ) };
 			}
 			if ( typeof answer === 'string' && answer.trim() )
 			{
-				return { Plugin: place.Name, Place: place.Place, Fault: false, Sentence: answer.trim() };
+				return { Plugin: place.Name, Place: place.Place, Fault: false, Asks: call.Opened.length > 0, Sentence: answer.trim() + ( call.Opened.length ? ' (' + asks( place, call ) + '.)' : '' ) };
 			}
 			if ( answer !== undefined && answer !== null && answer !== false && typeof answer !== 'string' )
 			{
@@ -392,7 +479,7 @@ function Plugins( Options )
 
 
 	// After a moment: every plugin's procedure in order. A fault is recorded and the next one still runs.
-	async function After( Moment, Project, Arguments )
+	async function After( Moment, Project, Arguments, Cause )
 	{
 		let procedure = MOMENTS[ Moment ] ? MOMENTS[ Moment ].After : null;
 		if ( !procedure )
@@ -410,7 +497,8 @@ function Plugins( Options )
 				}
 				try
 				{
-					await plugin.Runtime.call( procedure, handed( Arguments ) );
+					let call = call_of( 'after', Project, Arguments, Cause );
+					await calls.run( call, function () { return plugin.Runtime.call( procedure, handed( Arguments ) ); } );
 				}
 				catch ( error )
 				{

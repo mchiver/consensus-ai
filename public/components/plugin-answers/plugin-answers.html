@@ -1,0 +1,8 @@
+<div class="plugin-answers" ng-if="$ctrl.Loaded && $ctrl.Answers.length">
+	<div class="muted small">What you answered when a plugin asked to reach outside, kept on this machine. Each holds until the plugin's scripts change.</div>
+	<div class="plugin-answer" ng-repeat="answer in $ctrl.Answers track by answer.Id" ng-class="{ denied: !answer.Allow }">
+		<span class="plugin-answer-text" title="{{ answer.At }}"><b>{{ answer.Title }}</b> {{ answer.May }} {{ answer.Words }}, {{ answer.Holds }}.</span>
+		<button class="btn btn-sm btn-outline-secondary plugin-answer-back" type="button" ng-click="$ctrl.TakeBack( answer )" ng-disabled="$ctrl.Busy" title="take this answer back: the plugin asks again">Take back</button>
+	</div>
+	<div class="port-error" ng-show="$ctrl.Problem">{{ $ctrl.Problem }}</div>
+</div>

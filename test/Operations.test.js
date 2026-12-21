@@ -19,6 +19,10 @@ const ROUTES = [
 	[ 'GET', '/interaction', 'read_interaction' ],	// plan Parameters of Interaction, Step 1
 	[ 'PUT', '/interaction', 'write_interaction' ],
 	[ 'GET', '/plugins', 'list_plugins' ],	// plan Plugins, Step 1
+	[ 'GET', '/plugins/questions', 'list_plugin_questions' ],	// Step 2
+	[ 'POST', '/plugins/questions/:id/answer', 'answer_plugin_question' ],
+	[ 'GET', '/plugins/answers', 'list_plugin_answers' ],
+	[ 'DELETE', '/plugins/answers/:id', 'forget_plugin_answer' ],
 	[ 'PUT', '/plans/:id/personality', 'write_personality' ],
 	[ 'GET', '/settings', 'read_settings' ],
 	[ 'PUT', '/settings', 'write_settings' ],

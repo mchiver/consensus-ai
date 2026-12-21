@@ -57,8 +57,10 @@
 - **Rules and reactions of your own.** A plugin is a folder of small BASIC scripts that Consensus runs when a plan changes state, when a thread is resolved, and when a thread comes to wait on a person. See [Plugins](plugins.html).
 - **Guarded states.** A script can refuse a state change or a resolve before it happens, with a sentence that says why: no plan leaves Draft with a contested thread, say. The page and the API are refused alike.
 - **The project's, or your own.** A plugin kept in the project is a rule for everyone who works on it and travels with the repository; one kept on your machine is yours and runs for every project you open.
-- **Nothing reaches outside.** A script reads what it is handed and can change none of it. It has no files, no programs and no internet, and it is limited in statements and in time.
-- **Shown in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault.
+- **Reactions that reach outside.** A script can read and write files, run programs and reach the internet: a line in a chat channel when a thread waits on someone, a commit when a build is settled.
+- **You are asked first.** Before a project's plugin reaches outside, a mark in the title bar says that it asks. You allow or deny, for this time only, for the plan, for the project or always, and every answer ends when the plugin's scripts change. An agent cannot answer for you.
+- **Walls and limits.** A script reads what it is handed and can change none of it, and it is limited in statements and in time.
+- **Shown in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault, and the answers you gave, each to take back.
 
 ## Running it
 

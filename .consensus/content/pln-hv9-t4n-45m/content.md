@@ -83,7 +83,9 @@ What is settled, each line from a thread.
   - **Programs:** asked by the program (`git`), not by the whole command. A command that chains others (`&`, `|`, `;`, `>`) is asked whole, each time it differs.
   - **The internet:** asked by the site (`chat.example.com`), not by the whole address.
 
-  A yes holds until the plugin's scripts change, and a no holds as long. Both can be taken back in the Settings.
+  The answer is **Allow** or **Deny**, and with it how far it holds: **This time only**, **For this plan**, **For this project** or **Always**. Every answer ends when the plugin's scripts change, and an answer that is kept can be taken back in the Settings.
+
+  The question comes to the person as a mark in the title bar, which says that a plugin asks and opens the question when pressed. When it was the person's own press that set the plugin going, the question opens by itself. An agent's work never opens it.
 
   So nothing that arrives with a clone or a pull reaches outside unseen, and an agent that writes or changes a plugin cannot reach outside through it without the person's press. While a question has no answer yet, a procedure run before a moment does not wait: the act is refused at once, the question is shown, and the answer counts from the next time on. A procedure run after a moment waits for the press, since nothing else waits on it. A Server with no window has nobody to ask: there the act is refused until the Administrator allows it in the settings. A plugin on the machine is not asked about: the person placed it.
 - **Where plugins run.** Where the project's files are: the Sidecar, the Server, and the headless form for one folder. The Client and the Desktop keep no project and run no plugin; the Server they are connected to does.
@@ -158,8 +160,8 @@ Two steps, each built on the owner's word.
 
 Before either of them, the BASIC engine of WebStarter is moved to a repository of its own, with its tests. That is done, and so is its access to the local machine and to the internet, each act gated (see "What the engine gives"). WebStarter uses the repository. Both steps below can now be built.
 
-1. **Plugins that reach nothing outside.** The two lists, the plugin's file, the scripts loaded and run at the three moments, refusing, faults recorded and shown, and the Settings showing the plugins. It needs the engine's limits and walls. It gives guarded states.
-2. **Reaching outside.** The question in the window, the answers kept on the machine, and the Administrator's setting on a Server. It needs the engine's gated access. It gives notifications and a git workflow.
+1. **Plugins that reach nothing outside.** The two lists, the plugin's file, the scripts loaded and run at the three moments, refusing, faults recorded and shown, and the Settings showing the plugins. It needs the engine's limits and walls. It gives guarded states. **Built** (2026-12-20); the guide page Plugins says how it is used.
+2. **Reaching outside.** The question in the window (a mark in the title bar, and a popup when the person's own press caused it), the answers kept on the machine, and the Administrator's setting on a Server. It needs the engine's gated access. It gives notifications and a git workflow. **Built** (2026-12-20); the guide page Plugins says how it is used.
 
 Consensus takes the two packages as dependencies: one line for each in `package.json`, naming the archive of its tag on GitHub, which needs no git where Consensus is built. `basic-script` is taken in step 1, and `basic-script-access` only in step 2, so step 1 ships with nothing in it that can reach outside.
 
@@ -185,3 +187,18 @@ Consensus takes the two packages as dependencies: one line for each in `package.
 - A project's list of plugins can be set through the API as well as by hand. The Settings show the plugins and change nothing.
 - The machine's plugins are in the config folder: `.consensus` in the home folder, for the Sidecar too.
 - A changed script is seen at the next moment, with no restart. A plugin's program is kept between moments until then.
+- How far an answer holds, read closely: "This time only" is the one act asked about; "For this plan" is every such act of the plugin at moments of that plan; "For this project" is the same in that project; "Always" is the same in every project on the machine that holds a plugin of that name with the same scripts.
+- "This time only" before a moment: the act was refused at once while the question was open, so the answer counts for the next time the act is tried, once.
+- A refusal made because a question is open says so in its sentence, so whoever was refused knows that an answer is waited for.
+- Step 2, as built: inside the project's folder, its `.git` and `.consensus` folders are outside the fence and asked by path. A script allowed to write the project's files could otherwise write a git hook, or the list of plugins.
+- A program is named by its file, without its folder and without `.exe`, `.cmd`, `.bat` or `.com`: `C:\Program Files\Git\bin\git.exe status` is asked as `git`.
+- The internet is asked by site with its port when the address names one: `chat.example.com:8443` is another site than `chat.example.com`.
+- An answer is a person's: the API refuses an answer, and the taking back of one, from a caller that names itself a service. This holds an agent that says who it is; a program on the machine that calls the API under no name is the person, as everywhere else in a Sidecar.
+- The questions and the kept answers are the Administrator's, on a Server and in a Sidecar alike (the owner of a Sidecar is its Administrator). On a Server the Administrator answers in the same popup; there a script never waits, and the act is refused until the answer is there.
+- "Deny, this time only" keeps nothing: the question goes, and the next try asks again.
+- A kept answer that covers other open questions answers them too.
+- When a plugin's scripts change, its kept answers and its open questions are dropped the next time it asks; a script that waited on such a question is refused.
+- Code of a script that stands outside any procedure cannot reach outside: it runs when the plugin is loaded, at no moment, with nobody who set it going.
+- A name that is no whole path is taken from the project's folder, and a program runs there, for a machine's plugin too.
+- A question open on a refused moment is no fault of the plugin and is not recorded as one.
+- Open questions are kept while Consensus runs; a restart forgets them, and the plugin asks again.

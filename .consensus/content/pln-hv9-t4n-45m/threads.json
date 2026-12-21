@@ -782,5 +782,83 @@
 				"Text": "C"
 			}
 		]
+	},
+	{
+		"Id": "thr-1e4-xn2-1nd",
+		"Anchor": {
+			"Text": "and with it how far it holds",
+			"Prefix": "s. The answer is Allow or Deny, ",
+			"Suffix": ": This time only, For this plan,"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-21T03:20:48.725Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-21T03:24:24.391Z",
+			"Revision": 25,
+			"RevisionId": "rev-rez-3fe-q3t",
+			"Outcome": "B, widened as the owner said: the answer is Allow or Deny, each with how far it holds (This time only, For this plan, For this project, Always). Every answer still ends when the plugin's scripts change."
+		},
+		"Created": "2026-12-21T03:15:33.002Z",
+		"Replies": [
+			{
+				"Id": "rep-0lc-xqu-ht6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T03:15:33.002Z",
+				"Text": "**Question.** When you answer a plugin's question, how long does your answer hold?\n\n**Choices.**\n\n- **A. As the plan says now.** Yes or no, and either holds until the plugin's scripts change.\n- **B. Three lengths of yes.** \"This time\" (this one act, now), \"For this plan\" (every such act while the plugin works for this plan), \"Always\" (until the plugin's scripts change). No is \"Not now\" or \"Never\", the second until the scripts change.\n- **C. Two lengths.** \"This time\" and \"Always\", and no \"For this plan\".\n\n**Weight.** Medium. It decides what is kept in the machine's `plugins.json` and what the question looks like. It can be widened later without breaking a plugin.\n\n**Detail.** You said, when we moved the access objects out of the engine, that Consensus wants \"Allow this time\", \"Allow always\", \"Allow this task xyz\". The plan was written before that and has one length only. Three things to know:\n\n- Consensus has no \"task\" in the Sidecar. The nearest thing a moment always has is its plan, so I read \"this task\" as \"this plan\": a git plugin allowed to commit for the plan being built, and asked again for the next plan.\n- \"This time\" is awkward before a moment. The plan refuses such an act at once while the question is open, so \"This time\" there means \"the next time this is tried\", once.\n- Every length still ends when the scripts change. That part of the plan stays.\n\n**Recommendation.** B. It is what you described, and the cost over A is small: one more field beside each kept answer.\n\n**This is wrong if:** you meant something other than a plan by \"this task\", or you would rather start with A and widen it when a real plugin shows the need."
+			},
+			{
+				"Id": "rep-ig3-vxm-276",
+				"By": "andre@cube12",
+				"At": "2026-12-21T03:20:48.725Z",
+				"Text": "Ok, I want B. I also want to specify a wide range of choices. There should be a basic \"Allow\" and \"Deny\". These should be further qualified with a choice of \"This Time Only\", \"Always\", \"For this Plan\", and \"For this Project\"."
+			}
+		]
+	},
+	{
+		"Id": "thr-6ei-tbd-68u",
+		"Anchor": {
+			"Text": "The question comes to the person as a mark in the title bar",
+			"Prefix": " be taken back in the Settings. ",
+			"Suffix": ", which says that a plugin asks "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-21T03:23:44.757Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-21T03:24:24.419Z",
+			"Revision": 26,
+			"RevisionId": "rev-p5x-on4-9pe",
+			"Outcome": "C: a mark in the title bar always, and the question opens by itself only when the person's own press set the plugin going."
+		},
+		"Created": "2026-12-21T03:15:33.015Z",
+		"Replies": [
+			{
+				"Id": "rep-0r6-9c0-qge",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-21T03:15:33.015Z",
+				"Text": "**Question.** When a plugin asks to reach outside, how does the question come to you in the window?\n\n**Choices.**\n\n- **A. A popup at once,** over whatever you are doing, in every open window of the project.\n- **B. A mark in the title bar** (\"1 plugin asks\"), which opens the question when you press it. Nothing interrupts you.\n- **C. Both.** The mark always; the popup opens by itself only when it was your own press that set the plugin going.\n\n**Weight.** Medium. It is how the feature feels, and it is yours to decide. Any of the three can be changed later without touching a plugin.\n\n**Detail.**\n\n- Most moments in a Sidecar are caused by an agent, while you read or write something else. With A, a popup lands on you in the middle of that.\n- A procedure run after a moment waits for your answer, so with B a notification can sit unsent until you notice the mark.\n- A procedure run before a moment is refused at once while the question is open. The refusal's sentence can say that a question waits, so whoever was refused, you or an agent, knows why.\n- On a Server with no window there is no question; the Administrator's setting stands in, as the plan says.\n- Questions are rare by design: one for each kind of act of each plugin, until its scripts change.\n\n**Recommendation.** C. You are asked at once when you caused it, and left alone when an agent did.\n\n**This is wrong if:** a popup is never welcome (then B), or a waiting notification is worse than an interruption (then A)."
+			},
+			{
+				"Id": "rep-mwq-fc7-eap",
+				"By": "andre@cube12",
+				"At": "2026-12-21T03:23:44.757Z",
+				"Text": "C"
+			}
+		]
 	}
 ]
