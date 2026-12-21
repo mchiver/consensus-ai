@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-21: the engine's packages come from npm
+
+- **What and where:** the plan basic-script NPM, step 7. `package.json` names `@mchiver/basic-script` and `@mchiver/basic-script-access` at the exact version 0.1.0 on npm, in place of their tags on GitHub; `package-lock.json` holds the registry's addresses. No code changed.
+- **Why:** the owner published both packages; the tags were a stopgap between the removal of the old tags and the publish.
+- **How it was checked:** the lock file's entries were removed and `npm install` resolved both from the registry; the 35 tests of the plugin files and of the operations passed. Not done: nothing was tried in the running Sidecar; the other test files were not run.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-21: the engine's packages take the scope @mchiver
 
 - **What and where:** the plan basic-script NPM, step 5, where the detail is. Consensus depends on `@mchiver/basic-script` 0.1.0 and `@mchiver/basic-script-access` 0.1.0 in place of the unscoped `basic-script` 1.2.0 and `basic-script-access` 0.1.0; both still come from their tags on GitHub, until npm holds them. Changed: `package.json`, `package-lock.json`, the two `require` lines of `src/Plugins.js`, the author's guide. Nothing a plugin or a person sees changes.

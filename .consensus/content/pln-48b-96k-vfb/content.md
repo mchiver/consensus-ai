@@ -55,7 +55,7 @@ The owner confirms that the scope `@mchiver` is theirs on npm (a user or an orga
 - `tools/vendor.js` copies the engine from `node_modules/@mchiver/basic-script`; the folder it copies to, `vendor/basic-script/`, keeps its name, so no page changes.
 - The test that formats every conformance program is removed, since the package no longer brings them. Formatting stays proven over WebStarter's own scripts, which are far fewer than the 1,275 programs.
 - Checked by: `npm install`, the vendor tool, and the tests, with the two tests that already fail named as such.
-- **Built** (2026-12-21), not yet committed: 299 of 300 unit tests pass. The one that fails, "formatting changes nothing that a program does: the sample and the Studio, in every layout", failed the same way before the change. The browser scenarios were not run.
+- **Built** (2026-12-21), commit `7692358`, pushed: 299 of 300 unit tests pass. The one that fails, "formatting changes nothing that a program does: the sample and the Studio, in every layout", failed the same way before the change. The browser scenarios were not run.
 
 ### 5. Consensus repaired
 
@@ -63,18 +63,20 @@ The owner confirms that the scope `@mchiver` is theirs on npm (a user or an orga
 - `src/Plugins.js` requires the scoped names. The guide page Plugins and the guide for plugin authors name them.
 - Checked by: `npm install`, the plugin tests, and a plugin turned on in the Sidecar.
 - Recorded in the document Changes.
-- **Built** (2026-12-21), not yet committed: the 35 tests of the plugin files and of the operations pass. The plugin in the running Sidecar is not tried yet; it needs a restart first.
+- **Built** (2026-12-21), commit `a081f02`, pushed: the 35 tests of the plugin files and of the operations pass. The plugin in the running Sidecar is not tried yet; it needs a restart first.
 
 ### 6. Publishing
 
 - Nothing is committed to either package between its tag and its publish. Each is packed once more and what it ships is listed.
 - The engine first, then the access package. The owner publishes each from their own terminal, at the commit tagged `v0.1.0`, with the one command they are given. No credential for npm is kept for the agent or at GitHub.
 - After each: `npm view` shows the version, and an install by name into an empty folder runs a script.
+- **Done** (2026-12-21): the owner published both. npm shows `@mchiver/basic-script` 0.1.0 (18 files) and `@mchiver/basic-script-access` 0.1.0 (7 files, the engine as its peer at 0.1.x). Installing the access package alone by name into an empty folder brought the engine with it; a script there read a file through the gate, was refused a write, and ran through the command. The packages answered on the registry some three minutes after the publish.
 
 ### 7. The hosts name npm
 
 - WebStarter, Consensus and the tests of the access package change their dependency from the GitHub tag to the exact version `0.1.0` on npm. No code changes; the lock files do.
 - Checked by: `npm install` and the same tests as in steps 3, 4 and 5.
+- **Built** (2026-12-21), not yet committed: in all three the lock file holds the registry's address. The access package 17 of 17 tests, WebStarter 299 of 300 (the same one fails as before the plan), Consensus the 35 plugin and operation tests. npm kept the GitHub address in a lock file when only the line in `package.json` changed, so the lock entries were removed first and resolved anew.
 
 
 ## Decided without a thread
