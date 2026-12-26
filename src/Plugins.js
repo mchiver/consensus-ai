@@ -33,6 +33,8 @@
 //
 //   Plugins( { MachineFolder, Engine?, Gate?, Access?, MaxSteps?, MaxMs?, OnFault?, Log? } ) -> {
 //     List( Project ) -> [ view ] (async): the plugins named for the project and for the machine, in the order they run
+//     Unnamed( Project ) -> [ view ]: the project's plugin folders that its list does not name, in the order of their
+//                           names: each as its plugin.json describes it, with no Procedures; nothing of them is run
 //     Before( Moment, Project, Arguments, Cause? ) -> null | { Plugin, Place, Sentence, Fault } (async): the first refusal
 //     After( Moment, Project, Arguments, Cause? ) -> (async) when every procedure has run; never throws
 //     Faults() -> [ fault ]: the newest first }
@@ -292,9 +294,8 @@ function Plugins( Options )
 	}
 
 
-	// One plugin read from its folder and compiled: { Name, Place, Folder, Title, Description, Version, Scripts,
-	// Runtime, Problem }. Problem says why it cannot run; Runtime is then null.
-	async function build( place )
+	// A plugin as its plugin.json describes it, with nothing compiled: Problem says why when the file cannot be used.
+	function described( place )
 	{
 		let plugin = { Name: place.Name, Place: place.Place, Folder: place.Folder, Title: place.Name, Description: '', Version: '', Scripts: [], Hash: '', Runtime: null, Problem: null };
 		let about = null;
@@ -315,6 +316,19 @@ function Plugins( Options )
 		plugin.Title = about.Name.trim();
 		plugin.Description = ( typeof about.Description === 'string' ) ? about.Description : '';
 		plugin.Version = ( typeof about.Version === 'string' ) ? about.Version : '';
+		return plugin;
+	}
+
+
+	// One plugin read from its folder and compiled: { Name, Place, Folder, Title, Description, Version, Scripts,
+	// Runtime, Problem }. Problem says why it cannot run; Runtime is then null.
+	async function build( place )
+	{
+		let plugin = described( place );
+		if ( plugin.Problem )
+		{
+			return plugin;
+		}
 		plugin.Scripts = script_files( place.Folder );
 		plugin.Hash = hash_of( place.Folder, plugin.Scripts );
 		let host = { print: function ( line ) { log( 'plugin ' + place.Name + ': ' + line ); } };
@@ -421,6 +435,53 @@ function Plugins( Options )
 	}
 
 
+	// The project's plugin folders that its list does not name, in the order of their names. Each is described by its
+	// plugin.json and nothing of it is compiled or run: a plugin that is off does nothing, also when it is listed.
+	function Unnamed( Project )
+	{
+		let views = [];
+		if ( !Project || !Project.Path )
+		{
+			return views;
+		}
+		let named = clean_names( Project.Plugins );
+		let home = PATH.join( Project.Path, HOME_FOLDER, PLUGINS_FOLDER );
+		let entries = [];
+		try
+		{
+			entries = FS.readdirSync( home, { withFileTypes: true } );
+		}
+		catch ( error )
+		{
+			return views;
+		}
+		let names = [];
+		for ( let entry of entries )
+		{
+			if ( entry.isDirectory() && ValidName( entry.name ) && !named.includes( entry.name ) )
+			{
+				names.push( entry.name );
+			}
+		}
+		names.sort();
+		for ( let name of names )
+		{
+			let plugin = described( { Name: name, Place: 'project', Folder: PATH.join( home, name ) } );
+			let scripts = [];
+			try
+			{
+				scripts = script_files( plugin.Folder );
+			}
+			catch ( error )
+			{
+				scripts = [];
+			}
+			views.push( { Name: plugin.Name, Place: plugin.Place, Folder: plugin.Folder, Title: plugin.Title, Description: plugin.Description, Version: plugin.Version, Scripts: scripts, Procedures: [], Problem: plugin.Problem, Faults: [] } );
+		}
+		return views;
+	}
+
+
 	// The values a procedure is called with, each handed as data: read, never changed, and nothing in it to call.
 	function handed( Arguments )
 	{
@@ -522,6 +583,7 @@ function Plugins( Options )
 
 	return {
 		List: List,
+		Unnamed: Unnamed,
 		Before: Before,
 		After: After,
 		Faults: Faults,

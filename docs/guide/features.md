@@ -60,7 +60,7 @@
 - **Reactions that reach outside.** A script can read and write files, run programs and reach the internet: a line in a chat channel when a thread waits on someone, a commit when a build is settled.
 - **You are asked first.** Before a project's plugin reaches outside, a mark in the title bar says that it asks. You allow or deny, for this time only, for the plan, for the project or always, and every answer ends when the plugin's scripts change. An agent cannot answer for you.
 - **Walls and limits.** A script reads what it is handed and can change none of it, and it is limited in statements and in time.
-- **Shown in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault, and the answers you gave, each to take back.
+- **Shown and switched in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault, and the answers you gave, each to take back. A project's plugin is turned on or off there with a switch.
 
 ## Running it
 

@@ -167,11 +167,15 @@ Every answer ends when the plugin's scripts change: a changed script is asked ab
 - **A named plugin that cannot be loaded** (its folder is not there, it has no `plugin.json`, a script does not compile) refuses every state change and every resolve until it can, and says why. A guard that is broken does not let everything through.
 - **Limits.** Each procedure may run a million statements and ten seconds. A script cannot catch either limit.
 
-To turn a plugin off, take its name out of the list that names it.
+To turn a plugin off, take its name out of the list that names it. For a project's plugin, the switch in **Project settings** does that.
 
-## Seeing them
+## Seeing them, and turning them on and off
 
 **Project settings** lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins' questions, each with its **Take back**.
+
+After the plugins that run come the project's plugin folders that are off: those under `.consensus/plugins` that the project's list does not name. A plugin that is off is shown by what its `plugin.json` says, and none of its scripts is read or run.
+
+Each of the project's plugins has a switch. The switch changes `Plugins` in the project's `project.json`, so it holds for everyone who works on the project once that file is shared. Turned on, a plugin goes to the end of the list and runs last; turned off, its name is taken out. A machine's plugin has no switch: it is named in the machine's `plugins.json`.
 
 The same is served by [the API](api.html): `GET /api/plugins`, the open questions as `GET /api/plugins/questions` and the kept answers as `GET /api/plugins/answers`. A project's list is set with `PUT /api/projects/<id>` and `Plugins`.
 

@@ -1113,7 +1113,7 @@ function Operations( Context )
 		Name: 'list_plugins',
 		Method: 'GET',
 		Path: '/plugins',
-		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each moment. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json.',
+		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each moment. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json. Off holds the project\'s plugin folders that its list does not name: they do nothing, and naming one turns it on.',
 		Parameters: {
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
@@ -1124,6 +1124,7 @@ function Operations( Context )
 				Project: project.Id,
 				Named: Array.isArray( project.Plugins ) ? project.Plugins : [],
 				Plugins: plugins ? await plugins.List( project ) : [],
+				Off: plugins ? plugins.Unnamed( project ) : [],
 				Moments: PLUGINS.MOMENTS,
 			};
 		},

@@ -98,11 +98,35 @@ async function open_settings()
 
 //---------------------------------------------------------------------
 
-TEST( 'a project with no plugin named says so, and how one is named', async function ()
+TEST( 'a project with no plugin named shows its plugin folders, each off and none of them loaded', async function ()
 {
 	await open_settings();
-	ASSERT.equal( await page.Evaluate( count_of( '#project-plugins .plugin' ) ), 0 );
-	ASSERT.match( ( await page.Evaluate( texts_of( '#project-plugins .plugin-none' ) ) )[ 0 ], /^None\. A plugin is a folder of \.consensus\/plugins that is named in Plugins/ );
+	await page.WaitFor( count_of( '#project-plugins .plugin' ) + ' === 2', 20000 );
+	ASSERT.equal( await page.Evaluate( count_of( '#project-plugins .plugin.off' ) ), 2 );
+	ASSERT.deepEqual( await page.Evaluate( texts_of( '#project-plugins .plugin-head' ) ), [ 'Half done the project\'s off', 'House rules 1.0.0 the project\'s off' ] );
+	ASSERT.equal( await page.Evaluate( count_of( '#project-plugins .plugin-does' ) ), 0, 'what a plugin does is known only once it is loaded' );
+	ASSERT.equal( await page.Evaluate( count_of( '#project-plugins .plugin-problem' ) ), 0, 'a script that does not compile is not looked at while its plugin is off' );
+	await page.Click( '#project-settings-close' );
+	ASSERT.deepEqual( page.Errors, [] );
+} );
+
+
+TEST( 'a plugin\'s switch turns it on and off: the project\'s list is changed, and the plugin is loaded or not', async function ()
+{
+	let house_switch = '[ ...document.querySelectorAll( "#project-plugins .plugin" ) ].find( function ( plugin ) { return plugin.querySelector( ".plugin-name" ).textContent.trim() === "House rules"; } ).querySelector( ".plugin-switch" )';
+	await open_settings();
+	await page.WaitFor( count_of( '#project-plugins .plugin' ) + ' === 2', 20000 );
+	// the switch shows the press at once; the rest of the row follows once it is saved and read again
+	await page.Evaluate( house_switch + '.click(); true' );
+	await page.WaitFor( count_of( '#project-plugins .plugin-does' ) + ' === 1', 20000 );
+	ASSERT.deepEqual( ( await api( 'GET', '/api/plugins?Project=' + home ) ).Named, [ 'house-rules' ] );
+	ASSERT.deepEqual( await page.Evaluate( texts_of( '#project-plugins .plugin-head' ) ), [ 'House rules 1.0.0 the project\'s', 'Half done the project\'s off' ] );
+	ASSERT.deepEqual( await page.Evaluate( texts_of( '#project-plugins .plugin-does' ) ), [ 'It may refuse a state change; is told when a thread waits on a person.' ] );
+	await page.Evaluate( house_switch + '.click(); true' );
+	await page.WaitFor( count_of( '#project-plugins .plugin-does' ) + ' === 0', 20000 );
+	ASSERT.deepEqual( ( await api( 'GET', '/api/plugins?Project=' + home ) ).Named, [] );
+	ASSERT.equal( await page.Evaluate( count_of( '#project-plugins .plugin.off' ) ), 2 );
+	ASSERT.equal( await page.Evaluate( count_of( '#plugin-list-problem:not(.ng-hide)' ) ), 0 );
 	await page.Click( '#project-settings-close' );
 	ASSERT.deepEqual( page.Errors, [] );
 } );
@@ -112,7 +136,7 @@ TEST( 'the project\'s settings show its plugins in the order they run: what each
 {
 	await api( 'PUT', '/api/projects/' + home, { Plugins: [ 'house-rules', 'half-done' ] } );
 	await open_settings();
-	await page.WaitFor( count_of( '#project-plugins .plugin' ) + ' === 2', 20000 );
+	await page.WaitFor( count_of( '#project-plugins .plugin' ) + ' === 2 && ' + count_of( '#project-plugins .plugin.off' ) + ' === 0', 20000 );
 	ASSERT.deepEqual( await page.Evaluate( texts_of( '#project-plugins .plugin-head' ) ), [ 'House rules 1.0.0 the project\'s', 'Half done the project\'s' ] );
 	ASSERT.deepEqual( await page.Evaluate( texts_of( '#project-plugins .plugin-description' ) ), [ 'No plan moves on with a contested thread.' ] );
 	ASSERT.deepEqual( await page.Evaluate( texts_of( '#project-plugins .plugin-does' ) ), [ 'It may refuse a state change; is told when a thread waits on a person.' ] );

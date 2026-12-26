@@ -30,6 +30,18 @@
 	font-weight: 600;
 }
 
+.plugin-list .plugin-switch
+{
+	align-self: center;
+	margin: 0;
+}
+
+.plugin-list .plugin.off .plugin-name,
+.plugin-list .plugin.off .plugin-description
+{
+	color: var( --bs-secondary-color );
+}
+
 .plugin-list .plugin-fault
 {
 	color: var( --bs-danger );

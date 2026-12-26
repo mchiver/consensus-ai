@@ -1,10 +1,14 @@
 'use strict';
 
-// plugin-list - the plugins of a project and of this machine, in the order they run (plan Plugins, Step 1): each
-// with its name and version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot
-// run when it cannot, and its last fault. It shows and changes nothing: a plugin is turned on by being named in
-// Plugins of the project's project.json, or of the machine's plugins.json. Read from GET /api/plugins each time the
-// project is given.
+// plugin-list - the plugins of a project and of this machine (plan Plugins, Step 1): those that run, in the order
+// they run, then the project's plugin folders that are off. Each with its name and version, whose it is, what it
+// says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault.
+//
+// A project's plugin has a switch. It is on when Plugins of the project's project.json names it, so the switch
+// changes that list (PUT /api/projects/<id> with Plugins) for everyone who works on the project: off takes the
+// name out, on puts it at the end, where it runs last. A plugin that is off is described by its plugin.json alone;
+// nothing of it is run. A machine's plugin has no switch: it is named in the machine's plugins.json.
+// Read from GET /api/plugins each time the project is given, and after each change.
 //
 // Interface:
 //   <plugin-list project="..."></plugin-list>
@@ -30,6 +34,9 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 		let controller = this;
 		controller.Loaded = false;
 		controller.Plugins = [];
+		controller.Named = [];
+		controller.Busy = false;
+		controller.Problem = '';
 
 
 		function root()
@@ -38,8 +45,8 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 		}
 
 
-		// A plugin as the list shows it.
-		function shown( plugin )
+		// A plugin as the list shows it; on says whether a list names it.
+		function shown( plugin, on )
 		{
 			let does = plugin.Procedures.map( function ( name ) { return WORDS[ name ] || name; } );
 			let fault = plugin.Faults.length ? plugin.Faults[ 0 ] : null;
@@ -54,6 +61,9 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 				Title: plugin.Title,
 				Version: plugin.Version,
 				Whose: ( plugin.Place === 'project' ) ? 'the project\'s' : 'this machine\'s',
+				Switch: ( plugin.Place === 'project' ),
+				On: on,			// the switch, which shows a press at once
+				Running: on,	// what the server said: the rest of the row follows this
 				Description: plugin.Description,
 				Does: does.join( '; ' ),
 				Problem: plugin.Problem,
@@ -65,10 +75,16 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 		}
 
 
-		async function load()
+		// Reads the plugins. The list stays on the page while it is read again after a change.
+		async function load( again )
 		{
-			controller.Loaded = false;
-			controller.Plugins = [];
+			if ( !again )
+			{
+				controller.Loaded = false;
+				controller.Plugins = [];
+				controller.Named = [];
+				controller.Problem = '';
+			}
 			if ( !controller.project || !controller.project.Id )
 			{
 				return;
@@ -76,7 +92,10 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 			try
 			{
 				let answer = await Client.Get( root(), '/api/plugins?Project=' + encodeURIComponent( controller.project.Id ) );
-				controller.Plugins = answer.Plugins.map( shown );
+				let running = answer.Plugins.map( function ( plugin ) { return shown( plugin, true ); } );
+				let off = ( answer.Off || [] ).map( function ( plugin ) { return shown( plugin, false ); } );
+				controller.Plugins = running.concat( off );
+				controller.Named = answer.Named.slice();
 				controller.Loaded = true;
 			}
 			catch ( error )
@@ -89,7 +108,32 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 
 		controller.$onChanges = function ()
 		{
-			load();
+			load( false );
+		};
+
+
+		// A project's plugin turned on or off, saved as it is changed: its name is put at the end of the project's
+		// list, or taken out of it. Refused, the list shows again what the project has.
+		controller.Set = async function ( plugin )
+		{
+			let names = controller.Named.filter( function ( name ) { return name !== plugin.Name; } );
+			if ( plugin.On )
+			{
+				names.push( plugin.Name );
+			}
+			controller.Busy = true;
+			controller.Problem = '';
+			try
+			{
+				await Client.Put( root(), '/api/projects/' + encodeURIComponent( controller.project.Id ), { Plugins: names } );
+			}
+			catch ( error )
+			{
+				controller.Problem = ( error && error.Body && error.Body.Error ) ? error.Body.Error : 'not saved';
+			}
+			await load( true );
+			controller.Busy = false;
+			$scope.$applyAsync();
 		};
 	} ],
 } );

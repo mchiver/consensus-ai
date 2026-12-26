@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-26: a project's plugins are switched on and off in the settings
+
+- **What and where:** work with no plan, asked for in the chat. In Project settings each of the project's plugins has a switch, and the project's plugin folders that are off are listed after those that run. The switch changes `Plugins` of the project's `project.json` through the operation that already set it: on puts the name at the end of the list, off takes it out. A plugin that is off is shown by its `plugin.json` alone and none of its scripts is read or run. A machine's plugin has no switch. Changed: `src/Plugins.js` (`Unnamed`, and `described`, cut out of `build` so that the file is read in one place), `src/Operations.js` (`list_plugins` answers `Off`), the component `plugin-list`, and the guide pages Plugins, Features and API.
+- **Why:** the owner asked for it. Until now a plugin was turned on or off only by editing `project.json` or through the API. The plan Plugins says that the Settings show the plugins and change nothing; that sentence no longer holds.
+- **How it was checked:** `test/Plugins.test.js` (10, one new), `test/PluginsUi.test.js` (3, one new and one rewritten: the switch is pressed in a headless browser and the project's list is read back), and the tests of the gate, the moments, the reach, the operations, the API, MCP, the docs and the page passed, each file run alone. `test/Ui.test.js` failed once in one test (UI Tweaks IX) and passed whole when run again. Not done: nothing was looked at in the running Sidecar, which needs a restart to answer `Off`; no screenshot was taken; the docs were not built or published.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-21: the engine's packages come from npm
 
 - **What and where:** the plan basic-script NPM, step 7. `package.json` names `@mchiver/basic-script` and `@mchiver/basic-script-access` at the exact version 0.1.0 on npm, in place of their tags on GitHub; `package-lock.json` holds the registry's addresses. No code changed.

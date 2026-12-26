@@ -96,6 +96,30 @@ TEST( 'a folder that no list names does nothing, and a name that is no plain wor
 } );
 
 
+TEST( 'the project\'s folders that its list does not name are told of, described by their file and never compiled', async function ( t )
+{
+	let made = scene( t );
+	made.Plugin( 'project', 'house-rules', { 'plugin.json': { Name: 'House rules', Description: 'A rule.', Version: '1.0.0' }, 'Rules.bas': GUARD } );
+	made.Plugin( 'project', 'broken', { 'plugin.json': { Name: 'Broken' }, 'Bad.bas': 'Function Plan_BeforeStateChange(Plan\nEnd Function' } );
+	made.Plugin( 'project', 'no-file', { 'Rules.bas': GUARD } );
+	made.Plugin( 'machine', 'mine', { 'plugin.json': { Name: 'mine' }, 'Rules.bas': GUARD } );
+	let plugins = made.Plugins();
+	let off = plugins.Unnamed( made.Project );
+	ASSERT.deepEqual(
+		off.map( function ( view ) { return [ view.Name, view.Place, view.Title, view.Version, view.Scripts, view.Procedures, view.Problem ]; } ),
+		[
+			[ 'broken', 'project', 'Broken', '', [ 'Bad.bas' ], [], null ],
+			[ 'house-rules', 'project', 'House rules', '1.0.0', [ 'Rules.bas' ], [], null ],
+			[ 'no-file', 'project', 'no-file', '', [ 'Rules.bas' ], [], 'plugin.json is missing or cannot be read' ],
+		] );
+	ASSERT.deepEqual( plugins.Faults(), [], 'nothing was compiled' );
+	made.Project.Plugins = [ 'house-rules' ];
+	ASSERT.deepEqual( plugins.Unnamed( made.Project ).map( function ( view ) { return view.Name; } ), [ 'broken', 'no-file' ] );
+	ASSERT.deepEqual( ( await plugins.List( made.Project ) ).map( function ( view ) { return view.Name; } ), [ 'house-rules' ] );
+	ASSERT.deepEqual( plugins.Unnamed( { Id: 'prj-none', Name: 'None', Path: made.Project.Path + '-none' } ), [] );
+} );
+
+
 TEST( 'the project\'s plugins run first, then the machine\'s, each list in its order; the same name in both is two plugins', async function ( t )
 {
 	let made = scene( t );
