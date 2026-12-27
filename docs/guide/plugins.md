@@ -187,7 +187,7 @@ A plugin's script can be held at a line, stepped through and looked into while C
 
 ### Naming the Studio
 
-The Studio has no installer. It is in the engine's repository, [mchiver/basic-script](https://github.com/mchiver/basic-script). Get a copy of the repository, run `npm install` and `npm run build` in its `editor` folder, and name the copy's folder as `Studio` in the machine's `plugins.json`:
+The Studio has no installer. It is in the engine's repository, [mchiver/basic-script](https://github.com/mchiver/basic-script). Get a copy of the repository, run `npm install` and `npm run build` in its `editor` folder, and name the copy's folder as `Studio` in the machine's `plugins.json`. Where npm is set not to run install scripts, `npm install` leaves out Electron's program: run `node install.js` in `editor/node_modules/electron` as well. The Debug button says which of these is missing.
 
 ```json
 {

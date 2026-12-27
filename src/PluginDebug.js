@@ -86,9 +86,16 @@ function FindStudio( MachineFolder )
 	{
 		program = null;
 	}
+	if ( ( !program || !FS.existsSync( program ) ) && FS.existsSync( PATH.join( electron, 'install.js' ) ) )
+	{
+		// npm installed the Electron package and did not run its install script, which fetches the program.
+		found.Problem = 'The Studio in ' + found.Folder + ' has no Electron program: run "node install.js" in its '
+			+ EDITOR_FOLDER + '/node_modules/electron folder.';
+		return found;
+	}
 	if ( !program || !FS.existsSync( program ) )
 	{
-		found.Problem = 'The Studio in ' + found.Folder + ' has not been set up: run "npm install" in its ' + EDITOR_FOLDER + ' folder.';
+		found.Problem ='The Studio in ' + found.Folder + ' has not been set up: run "npm install" in its ' + EDITOR_FOLDER + ' folder.';
 		return found;
 	}
 	if ( !FS.existsSync( PATH.join( editor, 'renderer', 'dist', 'renderer.js' ) ) )

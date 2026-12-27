@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-26: the Debug button names the Electron install step
+
+- **What and where:** work with no plan, asked for in the chat. Where the Studio's `editor/node_modules/electron` is there and Electron's program is not, the refusal now reads: run "node install.js" in that folder (`src/PluginDebug.js`). The guide's Plugins page, under Naming the Studio, says the same.
+- **Why:** on the owner's machine `npm install` in the Studio's `editor` folder did not run Electron's install script, so the program was missing, and the old sentence said only to run `npm install` again.
+- **How it was checked:** the three sentences were read from made-up folders (nothing installed, the package without its program, all set up), and `test/PluginDebug.test.js` (4) passed. No test was added for the new sentence. The guide's page was not built or published.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-26: a plugin is debugged in the Studio (Debugging Plugins, step 2)
 
 - **What and where:** the build of step 2 of the plan Debugging Plugins, which holds the detail in its build log. In a Sidecar, Debug on a plugin starts the BasicScript Studio on the plugin's running program; a held procedure holds its moment. New: `src/PluginDebug.js`, the page component `plugin-debugging`, three operations at `/api/plugins/debug`, a section in the guide's Plugins page.
