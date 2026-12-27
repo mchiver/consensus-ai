@@ -39,9 +39,13 @@
 //     After( Moment, Project, Arguments, Cause? ) -> (async) when every procedure has run; never throws
 //     Faults() -> [ fault ]: the newest first }
 //   MachineFolder: the folder of the machine's plugins and their list; null for none
-//   OnBuilt( { Name, Place, Folder, Project, Runtime } ): a plugin's program was built, when it is new and when its files
-//            changed (plan Debugging Plugins, Step 2: PluginDebug.js follows it); Project is the project's folder,
-//            Runtime null when the plugin cannot run
+//   OnBuilt( { Name, Place, Folder, Project, Runtime, World } ): a plugin's program was built, when it is new and when
+//            its files changed (plan Debugging Plugins, Step 2: PluginDebug.js follows it); Project is the project's
+//            folder, Runtime null when the plugin cannot run, World what its scripts are handed as the Studio takes
+//            it (Step 3, PluginWorld.js)
+//
+// What a procedure is handed has types a script may name (Step 3): "Plan As PlanInfo", "Thread As ThreadInfo",
+// and ProjectInfo for a plan's project. A script that names none runs as before.
 //   Project: { Id, Name, Path, Plugins: [ name ] }, as the store reads it
 //   Arguments: the values the procedure is called with, plain objects and values; they are handed as data; the first
 //              is the plan ({ Id, Title, ... }), which a question names
@@ -54,6 +58,7 @@ const FS = require( 'fs' );
 const PATH = require( 'path' );
 const CRYPTO = require( 'crypto' );
 const ASYNC_HOOKS = require( 'async_hooks' );
+const PLUGIN_WORLD = require( './PluginWorld.js' );
 
 const HOME_FOLDER = '.consensus';
 const PLUGINS_FOLDER = 'plugins';
@@ -340,7 +345,7 @@ function Plugins( Options )
 		{
 			host.allow = function ( request ) { return allowed( plugin, request ); };
 		}
-		let runtime = new engine.Runtime( { maxSteps: max_steps, maxMs: max_ms, host: host } );
+		let runtime = new engine.Runtime( { maxSteps: max_steps, maxMs: max_ms, host: host, types: PLUGIN_WORLD.Types() } );
 		if ( gate )
 		{
 			// Files, Programs and Web: a name that is no whole path is taken from the project's folder, and a program runs there.
@@ -392,7 +397,7 @@ function Plugins( Options )
 		loaded.set( key, { Signature: signature, Plugin: plugin } );
 		if ( on_built )
 		{
-			on_built( { Name: plugin.Name, Place: plugin.Place, Folder: plugin.Folder, Project: ( place.Project && place.Project.Path ) || '', Runtime: plugin.Runtime } );
+			on_built( { Name: plugin.Name, Place: plugin.Place, Folder: plugin.Folder, Project: ( place.Project && place.Project.Path ) || '', Runtime: plugin.Runtime, World: PLUGIN_WORLD.World( { Reach: !!gate } ) } );
 		}
 		return plugin;
 	}

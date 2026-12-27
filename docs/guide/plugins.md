@@ -99,6 +99,14 @@ A plugin has a procedure for each moment it cares about, found by its name.
 
 All of it is read-only: a script that assigns to a member gets error 440.
 
+A procedure may say what it is handed. The plan is a `PlanInfo`, the thread a `ThreadInfo`, a plan's project a `ProjectInfo`, and the rest is text:
+
+```vb
+Function Thread_BeforeResolve(Plan As PlanInfo, Thread As ThreadInfo, By As String)
+```
+
+Nothing runs differently for it. The Studio then knows the members: it offers them after the dot and marks a misspelled one. A procedure that says nothing, as in the example above, runs as well, and the Studio offers nothing after its `Plan.`
+
 ## The scripts
 
 - Every `.bas` file in the plugin's folder, and in the folders under it, is loaded into **one program**: a procedure, a class or a public variable of one file is seen by the others. The files are loaded in the order of their names, which matters only for code outside any procedure.
@@ -182,6 +190,7 @@ A plugin's script can be held at a line, stepped through and looked into while C
 - **A file saved in the Studio** is a changed script like any other. The plugin is built again at the next moment and the debugging follows it. The answers kept for the plugin end, as they do whenever its scripts change.
 - **Debugging ends** when you close the Studio or press **Stop debugging**. A script that is held then is stopped; a procedure run before a moment that is stopped refuses the moment.
 - **One plugin at a time,** the project's or the machine's, started and stopped by a person only. An agent is refused.
+- **The Studio knows what a plugin is handed.** `Files`, `Programs` and `Web` are offered with their calls, and a plan and a thread with their members where the procedure says what they are (see [What a procedure is handed](#what-a-procedure-is-handed)).
 - **A Server** offers no debugging: the Studio is a window on the same machine as the project's files.
 - **Running the text in the Studio's window** that is not saved is declined: a plugin's script runs at a moment, with a plan and a thread.
 

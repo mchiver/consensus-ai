@@ -282,5 +282,135 @@
 				"Text": "**Report.** Build log, steps 1 and 2. Step 3 (the Studio knows what a plugin is handed) is not built.\n\n**What was built**\n\n- **Step 1.** Consensus names the engine at exactly 0.1.1, the version you published (`package.json`, `package-lock.json`). The access package stays at 0.1.0.\n- **Step 2.** In a Sidecar, each plugin that is on and can run has a **Debug** button in Project settings. Pressed, Consensus opens a pipe for the plugin's running program and starts the Studio on it; the Studio opens the plugin's folder. A procedure held at a breakpoint holds its state change or resolve until it goes on. The plugin's row and a mark in the title bar say that it is being debugged. Debugging ends at **Stop debugging** or when the Studio is closed; a held script is then stopped and its moment refused.\n\n**Where**\n\n- `src/PluginDebug.js` (new, 336 lines): the component. It finds the Studio, opens the pipe, starts the Studio, follows the plugin's program when it is built again, and ends the debugging.\n- `src/Plugins.js`: one addition, `OnBuilt`, which says when a plugin's program was built.\n- `src/Operations.js`: three operations, `plugin_debug` (GET), `debug_plugin` (POST) and `stop_plugin_debug` (DELETE) at `/api/plugins/debug`; `list_plugins` also answers `Debug`. `src/Roles.js`: their route, the Administrator's.\n- `src/Server.js`: makes the component when started with `PluginsDebug`, and ends a debugging at Close. `sidecar/main.js` gives that option.\n- The page: the component `plugin-list` (the buttons and the row), a new component `plugin-debugging` (the mark), `title-bar.html`, `index.html`.\n- The guide: a section \"Debugging a plugin\" in Plugins, a line in Features, the three operations in API.\n\n**How it was checked**\n\n- `test/PluginDebug.test.js` (new, 4 tests) over the API with the engine's real pipe, the test speaking as the Studio does: who may debug and where; a breakpoint holds a real state change, the script's variables are read, and the change ends with the script's sentence; a changed script is followed with its breakpoints; Stop and a closed Studio end it, a held script is stopped and its moment refused.\n- `test/PluginDebugUi.test.js` (new, 3 tests) in a headless browser: the button, the row, the mark, Stop, and the sentence when no Studio is named.\n- The real Studio once, from a copy of the engine's repository, on a temporary project: Consensus started it, it reached the pipe, and Stop closed it. Nothing was pressed in the Studio's window.\n- Each run alone and passing: Operations 6, Docs 2, Mcp 7, Api 42, Roles 3, Plugins 10, PluginGate 7, PluginMoments 5, PluginReach 3, Server 1, ServerApp 4, Sidecar 11, Manifests 1, Scaffold 10, ReadOnly 1, Desktop 9, Client 9, PluginsUi 3, PluginQuestionsUi 3, Ui 49. The other test files were not run.\n- Not checked: stepping and looking at values in the real Studio; a file saved in the Studio; a machine's plugin; Linux and macOS; your running Sidecar, which needs a restart to have any of this. The docs were not built or published.\n\n**Departures** (a thread each): the mark is not pressed; the mark is a component of its own; the sentence about version 0.1.0.\n\n**Decided during the build**\n\n- The Studio's folder is named as `Studio` in the machine's `plugins.json`, the file that already holds the machine's plugins and the kept answers.\n- The folder named is the engine's repository; Consensus looks for the Studio in its `editor` folder, and says which command is missing when it was not installed or not built.\n- With no Studio named, the Debug button is still shown; the press is refused with the sentence that says where to name one.\n- A plugin that cannot run has no Debug button.\n- While one plugin is debugged, no other plugin shows a Debug button.\n- Whether the Studio has reached the pipe is looked at twice a second; the row says \"the Studio is starting\" until it has.\n- A third operation reads the state of debugging, so that the title bar need not load every plugin to show its mark.\n- Closing Consensus ends a debugging and closes the Studio.\n- Pressing F5 in the Studio with everything saved is not declined: the engine runs the plugin's code that stands outside any procedure again. Only text that is not saved is declined.\n\n**Structure**\n\n- Grew most: `src/Operations.js`, from 4,012 to 4,105 lines, the largest file by far. `src/PluginDebug.js` is new at 336. `src/Plugins.js` is at 611, `src/Server.js` at 510.\n- Written more than once: the folder that stands in for the Studio and the stand-in for its process are in both new test files. The name of the machine's file, `plugins.json`, and the reading of it are now in three components (Plugins, the gate, the debugging), each reading the field it needs.\n- Could be cut out: one component for the machine's `plugins.json`; the plugin operations (now nine) out of `src/Operations.js`.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- After a restart of your Sidecar, with `Studio` named in `~/.consensus/plugins.json`: press Debug on `try-it`, set a breakpoint, change a plan's state.\n- Whether the wait reads clearly: the page shows nothing but the mark while a state change is held.\n- Every other write to the same plan waits behind a held state change too, since a plan's writes go one at a time. I read this from the code and did not try it.\n- The Studio marks `Files`, `Programs` and `Web` as unknown until step 3."
 			}
 		]
+	},
+	{
+		"Id": "thr-4uo-q3y-mry",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:39:37.921Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:40:10.838Z",
+			"Revision": 4,
+			"RevisionId": "rev-2bo-o7x-jjx",
+			"Outcome": "The build log of step 3 is accepted as reported. No change to the text. With it every step of the plan is built."
+		},
+		"Created": "2026-12-27T03:29:21.907Z",
+		"Replies": [
+			{
+				"Id": "rep-xqx-7vd-uwf",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:29:21.907Z",
+				"Text": "**Report.** Build log, step 3: the Studio knows what a plugin is handed. With it the plan is built whole.\n\n**What was built**\n\n- When the Studio connects to a plugin being debugged, Consensus tells it what the plugin's scripts are handed: the objects `Files`, `Programs` and `Web` with their calls, and the types of a plan, a thread and a plan's project.\n- The Studio then offers `Files.Read`, `Web.Post` and the rest while typing, shows their help, and no longer marks the three as unknown.\n- A procedure may say what it is handed: `Plan As PlanInfo`, `Thread As ThreadInfo`. In such a procedure the Studio offers the members after the dot and marks a misspelled one. A procedure that says nothing runs as before.\n\n**Where**\n\n- `src/PluginWorld.js` (new, 153 lines): what a script is handed, described once. It gives the engine the types and the Studio the definitions.\n- `src/Plugins.js`: the engine is given the types, and `OnBuilt` carries the definitions with each program.\n- `src/PluginDebug.js`: the definitions go to the Studio when it connects, and again if a program built later has others.\n- The guide: a paragraph under \"What a procedure is handed\" and a line under \"Debugging a plugin\" in Plugins, a sentence in Features.\n\n**How it was checked**\n\n- `test/PluginDebug.test.js`, one new test (5 in all, passing): over the real pipe the test, speaking as the Studio, is told the three objects and the six types; a script that names the types is loaded and runs at a state change and at a resolve; and the members the debugger shows of the plan, its project and the thread are exactly the members told. That last check keeps the description and the values together.\n- The Studio's own language service, from your copy of the engine's repository, once and by hand: it takes the definitions with no complaint; `TryIt.bas` has no mistake left (before: \"Variable not defined: Files\"); `Files.` offers Read and Write; `Plan.` and `Thread.` offer their members in a procedure that names the types; `Plan.Titel` is marked.\n- Each run alone and passing: Plugins 10, PluginGate 7, PluginMoments 5, PluginReach 3, Docs 2, Operations 6, Server 1, Sidecar 11, Api 42, Mcp 7, PluginsUi 3, PluginDebugUi 3, PluginQuestionsUi 3. The other test files were not run.\n- Not checked: the Studio's window itself. Nothing was typed in it, and your running Sidecar has the old code until it is restarted. The docs were not built or published.\n\n**Departures** (a thread each): the members of a plan and a thread are offered only where the procedure names their types; the names of the types; Plugins changes in a second place and the description is a component of its own.\n\n**Decided during the build**\n\n- The types of `Files`, `Programs` and `Web` are told to the Studio as `FilesAccess`, `ProgramsAccess` and `WebAccess`. These three are names for the Studio's help only: a script cannot declare a variable of them.\n- A value handed as a `PlanInfo` is tested by its members: an object that has all of a plan's members is one.\n- A machine's plugin and a project's are told the same.\n- The third word of `Web.Post` is told as `contentType`.\n\n**Structure**\n\n- New: `src/PluginWorld.js`, 153 lines. `src/Plugins.js` grew from 611 to 616, `src/PluginDebug.js` from 344 to 366. `src/Operations.js` did not change.\n- Written more than once: the members of a plan and a thread are now listed in `src/PluginWorld.js` and made in `plugin_plan` and `plugin_thread` of `src/Operations.js`. The new test fails when the two differ. The calls of `Files`, `Programs` and `Web` are described here and in the access package's own page; nothing holds those two together.\n- Could be cut out: `plugin_plan` and `plugin_thread` could move from `src/Operations.js` into `src/PluginWorld.js`, so that what is handed and its description are in one file.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- After a restart of your Sidecar: Debug on `try-it`. `Files` in `TryIt.bas` should no longer be underlined, and `Files.` should offer Read and Write.\n- In the Studio, change a procedure's first line to `Sub Plan_StateChanged(Plan As PlanInfo, FromState, ToState, By)` and type `Plan.` in it.\n- Whether the definitions should come with the access package rather than be written in Consensus: that would be work in the engine's repositories."
+			}
+		]
+	},
+	{
+		"Id": "thr-eva-amh-gbh",
+		"Anchor": {
+			"Text": "A procedure may name those types, and the Studio then offers the members in it.",
+			"Prefix": "nd a thread with their members. ",
+			"Suffix": " The Studio then offers them whi"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:39:23.882Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:40:10.878Z",
+			"Revision": 5,
+			"RevisionId": "rev-czv-umk-ido",
+			"Outcome": "Resolved with no preference: the wording of the departure is taken. The members of a plan and a thread are offered in a procedure that names their types."
+		},
+		"Created": "2026-12-27T03:29:21.940Z",
+		"Replies": [
+			{
+				"Id": "rep-sj9-4ru-7ck",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:29:21.940Z",
+				"Text": "**Departure.** The members of a plan and a thread are offered only where the procedure names their types.\n\n- **The plan says:** Consensus tells the Studio the plan, the thread and their members, and the Studio offers them while typing.\n- **Built:** the Studio is told the types. It offers the members in a procedure that says `Plan As PlanInfo` or `Thread As ThreadInfo`. In a procedure that says only `Plan`, it offers nothing after the dot, and marks nothing either.\n- **Why:** the plan and the thread are not names that stand everywhere, as `Files` is. They are what a procedure is called with, and the Studio knows of such a value only what the procedure's first line says. To offer them without that, the Studio would have to learn which procedures Consensus calls and with what, which is work in the engine's repository.\n- **Wording:** \"Consensus tells the Studio what a plugin's script is handed: Files, Programs and Web, and the types of a plan and a thread with their members. A procedure may name those types, and the Studio then offers the members in it.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-i84-yrt-b9n",
+		"Anchor": {
+			"Text": "A script may name three types: PlanInfo, ThreadInfo and ProjectInfo, the last for a plan's project.",
+			"Prefix": " does not mark them as unknown. ",
+			"Suffix": " Decided by the agent The Studio"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:39:34.345Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:40:11.070Z",
+			"Revision": 6,
+			"RevisionId": "rev-cwm-0b7-cza",
+			"Outcome": "Resolved with no preference: the names as built are kept, PlanInfo, ThreadInfo and ProjectInfo."
+		},
+		"Created": "2026-12-27T03:29:21.952Z",
+		"Replies": [
+			{
+				"Id": "rep-hwt-lz2-007",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:29:21.952Z",
+				"Text": "**Departure.** A script may name three types: `PlanInfo`, `ThreadInfo`, `ProjectInfo`.\n\n- **The plan says:** nothing about types a script may name.\n- **Built:** the engine is given three types, so that `Plan As PlanInfo`, `Thread As ThreadInfo` and `Dim Owner As ProjectInfo` are valid in a plugin's script. A value of another kind handed to such a name is error 13.\n- **Why:** without them a script that names a type would not load, and the Studio could offer nothing of a plan. The names are now part of what a plugin's author writes, so they are yours to choose. `PlanInfo` is the name the Studio's own example uses; `Plan` alone would read `Plan As Plan`.\n- **Wording:** add after the passage: \"A script may name three types: PlanInfo, ThreadInfo and ProjectInfo, the last for a plan's project.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-sxn-mnv-f68",
+		"Anchor": {
+			"Text": "What a script is handed is described once, in a component of its own, which Plugins and the debugging both read.",
+			"Prefix": "ne the types a script may name. ",
+			"Suffix": " Left out for now Running a scri"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:30:51.280Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:40:11.092Z",
+			"Revision": 7,
+			"RevisionId": "rev-e7f-2k2-exw",
+			"Outcome": "Resolved with no reply: the wording of the departure is taken. Plugins changes in two places, and the description is a component of its own."
+		},
+		"Created": "2026-12-27T03:29:21.968Z",
+		"Replies": [
+			{
+				"Id": "rep-ku4-q0m-nam",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:29:21.968Z",
+				"Text": "**Departure.** Plugins changes in a second place, and the description is a component of its own.\n\n- **The plan says:** Plugins itself changes in one place.\n- **Built:** Plugins also gives the engine the three types, and passes the description on with each program it builds. The description is in a new component, `src/PluginWorld.js`, which Plugins and the debugging both read.\n- **Why:** the types have to be given where a plugin's program is made, which is Plugins. The description is kept apart from both so that neither of the two owns it.\n- **Wording:** \"Plugins itself changes in two places: it says when it has built a plugin's program, and it gives the engine the types a script may name. What a script is handed is described once, in a component of its own, which Plugins and the debugging both read.\""
+			}
+		]
 	}
 ]

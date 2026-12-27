@@ -4,6 +4,13 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-26: the Studio knows what a plugin is handed (Debugging Plugins, step 3)
+
+- **What and where:** the build of step 3 of the plan Debugging Plugins, which holds the detail in its build log. The Studio is told of `Files`, `Programs` and `Web` and of the types `PlanInfo`, `ThreadInfo` and `ProjectInfo`, which a script may now name. New: `src/PluginWorld.js`. Changed: `src/Plugins.js`, `src/PluginDebug.js`, the guide's Plugins and Features pages.
+- **How it was checked:** one new test in `test/PluginDebug.test.js` (5), the Studio's language service by hand, and the tests named in the build log. Nothing was typed in the Studio's window.
+- **Accepted:** the owner resolved the build log and the three departures on 2026-12-26; the plan's text says what was built, and the plan is Finished. The Readme names the new component.
+- **Commit:** "Debugging Plugins, step 3", made at the acceptance.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-26: the Debug button names the Electron install step
 
 - **What and where:** work with no plan, asked for in the chat. Where the Studio's `editor/node_modules/electron` is there and Electron's program is not, the refusal now reads: run "node install.js" in that folder (`src/PluginDebug.js`). The guide's Plugins page, under Naming the Studio, says the same.

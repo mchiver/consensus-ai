@@ -62,7 +62,7 @@
 - **Walls and limits.** A script reads what it is handed and can change none of it, and it is limited in statements and in time.
 - **Shown and switched in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault, and the answers you gave, each to take back. A project's plugin is turned on or off there with a switch.
 
-- **Debugged while Consensus runs.** In a Sidecar, Debug opens a plugin in the Studio, the BasicScript debugger: a breakpoint holds its script at a real state change or resolve, which waits until you let it go on.
+- **Debugged while Consensus runs.** In a Sidecar, Debug opens a plugin in the Studio, the BasicScript debugger: a breakpoint holds its script at a real state change or resolve, which waits until you let it go on. The Studio knows what a plugin is handed and offers it while you type.
 
 ## Running it
 

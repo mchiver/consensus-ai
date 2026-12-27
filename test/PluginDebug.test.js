@@ -310,3 +310,89 @@ TEST( 'debugging ends at Stop and when the Studio is closed: a held script is st
 	}
 	ASSERT.equal( ( await call( made.Server, 'GET', '/api/plugins' ) ).Body.Debug.Debugging, null );
 } );
+
+
+// Step 3: the Studio knows what a plugin is handed.
+const TYPED = [
+	'Option Explicit',
+	'',
+	'Function Plan_BeforeStateChange(Plan As PlanInfo, FromState As String, ToState As String, By As String)',
+	'    Dim Owner As ProjectInfo',
+	'    Set Owner = Plan.Project',
+	'    Plan_BeforeStateChange = Plan.Title & " of " & Owner.Name & " stays " & FromState & "."',
+	'End Function',
+	'',
+	'Function Thread_BeforeResolve(Plan As PlanInfo, Thread As ThreadInfo, By As String)',
+	'    Thread_BeforeResolve = "A " & Thread.Status & " thread of " & Plan.Title & " stays."',
+	'End Function',
+].join( '\n' );
+
+
+// The names of the members that the debugger shows of a variable held at a pause.
+async function members_shown( front, run, name )
+{
+	front.Send( { type: 'ask', run: run, id: 10, what: 'variables', frame: 0 } );
+	let scopes = ( await front.Next( 'answer' ) ).result;
+	let found = null;
+	for ( let scope of scopes )
+	{
+		for ( let item of scope.items )
+		{
+			if ( item.name === name && item.ref !== null )
+			{
+				found = item;
+			}
+		}
+	}
+	ASSERT.ok( found, 'the debugger shows ' + name + ': ' + JSON.stringify( scopes ).slice( 0, 400 ) );
+	front.Send( { type: 'ask', run: run, id: 11, what: 'expand', ref: found.ref } );
+	let inside = ( await front.Next( 'answer' ) ).result;
+	return inside.map( function ( item ) { return item.name; } ).sort();
+}
+
+
+function members_told( world, type )
+{
+	let found = world.types.find( function ( entry ) { return entry.name === type; } );
+	return found.members.map( function ( member ) { return member.name; } ).sort();
+}
+
+
+TEST( 'the Studio is told what a plugin is handed: the three objects for outside and the types of a plan and a thread, which a script may name and whose members are the ones handed', async function ( t )
+{
+	let made = await scene( t );
+	FS.writeFileSync( made.Script, TYPED );
+	let plan = await plan_of( made, 'Typed' );
+	let thread = await call( made.Server, 'POST', '/api/plans/' + plan.Id + '/threads', { Text: 'A question.' } );
+	ASSERT.equal( thread.Status, 201, JSON.stringify( thread.Body ) );
+	let listed = ( await call( made.Server, 'GET', '/api/plugins' ) ).Body.Plugins[ 0 ];
+	ASSERT.equal( listed.Problem, null, 'a script that names the types is loaded' );
+
+	ASSERT.equal( ( await call( made.Server, 'POST', '/api/plugins/debug', { Name: 'house-rules' } ) ).Status, 200 );
+	let front = await front_end( t, made.Launched[ 0 ].Pipe );
+	let world = ( await front.Next( 'welcome' ) ).world;
+	ASSERT.deepEqual( world.globals.map( function ( entry ) { return [ entry.name, entry.type ]; } ), [ [ 'Files', 'FilesAccess' ], [ 'Programs', 'ProgramsAccess' ], [ 'Web', 'WebAccess' ] ] );
+	ASSERT.deepEqual( world.types.map( function ( entry ) { return entry.name; } ), [ 'PlanInfo', 'ThreadInfo', 'ProjectInfo', 'FilesAccess', 'ProgramsAccess', 'WebAccess' ] );
+	ASSERT.deepEqual( members_told( world, 'FilesAccess' ), [ 'Read', 'Write' ] );
+	ASSERT.deepEqual( members_told( world, 'ProgramsAccess' ), [ 'Run' ] );
+	ASSERT.deepEqual( members_told( world, 'WebAccess' ), [ 'Get', 'Post' ] );
+
+	// a plan, held at a state change
+	front.Send( { type: 'breakpoints', script: 'Script.bas', lines: [ 6, 10 ] } );
+	ASSERT.deepEqual( ( await front.Next( 'breakpoints' ) ).used, [ 6, 10 ] );
+	let change = pending( call( made.Server, 'PUT', '/api/plans/' + plan.Id + '/state', { State: 'Plan' } ) );
+	let paused = await front.Next( 'paused' );
+	ASSERT.equal( paused.line, 6 );
+	ASSERT.deepEqual( await members_shown( front, paused.run, 'Plan' ), members_told( world, 'PlanInfo' ), 'the members told of a plan are the ones handed' );
+	ASSERT.deepEqual( await members_shown( front, paused.run, 'Owner' ), members_told( world, 'ProjectInfo' ), 'and of its project' );
+	front.Send( { type: 'debug', run: paused.run, action: 'resume' } );
+	ASSERT.equal( ( await change.Promise ).Body.Error, 'Typed of ' + made.Project.Name + ' stays Draft.' );
+
+	// a thread, held at a resolve
+	let resolve = pending( call( made.Server, 'POST', '/api/plans/' + plan.Id + '/threads/' + thread.Body.Thread.Id + '/resolve', {} ) );
+	paused = await front.Next( 'paused' );
+	ASSERT.equal( paused.line, 10 );
+	ASSERT.deepEqual( await members_shown( front, paused.run, 'Thread' ), members_told( world, 'ThreadInfo' ), 'the members told of a thread are the ones handed' );
+	front.Send( { type: 'debug', run: paused.run, action: 'resume' } );
+	ASSERT.equal( ( await resolve.Promise ).Body.Error, 'A contested thread of Typed stays.' );
+} );

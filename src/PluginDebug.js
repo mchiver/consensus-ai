@@ -13,12 +13,16 @@
 // Debugging ends when the Studio is closed or Stop is called: a script held at that time is stopped, so a
 // procedure run before a moment refuses it as one that fails does. Nothing is kept across a restart.
 //
+// The Studio is told what the plugin's scripts are handed (Step 3): the World that Plugins.js gives with each
+// program goes to the Studio when it connects, and again when a program built later has another.
+//
 // The Studio has no installer: it is started from a folder the machine's settings name, Studio of
 // <MachineFolder>/plugins.json, which is a copy of the engine's repository in which the Studio has been set up
 // (npm install and npm run build in its editor folder).
 //
 //   Debug( { MachineFolder, Name?, Version?, Adapter?, Launch?, OnChange?, Log? } ) -> {
-//     Built( { Name, Place, Folder, Project, Runtime } ): a plugin's program was built; Runtime null when it cannot run
+//     Built( { Name, Place, Folder, Project, Runtime, World? } ): a plugin's program was built; Runtime null when it
+//            cannot run; World: the definitions of what its scripts are handed, as the Studio takes them
 //     Studio() -> { File, Folder, Editor, Program, Problem }: where the Studio is; Problem says why it cannot be started
 //     Start( { Name, Place, Folder, Project, Title? } ) -> state (async); throws an Error whose message is a sentence
 //     Stop() -> whether a plugin was being debugged (async)
@@ -153,6 +157,7 @@ function Debug( Options )
 	let on_change = ( typeof options.OnChange === 'function' ) ? options.OnChange : function () {};
 	let log = ( typeof options.Log === 'function' ) ? options.Log : function () {};
 	let built = new Map();		// a plugin's key -> its program as Plugins.js last built it, or null
+	let worlds = new Map();		// a plugin's key -> what its scripts are handed, as the Studio takes it
 	let current = null;			// { Key, View, Link, Child, Watch, Connected }
 	let starting = false;
 
@@ -181,10 +186,25 @@ function Debug( Options )
 		}
 		let key = key_of( Plugin );
 		built.set( key, Plugin.Runtime || null );
+		worlds.set( key, Plugin.World || {} );
 		if ( current && current.Key === key && Plugin.Runtime )
 		{
 			// the debugging follows the new program; runs of the old one finish on it
 			current.Link.setRuntime( Plugin.Runtime );
+			tell_world( current );
+		}
+	}
+
+
+	// The Studio is told what the scripts are handed when that is not what it was last told.
+	function tell_world( entry )
+	{
+		let world = worlds.get( entry.Key ) || {};
+		let told = JSON.stringify( world );
+		if ( told !== entry.World )
+		{
+			entry.World = told;
+			entry.Link.setWorld( world );
 		}
 	}
 
@@ -254,6 +274,7 @@ function Debug( Options )
 				name: options.Name || 'Consensus',
 				version: options.Version || '',
 				folder: PATH.resolve( String( Plugin.Folder ) ),
+				world: worlds.get( key ) || {},
 				onError: function ( error ) { log( 'plugin debugging: ' + String( ( error && error.message ) || error ) ); },
 			} );
 			let entry = {
@@ -263,6 +284,7 @@ function Debug( Options )
 				Child: null,
 				Watch: null,
 				Connected: false,
+				World: JSON.stringify( worlds.get( key ) || {} ),
 			};
 			current = entry;
 			// A program built while the pipe was being opened is the one to follow.
@@ -271,6 +293,7 @@ function Debug( Options )
 			{
 				link.setRuntime( newest );
 			}
+			tell_world( entry );
 			try
 			{
 				entry.Child = launch( { Program: studio.Program, Editor: studio.Editor, Pipe: link.path } );

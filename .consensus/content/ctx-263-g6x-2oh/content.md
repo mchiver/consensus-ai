@@ -32,7 +32,7 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
   - `Interaction.js`: the parameters of interaction (the project's switches, a plan's Personality) and the sentence each tells an agent.
   - `Instructions.js`: the text served at `/instructions`.
   - Who is calling: `Participants.js`, `Users.js`, `Roles.js`, `Clerk.js`, `License.js`, `Gate.js`.
-  - Plugins: `Plugins.js` (loads, builds and runs a plugin's BasicScript scripts at the three moments), `PluginGate.js` (asks the person before a script reaches outside), `PluginDebug.js` (in a Sidecar, offers one plugin to the engine's Studio to be debugged). The engine is `@mchiver/basic-script` 0.1.1, from npm.
+  - Plugins: `Plugins.js` (loads, builds and runs a plugin's BasicScript scripts at the three moments), `PluginGate.js` (asks the person before a script reaches outside), `PluginDebug.js` (in a Sidecar, offers one plugin to the engine's Studio to be debugged), `PluginWorld.js` (what a script is handed, described once for the engine and the Studio). The engine is `@mchiver/basic-script` 0.1.1, from npm.
   - LLM runs on a Server: `Tasks.js`, `Llms.js`, `Runner.js`, `Runs.js`, `Package.js`, `Tools.js`, and `Loop.js` with its adapters `Anthropic.js`, `OpenAI.js`, `Ollama.js`.
   - The rest: `Report.js`, `ProjectPort.js` (export and import), `View.js` (the look), `Git.js`, `Sidecar.js` (the one-project address), `Host.js`, `Probe.js`, `Atomic.js`, `Events.js`, `Files.js`, `Start.js`, `Server.js`.
 - **`electron/`:** what the four applications share (`App.js`, `Windows.js`, `Page.js`, `Proxy.js`, `Settings.js`, `Servers.js`, `CurrentUser.js`).
@@ -92,8 +92,7 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 
 ## Where the plans are
 
-- **Finished:** every built plan, with its threads and build log. The last is Parameters of Interaction (2026-12-04).
-- **In Plan:** Debugging Plugins. Steps 1 and 2 are built (2026-12-26): a plugin is debugged from Project settings. Step 3, the Studio knows what a plugin is handed, is not.
+- **Finished:** every built plan, with its threads and build log. The last is Debugging Plugins (2026-12-26).
 - **Drafts:** UI Tweaks XI, empty so far.
 - **Deprecated:** plans kept as the record and not to be built as written, among them Teams (with User Management, LLM Tasks and Promotion and Monetization beneath it), The Server, Installer, Agent Feedback 2026-12-02 and Consensus Philosophy. Much of what they settled was built under later plans.
 - **Archive:** Monetization.

@@ -40,7 +40,7 @@ Consensus starts the Studio from a folder that the machine's settings name. The 
 
 ## On the server
 
-The debugging is a component of its own on the server, beside Plugins and the gate. It holds the connection to the Studio for the one plugin being debugged, is told by Plugins when that plugin is built again, and is told by the operations when to start and stop. Plugins itself changes in one place: it says when it has built a plugin's program.
+The debugging is a component of its own on the server, beside Plugins and the gate. It holds the connection to the Studio for the one plugin being debugged, is told by Plugins when that plugin is built again, and is told by the operations when to start and stop. Plugins itself changes in two places: it says when it has built a plugin's program, and it gives the engine the types a script may name. What a script is handed is described once, in a component of its own, which Plugins and the debugging both read.
 
 ## Left out for now
 
@@ -54,7 +54,7 @@ Three steps, each built on the owner's word.
 
 1. **The engine at 0.1.1.** The owner publishes version 0.1.1 of the engine on npm, and Consensus names that version. Nothing a person sees changes. The plugin tests are run on it.
 2. **Debug a plugin.** The Debug button, the pipe, the Studio started on it, moments held, the mark while a plugin is debugged, and the end of debugging.
-3. **The Studio knows what a plugin is handed.** Consensus tells the Studio the names a plugin's script may use: the plan, the thread and their members, and Files, Programs and Web. The Studio then offers them while typing and does not mark them as unknown.
+3. **The Studio knows what a plugin is handed.** Consensus tells the Studio what a plugin's script is handed: Files, Programs and Web, and the types of a plan and a thread with their members. A procedure may name those types, and the Studio then offers the members in it. The Studio then offers them while typing and does not mark them as unknown. A script may name three types: PlanInfo, ThreadInfo and ProjectInfo, the last for a plan's project.
 
 ## Decided by the agent
 
