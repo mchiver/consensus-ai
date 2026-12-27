@@ -4,6 +4,20 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-26: a plugin is debugged in the Studio (Debugging Plugins, step 2)
+
+- **What and where:** the build of step 2 of the plan Debugging Plugins, which holds the detail in its build log. In a Sidecar, Debug on a plugin starts the BasicScript Studio on the plugin's running program; a held procedure holds its moment. New: `src/PluginDebug.js`, the page component `plugin-debugging`, three operations at `/api/plugins/debug`, a section in the guide's Plugins page.
+- **How it was checked:** `test/PluginDebug.test.js` (4) and `test/PluginDebugUi.test.js` (3), new, and the tests named in the build log; the real Studio was started once and reached the pipe.
+- **Accepted:** the owner resolved the build log and the three departures on 2026-12-26; the plan's text now says what was built. The Readme names the plugin components and the plan. Step 3 is not built.
+- **Commit:** "Debugging Plugins, steps 1 and 2", made at the acceptance, together with the engine's version below.
+- **Model:** Claude Fable 5.2.
+## 2026-12-26: the engine is named at version 0.1.1
+
+- **What and where:** `package.json` and `package-lock.json` name `@mchiver/basic-script` at exactly 0.1.1, which the owner published on npm today (tag `v0.1.1` in the engine's repository). `@mchiver/basic-script-access` stays at 0.1.0; it takes any 0.1 engine. Nothing a person sees changes. This is step 1 of the plan Debugging Plugins.
+- **Why:** 0.1.1 holds the engine's debugger fixes and the application's half of the connection to the Studio as that plan uses it.
+- **How it was checked:** the installed package is the one published (the same integrity as the publish printed) and says 0.1.1. `test/Plugins.test.js` (10), `test/PluginGate.test.js` (7), `test/PluginMoments.test.js` (5), `test/PluginReach.test.js` (3), `test/PluginsUi.test.js` (3) and `test/PluginQuestionsUi.test.js` (3) passed, each run alone. The other tests were not run.
+- **Commit:** not yet committed when written.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-26: a project's plugins are switched on and off in the settings
 
 - **What and where:** work with no plan, asked for in the chat. In Project settings each of the project's plugins has a switch, and the project's plugin folders that are off are listed after those that run. The switch changes `Plugins` of the project's `project.json` through the operation that already set it: on puts the name at the end of the list, off takes it out. A plugin that is off is shown by its `plugin.json` alone and none of its scripts is read or run. A machine's plugin has no switch. Changed: `src/Plugins.js` (`Unnamed`, and `described`, cut out of `build` so that the file is read in one place), `src/Operations.js` (`list_plugins` answers `Off`), the component `plugin-list`, and the guide pages Plugins, Features and API.

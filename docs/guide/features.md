@@ -62,6 +62,8 @@
 - **Walls and limits.** A script reads what it is handed and can change none of it, and it is limited in statements and in time.
 - **Shown and switched in the settings.** Project settings lists the plugins that run, what each does, why a broken one cannot run, and its last fault, and the answers you gave, each to take back. A project's plugin is turned on or off there with a switch.
 
+- **Debugged while Consensus runs.** In a Sidecar, Debug opens a plugin in the Studio, the BasicScript debugger: a breakpoint holds its script at a real state change or resolve, which waits until you let it go on.
+
 ## Running it
 
 - **Four applications.** Consensus Sidecar opens one local folder, for you and your agent; Consensus Client one project on one Server; Consensus Desktop several projects at a time from one or more Servers; Consensus Server local folders served to the others, for several people; installed and started apart, sharing the page. See [Getting started](getting-started.html).

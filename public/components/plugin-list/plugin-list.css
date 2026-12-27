@@ -42,6 +42,21 @@
 	color: var( --bs-secondary-color );
 }
 
+.plugin-list .plugin-debug,
+.plugin-list .plugin-debug-stop
+{
+	padding: 0 0.5rem;
+	font-size: 0.8rem;
+}
+
+.plugin-list .plugin-debugged
+{
+	padding: 0 0.4rem;
+	border-radius: 0.3rem;
+	background: var( --bs-info );
+	color: #000;
+}
+
 .plugin-list .plugin-fault
 {
 	color: var( --bs-danger );

@@ -1,0 +1,19 @@
+/* plugin-debugging - the mark in the title bar that says a plugin is being debugged (plan Debugging Plugins, Step 2). */
+
+plugin-debugging
+{
+	-webkit-app-region: no-drag;
+}
+
+.plugin-debug-mark
+{
+	display: inline-block;
+	padding: 0.1rem 0.6rem;
+	border-radius: 0.3rem;
+	border: 1px solid var( --bs-info );
+	background: var( --bs-info );
+	color: #000;
+	font-size: 0.85rem;
+	white-space: nowrap;
+	cursor: default;
+}

@@ -33,6 +33,9 @@
 // their list are in MachineFolder: the option, else the config folder; a server that is handed its Settings (the
 // Sidecar app, whose config folder is the project's own .consensus) has none unless the option names the folder.
 // A plugin's fault goes out over the events ({ Kind: 'plugin' }) and onto the log.
+// Plan Debugging Plugins, Step 2: with the option PluginsDebug (the Sidecar's: the Studio is a window on the same
+// machine) a plugin can be offered to the Studio (PluginDebug.js, loaded only then); its changes go out over the
+// events ({ Kind: 'plugin-debug' }), and Close ends a debugging.
 
 const PATH = require( 'path' );
 const OS = require( 'os' );
@@ -197,9 +200,22 @@ async function Start( Options )
 		Log: function ( line ) { console.log( line ); },
 		OnChange: function ( question ) { events.Send( { Kind: 'plugin-question', Question: question ? question.Id : null } ); },
 	} );
+	let plugin_debug = null;
+	if ( options.PluginsDebug === true )
+	{
+		plugin_debug = require( './PluginDebug.js' ).Debug( {
+			MachineFolder: machine_folder,
+			Name: 'Consensus',
+			Version: require( '../package.json' ).version,
+			Launch: options.StudioLaunch,
+			Log: function ( line ) { console.log( line ); },
+			OnChange: function () { events.Send( { Kind: 'plugin-debug' } ); },
+		} );
+	}
 	let plugins = PLUGINS.Plugins( {
 		MachineFolder: machine_folder,
 		Gate: plugin_gate,
+		OnBuilt: plugin_debug ? plugin_debug.Built : null,
 		Log: function ( line ) { console.log( line ); },
 		OnFault: function ( fault ) { events.Send( { Kind: 'plugin', Plugin: fault.Plugin, Place: fault.Place } ); },
 	} );
@@ -213,7 +229,7 @@ async function Start( Options )
 			response.json( { Ok: true } );
 		} );
 	}
-	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, PluginGate: plugin_gate, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
+	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, PluginGate: plugin_gate, PluginDebug: plugin_debug, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
 	// The instructions of a one-project server name the project's switches of interaction (plan Parameters of
 	// Interaction, Step 2), which change while it runs: the project read at the start is brought up to date first.
 	app.get( '/instructions', async function ( request, response, next )
@@ -305,6 +321,10 @@ async function Start( Options )
 		{
 			HOST.Remove( store.Folder, process.pid );
 		}
+		if ( plugin_debug )
+		{
+			await plugin_debug.Stop();
+		}
 		await runs.Close();
 		events.Close();
 		if ( server )
@@ -339,6 +359,7 @@ async function Start( Options )
 		Runner: runner,
 		Plugins: plugins,
 		PluginGate: plugin_gate,
+		PluginDebug: plugin_debug,
 		Close: Close,
 	};
 }

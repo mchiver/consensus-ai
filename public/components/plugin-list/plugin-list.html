@@ -7,9 +7,13 @@
 			<span class="muted small" ng-if="plugin.Version">{{ plugin.Version }}</span>
 			<span class="muted small plugin-whose">{{ plugin.Whose }}</span>
 			<span class="muted small plugin-state" ng-if="!plugin.Running">off</span>
+			<span class="plugin-debugged small" ng-if="plugin.Debugged">{{ plugin.Connected ? 'being debugged in the Studio' : 'being debugged: the Studio is starting' }}</span>
+			<button class="btn btn-sm btn-outline-secondary plugin-debug" type="button" ng-if="plugin.CanDebug" ng-click="$ctrl.Debug( plugin )" ng-disabled="$ctrl.Busy" title="open this plugin in the Studio, the BasicScript debugger: set a breakpoint there, then change a plan's state or resolve a thread here">Debug</button>
+			<button class="btn btn-sm btn-outline-secondary plugin-debug-stop" type="button" ng-if="plugin.Debugged" ng-click="$ctrl.Debug( null )" ng-disabled="$ctrl.Busy" title="close the Studio; a script that is held is stopped">Stop debugging</button>
 		</div>
 		<div class="small plugin-description" ng-if="plugin.Description">{{ plugin.Description }}</div>
 		<div class="muted small plugin-does" ng-if="plugin.Running && plugin.Does">It {{ plugin.Does }}.</div>
+		<div class="muted small plugin-debug-note" ng-if="plugin.Debugged">While a script of it is held in the Studio, the state change or the resolve it was run for waits.</div>
 		<div class="muted small plugin-does" ng-if="plugin.Running && !plugin.Does && !plugin.Problem">It has no procedure for any moment.</div>
 		<div class="port-error plugin-problem" ng-if="plugin.Running && plugin.Problem">It cannot run: {{ plugin.Problem }}. Until it can, it refuses every state change and every resolve.</div>
 		<div class="muted small plugin-problem-off" ng-if="!plugin.Running && plugin.Problem">It could not run: {{ plugin.Problem }}.</div>

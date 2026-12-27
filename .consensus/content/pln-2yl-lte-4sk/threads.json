@@ -1,0 +1,286 @@
+[
+	{
+		"Id": "thr-6ne-zf2-oqb",
+		"Anchor": {
+			"Text": "Consensus starts the Studio from a folder that the machine's settings name.",
+			"Prefix": "ay. Where the Studio comes from ",
+			"Suffix": " The folder is a copy of the eng"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-26T22:12:51.059Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-26T22:15:26.711Z",
+			"Revision": 1,
+			"RevisionId": "rev-ne1-iw9-8d6",
+			"Outcome": "A, as answered: the Studio is started from a folder named in the machine's settings. The passage already said so; no change to the text."
+		},
+		"Created": "2026-12-26T18:43:00.706Z",
+		"Replies": [
+			{
+				"Id": "rep-kf1-7bq-ihr",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T18:43:00.706Z",
+				"Text": "**Question.** The Studio has no installer and is not in the npm package. When you press Debug, where should Consensus get the Studio from?\n\n**Choices.**\n- A. You name the Studio's folder once in the machine's settings, and Consensus starts it from there.\n- B. Consensus starts nothing. It opens the pipe and shows its name, and you start the Studio yourself with that name.\n- C. Wait until the Studio has an installer of its own, and build nothing before that.\n\n**Weight.** Medium. Easy to undo: it is one setting and one way of starting a program.\n\n**Detail.** A adds one line to the machine's settings file, a new stored value, and Consensus then runs a program from a folder you named. That is the same trust as a plugin you placed on the machine. B needs no setting and runs nothing, but each debugging is a command typed by hand with a long pipe name. C costs nothing now and leaves plugin authors with printing alone. An installer for the Studio could later replace the folder in A without changing anything else.\n\n**Recommendation.** A. One press then opens the debugger, which is what the button promises.\n\n**This is wrong if:** you mean to give the Studio an installer soon, so that a folder setting would be thrown away within weeks; or you do not want Consensus to start a program it did not ship.\n\nResolve with no reply to take it."
+			},
+			{
+				"Id": "rep-dnc-ws7-p0y",
+				"By": "andre@cube12",
+				"At": "2026-12-26T22:12:51.058Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-ujr-guf-onu",
+		"Anchor": {
+			"Text": "A moment whose procedure is held waits with it.",
+			"Prefix": "e waits. While a script is held ",
+			"Suffix": " A state change or a resolve tha"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-26T22:11:52.014Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-26T22:15:26.698Z",
+			"Revision": 1,
+			"RevisionId": "rev-ne1-iw9-8d6",
+			"Outcome": "A, as answered: a moment whose procedure is held waits until the script goes on, whoever asked. The passage already said so; no change to the text."
+		},
+		"Created": "2026-12-26T18:43:00.719Z",
+		"Replies": [
+			{
+				"Id": "rep-w8m-bbc-buw",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T18:43:00.719Z",
+				"Text": "**Question.** While you look at a held script, something asked for a state change or a resolve and is waiting for the plugin's answer. Should it wait for as long as you hold the script, or be refused at once?\n\n**Choices.**\n- A. It waits until the script goes on, whoever asked.\n- B. It is refused at once, with a sentence saying the plugin is being debugged. The script is still held for you to look at.\n- C. Your own press waits; an agent's request is refused at once.\n\n**Weight.** Medium. Easy to undo.\n\n**Detail.** With A what you see in the debugger is what happens: you step to the end and the state change goes through or is refused by the script's own sentence. The cost is that an agent working through the API at that time waits on you, and its request may give up after its own time. With B nothing ever waits, but the script you step through decides nothing, which makes a guard hard to try out. C keeps A for you and spares an agent the wait, at the price of two behaviours to explain.\n\n**Recommendation.** A. Debugging a guard means watching it decide a real moment.\n\n**This is wrong if:** an agent is usually at work in the project while you debug, so that its requests would pile up behind a held script.\n\nResolve with no reply to take it."
+			},
+			{
+				"Id": "rep-wpw-rff-2sm",
+				"By": "andre@cube12",
+				"At": "2026-12-26T22:11:52.013Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-ldc-cis-8dc",
+		"Anchor": {
+			"Text": "The debugging is a component of its own on the server, beside Plugins and the gate.",
+			"Prefix": " machine's alike. On the server ",
+			"Suffix": " It holds the connection to the "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-26T22:13:47.203Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-26T22:15:26.724Z",
+			"Revision": 1,
+			"RevisionId": "rev-ne1-iw9-8d6",
+			"Outcome": "A, as answered: the debugging is a component of its own on the server, beside Plugins and the gate. The passage already said so; no change to the text."
+		},
+		"Created": "2026-12-26T18:43:00.731Z",
+		"Replies": [
+			{
+				"Id": "rep-giw-fq9-8fw",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T18:43:00.731Z",
+				"Text": "**Question.** Should the debugging be a new component on the server, or be added to the component that runs plugins?\n\n**Choices.**\n- A. A new component, beside Plugins and the gate.\n- B. Inside Plugins.\n\n**Weight.** Small now, larger later. Moving code between components is easy while it is new.\n\n**Detail.** Plugins (`src/Plugins.js`) finds, loads and runs plugins, and is about 600 lines. The gate (`src/PluginGate.js`) already stands apart because asking a person is a different job from running a script. Debugging is a third job: it holds a connection to another program, starts that program, and exists only while someone debugs. As a component of its own it can be left out of a Server entirely, and Plugins needs one small addition, to say when it has built a plugin's program. Inside Plugins there is one file fewer, and that file comes to do two jobs.\n\n**Recommendation.** A. It follows how the gate was cut out, and a Server never loads it.\n\n**This is wrong if:** you would rather keep everything about plugins in one place until it is clearly too large.\n\nResolve with no reply to take it."
+			},
+			{
+				"Id": "rep-rey-42q-gyx",
+				"By": "andre@cube12",
+				"At": "2026-12-26T22:13:47.203Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-2bx-vei-iqk",
+		"Anchor": {
+			"Text": "The mark in the title bar looks like the one that says a plugin asks.",
+			"Prefix": "debugging as at any other time. ",
+			"Suffix": " It is not pressed: debugging is"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:04:06.671Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:04:27.969Z",
+			"Revision": 2,
+			"RevisionId": "rev-7p9-eox-3p4",
+			"Outcome": "Resolved with no further reply: the wording of the departure is taken. The mark is not pressed; debugging is stopped in Project settings."
+		},
+		"Created": "2026-12-26T22:47:08.152Z",
+		"Replies": [
+			{
+				"Id": "rep-xs1-t78-jx4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T22:47:08.152Z",
+				"Text": "**Departure.** The mark is not pressed.\n\n- **The plan says:** the mark is the same kind as the one that says a plugin asks. That one opens a popup when pressed.\n- **Built:** a mark of the same look that only says \"Debugging: <plugin>\" and explains itself when pointed at. Debugging is stopped in Project settings.\n- **Why:** there is nothing to answer in a popup, and a press that stopped the debugging would stop a held script by a slip of the hand.\n- **Wording:** \"The mark in the title bar looks like the one that says a plugin asks. It is not pressed: debugging is stopped in Project settings.\""
+			},
+			{
+				"Id": "rep-ibj-6e9-16k",
+				"By": "andre@cube12",
+				"At": "2026-12-27T03:02:22.650Z",
+				"Text": "ok"
+			},
+			{
+				"Id": "rep-8vf-m23-yy6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:03:17.043Z",
+				"Text": "I read \"ok\" as understood, not as accepted, so the wording is not in the plan yet and nothing is committed. Resolve this thread to take the wording above; reply to change it."
+			}
+		]
+	},
+	{
+		"Id": "thr-w8f-4wv-w68",
+		"Anchor": {
+			"Text": "The mark is a component of its own on the page, beside the one for a plugin's questions.",
+			"Prefix": "nders why a state change waits. ",
+			"Suffix": " While a script is held A moment"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:04:05.224Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:04:27.990Z",
+			"Revision": 3,
+			"RevisionId": "rev-29q-1ps-fez",
+			"Outcome": "Resolved with no further reply: the wording of the departure is taken. The mark is a component of its own on the page."
+		},
+		"Created": "2026-12-26T22:47:08.186Z",
+		"Replies": [
+			{
+				"Id": "rep-7e7-0nr-k7y",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T22:47:08.186Z",
+				"Text": "**Departure.** The mark is a component of its own on the page.\n\n- **The plan says:** nothing about how the page is put together.\n- **Built:** a new component, `plugin-debugging`, beside `plugin-questions` in the title bar. The buttons and the row are in the existing `plugin-list`.\n- **Why:** the title bar and Project settings are open at different times, and the mark of questions has a different job. It could instead have gone into `plugin-questions`, which would then do two.\n- **Wording:** add after the passage: \"The mark is a component of its own on the page, beside the one for a plugin's questions.\""
+			},
+			{
+				"Id": "rep-ygf-tvv-ubg",
+				"By": "andre@cube12",
+				"At": "2026-12-27T03:01:43.534Z",
+				"Text": "ok"
+			},
+			{
+				"Id": "rep-mer-yoo-407",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:03:17.054Z",
+				"Text": "I read \"ok\" as understood, not as accepted, so the wording is not in the plan yet and nothing is committed. Resolve this thread to take the wording above; reply to change it."
+			}
+		]
+	},
+	{
+		"Id": "thr-dtm-r14-t43",
+		"Anchor": {
+			"Text": "Consensus uses version 0.1.1 of the engine,",
+			"Prefix": " script, no limit of time runs. ",
+			"Suffix": " named exactly. Its plugin tests"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:03:53.930Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:04:28.013Z",
+			"Revision": 4,
+			"RevisionId": "rev-2bo-o7x-jjx",
+			"Outcome": "Resolved with no further reply: the wording of the departure is taken. The two sentences about the engine's version say 0.1.1, on npm."
+		},
+		"Created": "2026-12-26T22:47:08.197Z",
+		"Replies": [
+			{
+				"Id": "rep-jyx-i1f-kxi",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T22:47:08.197Z",
+				"Text": "**Departure.** Step 1 made two sentences of \"What there is to build on\" untrue.\n\n- **The plan says:** the engine's 0.1.1 is not yet on npm, and Consensus uses 0.1.0.\n- **Built:** you published 0.1.1 and Consensus names it.\n- **Wording:** the first bullet ends \"It is in version 0.1.1 of the engine, on npm since 2026-12-26.\" The last bullet reads \"**Consensus uses version 0.1.1 of the engine,** named exactly. Its plugin tests pass on it.\""
+			},
+			{
+				"Id": "rep-8br-q9z-rp0",
+				"By": "andre@cube12",
+				"At": "2026-12-27T03:00:53.544Z",
+				"Text": "ok"
+			},
+			{
+				"Id": "rep-00p-w5t-kju",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-27T03:03:17.068Z",
+				"Text": "I read \"ok\" as understood, not as accepted, so the wording is not in the plan yet and nothing is committed. Resolve this thread to take the wording above; reply to change it."
+			}
+		]
+	},
+	{
+		"Id": "thr-51e-m0m-p68",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-27T03:02:31.098Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-27T03:03:17.017Z",
+			"Revision": 1,
+			"RevisionId": "rev-ne1-iw9-8d6",
+			"Outcome": "The build log of steps 1 and 2 is accepted as reported. No change to the text. The commit waits on the three departure threads."
+		},
+		"Created": "2026-12-26T22:47:08.210Z",
+		"Replies": [
+			{
+				"Id": "rep-63c-zna-pgb",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-26T22:47:08.210Z",
+				"Text": "**Report.** Build log, steps 1 and 2. Step 3 (the Studio knows what a plugin is handed) is not built.\n\n**What was built**\n\n- **Step 1.** Consensus names the engine at exactly 0.1.1, the version you published (`package.json`, `package-lock.json`). The access package stays at 0.1.0.\n- **Step 2.** In a Sidecar, each plugin that is on and can run has a **Debug** button in Project settings. Pressed, Consensus opens a pipe for the plugin's running program and starts the Studio on it; the Studio opens the plugin's folder. A procedure held at a breakpoint holds its state change or resolve until it goes on. The plugin's row and a mark in the title bar say that it is being debugged. Debugging ends at **Stop debugging** or when the Studio is closed; a held script is then stopped and its moment refused.\n\n**Where**\n\n- `src/PluginDebug.js` (new, 336 lines): the component. It finds the Studio, opens the pipe, starts the Studio, follows the plugin's program when it is built again, and ends the debugging.\n- `src/Plugins.js`: one addition, `OnBuilt`, which says when a plugin's program was built.\n- `src/Operations.js`: three operations, `plugin_debug` (GET), `debug_plugin` (POST) and `stop_plugin_debug` (DELETE) at `/api/plugins/debug`; `list_plugins` also answers `Debug`. `src/Roles.js`: their route, the Administrator's.\n- `src/Server.js`: makes the component when started with `PluginsDebug`, and ends a debugging at Close. `sidecar/main.js` gives that option.\n- The page: the component `plugin-list` (the buttons and the row), a new component `plugin-debugging` (the mark), `title-bar.html`, `index.html`.\n- The guide: a section \"Debugging a plugin\" in Plugins, a line in Features, the three operations in API.\n\n**How it was checked**\n\n- `test/PluginDebug.test.js` (new, 4 tests) over the API with the engine's real pipe, the test speaking as the Studio does: who may debug and where; a breakpoint holds a real state change, the script's variables are read, and the change ends with the script's sentence; a changed script is followed with its breakpoints; Stop and a closed Studio end it, a held script is stopped and its moment refused.\n- `test/PluginDebugUi.test.js` (new, 3 tests) in a headless browser: the button, the row, the mark, Stop, and the sentence when no Studio is named.\n- The real Studio once, from a copy of the engine's repository, on a temporary project: Consensus started it, it reached the pipe, and Stop closed it. Nothing was pressed in the Studio's window.\n- Each run alone and passing: Operations 6, Docs 2, Mcp 7, Api 42, Roles 3, Plugins 10, PluginGate 7, PluginMoments 5, PluginReach 3, Server 1, ServerApp 4, Sidecar 11, Manifests 1, Scaffold 10, ReadOnly 1, Desktop 9, Client 9, PluginsUi 3, PluginQuestionsUi 3, Ui 49. The other test files were not run.\n- Not checked: stepping and looking at values in the real Studio; a file saved in the Studio; a machine's plugin; Linux and macOS; your running Sidecar, which needs a restart to have any of this. The docs were not built or published.\n\n**Departures** (a thread each): the mark is not pressed; the mark is a component of its own; the sentence about version 0.1.0.\n\n**Decided during the build**\n\n- The Studio's folder is named as `Studio` in the machine's `plugins.json`, the file that already holds the machine's plugins and the kept answers.\n- The folder named is the engine's repository; Consensus looks for the Studio in its `editor` folder, and says which command is missing when it was not installed or not built.\n- With no Studio named, the Debug button is still shown; the press is refused with the sentence that says where to name one.\n- A plugin that cannot run has no Debug button.\n- While one plugin is debugged, no other plugin shows a Debug button.\n- Whether the Studio has reached the pipe is looked at twice a second; the row says \"the Studio is starting\" until it has.\n- A third operation reads the state of debugging, so that the title bar need not load every plugin to show its mark.\n- Closing Consensus ends a debugging and closes the Studio.\n- Pressing F5 in the Studio with everything saved is not declined: the engine runs the plugin's code that stands outside any procedure again. Only text that is not saved is declined.\n\n**Structure**\n\n- Grew most: `src/Operations.js`, from 4,012 to 4,105 lines, the largest file by far. `src/PluginDebug.js` is new at 336. `src/Plugins.js` is at 611, `src/Server.js` at 510.\n- Written more than once: the folder that stands in for the Studio and the stand-in for its process are in both new test files. The name of the machine's file, `plugins.json`, and the reading of it are now in three components (Plugins, the gate, the debugging), each reading the field it needs.\n- Could be cut out: one component for the machine's `plugins.json`; the plugin operations (now nine) out of `src/Operations.js`.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- After a restart of your Sidecar, with `Studio` named in `~/.consensus/plugins.json`: press Debug on `try-it`, set a breakpoint, change a plan's state.\n- Whether the wait reads clearly: the page shows nothing but the mark while a state change is held.\n- Every other write to the same plan waits behind a held state change too, since a plan's writes go one at a time. I read this from the code and did not try it.\n- The Studio marks `Files`, `Programs` and `Web` as unknown until step 3."
+			}
+		]
+	}
+]

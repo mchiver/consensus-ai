@@ -10,6 +10,11 @@
 // nothing of it is run. A machine's plugin has no switch: it is named in the machine's plugins.json.
 // Read from GET /api/plugins each time the project is given, and after each change.
 //
+// Where a plugin can be debugged (plan Debugging Plugins, Step 2: in a Sidecar), each plugin that is on and can run
+// has a Debug button: POST /api/plugins/debug starts the Studio on it. The plugin being debugged says so on its
+// row and has Stop debugging there (DELETE /api/plugins/debug). Where no Studio is named, the press starts nothing
+// and the list shows how to name one. Hears 'changed' with an event of Kind 'plugin-debug', and reads again.
+//
 // Interface:
 //   <plugin-list project="..."></plugin-list>
 //   project   the project whose plugins these are, as the tree lists it: { Id, Root? }
@@ -37,6 +42,7 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 		controller.Named = [];
 		controller.Busy = false;
 		controller.Problem = '';
+		controller.Offered = false;		// whether a plugin can be debugged here
 
 
 		function root()
@@ -45,9 +51,10 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 		}
 
 
-		// A plugin as the list shows it; on says whether a list names it.
-		function shown( plugin, on )
+		// A plugin as the list shows it; on says whether a list names it, debug is what the server says of debugging.
+		function shown( plugin, on, debug )
 		{
+			let debugged = ( debug && debug.Debugging && debug.Debugging.Name === plugin.Name && debug.Debugging.Place === plugin.Place ) ? debug.Debugging : null;
 			let does = plugin.Procedures.map( function ( name ) { return WORDS[ name ] || name; } );
 			let fault = plugin.Faults.length ? plugin.Faults[ 0 ] : null;
 			let where = '';
@@ -71,6 +78,10 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 				FaultWhere: where,
 				FaultAt: fault ? fault.At : '',
 				FaultCount: plugin.Faults.length,
+				Place: plugin.Place,
+				CanDebug: !!( debug && debug.Offered && on && !plugin.Problem && !debug.Debugging ),
+				Debugged: !!debugged,
+				Connected: !!( debugged && debugged.Connected ),
 			};
 		}
 
@@ -92,8 +103,10 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 			try
 			{
 				let answer = await Client.Get( root(), '/api/plugins?Project=' + encodeURIComponent( controller.project.Id ) );
-				let running = answer.Plugins.map( function ( plugin ) { return shown( plugin, true ); } );
-				let off = ( answer.Off || [] ).map( function ( plugin ) { return shown( plugin, false ); } );
+				let debug = answer.Debug || null;
+				let running = answer.Plugins.map( function ( plugin ) { return shown( plugin, true, debug ); } );
+				let off = ( answer.Off || [] ).map( function ( plugin ) { return shown( plugin, false, debug ); } );
+				controller.Offered = !!( debug && debug.Offered );
 				controller.Plugins = running.concat( off );
 				controller.Named = answer.Named.slice();
 				controller.Loaded = true;
@@ -109,6 +122,42 @@ angular.module( 'Consensus' ).component( 'pluginList', {
 		controller.$onChanges = function ()
 		{
 			load( false );
+		};
+
+
+		$scope.$on( 'changed', function ( broadcast, event )
+		{
+			if ( event && event.Kind === 'plugin-debug' && controller.Loaded )
+			{
+				load( true );
+			}
+		} );
+
+
+		// Debugging started on a plugin, or stopped (plugin null). Refused, the list says why: with no Studio named,
+		// how to name one.
+		controller.Debug = async function ( plugin )
+		{
+			controller.Busy = true;
+			controller.Problem = '';
+			try
+			{
+				if ( plugin )
+				{
+					await Client.Post( root(), '/api/plugins/debug', { Project: controller.project.Id, Name: plugin.Name, Place: plugin.Place } );
+				}
+				else
+				{
+					await Client.Delete( root(), '/api/plugins/debug' );
+				}
+			}
+			catch ( error )
+			{
+				controller.Problem = ( error && error.Body && error.Body.Error ) ? error.Body.Error : 'not done';
+			}
+			await load( true );
+			controller.Busy = false;
+			$scope.$applyAsync();
 		};
 
 

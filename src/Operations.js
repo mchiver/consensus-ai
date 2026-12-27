@@ -108,6 +108,7 @@ function Operations( Context )
 	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
 	let plugin_pending = new Set();
 	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
+	let plugin_debug = Context.PluginDebug || null;	// plan Debugging Plugins, Step 2 (PluginDebug.js): a Sidecar's alone
 	let list = [];
 	let by_name = {};
 
@@ -1113,7 +1114,7 @@ function Operations( Context )
 		Name: 'list_plugins',
 		Method: 'GET',
 		Path: '/plugins',
-		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each moment. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json. Off holds the project\'s plugin folders that its list does not name: they do nothing, and naming one turns it on.',
+		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each moment. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json. Off holds the project\'s plugin folders that its list does not name: they do nothing, and naming one turns it on. Debug says whether a plugin can be debugged here (Offered: in a Sidecar), why the Studio cannot be started (Problem), and the plugin being debugged (Debugging: its Name and Place, and whether the Studio is Connected).',
 		Parameters: {
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
@@ -1126,7 +1127,99 @@ function Operations( Context )
 				Plugins: plugins ? await plugins.List( project ) : [],
 				Off: plugins ? plugins.Unnamed( project ) : [],
 				Moments: PLUGINS.MOMENTS,
+				Debug: plugin_debug_view(),
 			};
+		},
+	} );
+
+
+	// Debugging a plugin (plan Debugging Plugins, Step 2; PluginDebug.js): the plugin's running program is offered to
+	// the Studio, which is started on it. A person's press only, in a Sidecar; one plugin at a time.
+	function plugin_debug_view()
+	{
+		if ( !plugin_debug )
+		{
+			return { Offered: false, Problem: null, Debugging: null };
+		}
+		return { Offered: true, Problem: plugin_debug.Studio().Problem, Debugging: plugin_debug.State() };
+	}
+
+
+	function plugin_debug_person( participant )
+	{
+		if ( participant && participant.Service )
+		{
+			refuse( 403, 'a plugin is debugged by a person, in the window: an agent neither starts nor stops it' );
+		}
+		if ( !plugin_debug )
+		{
+			refuse( 409, 'a plugin is debugged in a Sidecar, where the Studio can open beside it; this is a Server' );
+		}
+	}
+
+
+	define( {
+		Name: 'plugin_debug',
+		Method: 'GET',
+		Path: '/plugins/debug',
+		Description: 'Whether a plugin can be debugged here and which one is: Offered (in a Sidecar), Problem (why the Studio cannot be started: where to name its folder, or what it lacks), and Debugging (the plugin being debugged: its Name, Place and Title, when it Started, and whether the Studio is Connected), or null.',
+		Parameters: {},
+		Perform: async function ()
+		{
+			return { Debug: plugin_debug_view() };
+		},
+	} );
+
+
+	define( {
+		Name: 'debug_plugin',
+		Method: 'POST',
+		Path: '/plugins/debug',
+		Description: 'Starts debugging one plugin that is on: the Studio, the BasicScript engine\'s debugger, is started on it and holds its procedures at breakpoints; a moment whose procedure is held waits with it. In a Sidecar only, one plugin at a time, started by a person only; an agent is refused.',
+		Parameters: {
+			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
+			Name: { Type: 'string', Required: true, Description: 'the plugin\'s name, its folder\'s' },
+			Place: { Type: 'string', Description: 'project (the default) or machine: whose plugin it is' },
+		},
+		Perform: async function ( participant, args )
+		{
+			plugin_debug_person( participant );
+			let project = await interaction_project( ( args || {} ).Project );
+			let name = string_of( args.Name );
+			let place = ( args.Place === 'machine' ) ? 'machine' : 'project';
+			let plugin = ( plugins ? await plugins.List( project ) : [] ).find( function ( other ) { return other.Name === name && other.Place === place; } );
+			if ( !plugin )
+			{
+				refuse( 404, 'no plugin of that name is on: a plugin that is off has no program to hold' );
+			}
+			if ( plugin.Problem )
+			{
+				refuse( 409, 'the plugin "' + name + '" cannot run (' + plugin.Problem + '), so there is nothing to debug' );
+			}
+			try
+			{
+				await plugin_debug.Start( { Name: plugin.Name, Place: plugin.Place, Folder: plugin.Folder, Project: project.Path, Title: plugin.Title } );
+			}
+			catch ( error )
+			{
+				refuse( 409, error.message );
+			}
+			return { Debug: plugin_debug_view() };
+		},
+	} );
+
+
+	define( {
+		Name: 'stop_plugin_debug',
+		Method: 'DELETE',
+		Path: '/plugins/debug',
+		Description: 'Ends the debugging of a plugin: the Studio is closed, and a script held at that time is stopped. Done by a person only; an agent is refused.',
+		Parameters: {},
+		Perform: async function ( participant )
+		{
+			plugin_debug_person( participant );
+			await plugin_debug.Stop();
+			return { Debug: plugin_debug_view() };
 		},
 	} );
 

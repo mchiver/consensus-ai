@@ -23,6 +23,9 @@ const ROUTES = [
 	[ 'POST', '/plugins/questions/:id/answer', 'answer_plugin_question' ],
 	[ 'GET', '/plugins/answers', 'list_plugin_answers' ],
 	[ 'DELETE', '/plugins/answers/:id', 'forget_plugin_answer' ],
+	[ 'GET', '/plugins/debug', 'plugin_debug' ],	// plan Debugging Plugins, Step 2
+	[ 'POST', '/plugins/debug', 'debug_plugin' ],
+	[ 'DELETE', '/plugins/debug', 'stop_plugin_debug' ],
 	[ 'PUT', '/plans/:id/personality', 'write_personality' ],
 	[ 'GET', '/settings', 'read_settings' ],
 	[ 'PUT', '/settings', 'write_settings' ],

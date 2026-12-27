@@ -169,6 +169,35 @@ Every answer ends when the plugin's scripts change: a changed script is asked ab
 
 To turn a plugin off, take its name out of the list that names it. For a project's plugin, the switch in **Project settings** does that.
 
+## Debugging a plugin
+
+A plugin's script can be held at a line, stepped through and looked into while Consensus runs. It is done in the **Studio**, the editor and debugger of the BasicScript engine, in a Sidecar.
+
+1. In **Project settings**, press **Debug** on a plugin that is on. Consensus starts the Studio, which opens the plugin's folder.
+2. Set a breakpoint in the Studio.
+3. Cause a moment in Consensus: change a plan's state, or resolve a thread. The procedure is held at the line, and the Studio shows where it is, how it came there, and the plan and the thread it was handed.
+4. Step, or let it go on. The moment then ends as the procedure says.
+
+- **A moment waits while its procedure is held.** A state change or a resolve is not answered until the script goes on, whoever asked for it: you in the window, or an agent. The plugin's row says that it is being debugged, and so does a mark in the title bar. No limit of time runs while a script is held.
+- **A file saved in the Studio** is a changed script like any other. The plugin is built again at the next moment and the debugging follows it. The answers kept for the plugin end, as they do whenever its scripts change.
+- **Debugging ends** when you close the Studio or press **Stop debugging**. A script that is held then is stopped; a procedure run before a moment that is stopped refuses the moment.
+- **One plugin at a time,** the project's or the machine's, started and stopped by a person only. An agent is refused.
+- **A Server** offers no debugging: the Studio is a window on the same machine as the project's files.
+- **Running the text in the Studio's window** that is not saved is declined: a plugin's script runs at a moment, with a plan and a thread.
+
+### Naming the Studio
+
+The Studio has no installer. It is in the engine's repository, [mchiver/basic-script](https://github.com/mchiver/basic-script). Get a copy of the repository, run `npm install` and `npm run build` in its `editor` folder, and name the copy's folder as `Studio` in the machine's `plugins.json`:
+
+```json
+{
+	"Plugins": [],
+	"Studio": "C:/tools/basic-script"
+}
+```
+
+Where none is named, the Debug button starts nothing and says where to name one.
+
 ## Seeing them, and turning them on and off
 
 **Project settings** lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins' questions, each with its **Take back**.
@@ -177,7 +206,7 @@ After the plugins that run come the project's plugin folders that are off: those
 
 Each of the project's plugins has a switch. The switch changes `Plugins` in the project's `project.json`, so it holds for everyone who works on the project once that file is shared. Turned on, a plugin goes to the end of the list and runs last; turned off, its name is taken out. A machine's plugin has no switch: it is named in the machine's `plugins.json`.
 
-The same is served by [the API](api.html): `GET /api/plugins`, the open questions as `GET /api/plugins/questions` and the kept answers as `GET /api/plugins/answers`. A project's list is set with `PUT /api/projects/<id>` and `Plugins`.
+The same is served by [the API](api.html): `GET /api/plugins`, the open questions as `GET /api/plugins/questions` and the kept answers as `GET /api/plugins/answers`. Debugging is `GET`, `POST` and `DELETE /api/plugins/debug`. A project's list is set with `PUT /api/projects/<id>` and `Plugins`.
 
 ## What a plugin cannot do yet
 

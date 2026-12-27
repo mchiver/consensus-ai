@@ -31,7 +31,7 @@
 // run when the plugin is loaded, at no moment. A procedure run before a moment whose question has no answer yet
 // refuses the moment with a sentence that says so. Without a Gate the three objects are not there.
 //
-//   Plugins( { MachineFolder, Engine?, Gate?, Access?, MaxSteps?, MaxMs?, OnFault?, Log? } ) -> {
+//   Plugins( { MachineFolder, Engine?, Gate?, Access?, MaxSteps?, MaxMs?, OnFault?, OnBuilt?, Log? } ) -> {
 //     List( Project ) -> [ view ] (async): the plugins named for the project and for the machine, in the order they run
 //     Unnamed( Project ) -> [ view ]: the project's plugin folders that its list does not name, in the order of their
 //                           names: each as its plugin.json describes it, with no Procedures; nothing of them is run
@@ -39,6 +39,9 @@
 //     After( Moment, Project, Arguments, Cause? ) -> (async) when every procedure has run; never throws
 //     Faults() -> [ fault ]: the newest first }
 //   MachineFolder: the folder of the machine's plugins and their list; null for none
+//   OnBuilt( { Name, Place, Folder, Project, Runtime } ): a plugin's program was built, when it is new and when its files
+//            changed (plan Debugging Plugins, Step 2: PluginDebug.js follows it); Project is the project's folder,
+//            Runtime null when the plugin cannot run
 //   Project: { Id, Name, Path, Plugins: [ name ] }, as the store reads it
 //   Arguments: the values the procedure is called with, plain objects and values; they are handed as data; the first
 //              is the plan ({ Id, Title, ... }), which a question names
@@ -162,6 +165,7 @@ function Plugins( Options )
 	let max_steps = options.MaxSteps || MAX_STEPS;
 	let max_ms = options.MaxMs || MAX_MS;
 	let on_fault = ( typeof options.OnFault === 'function' ) ? options.OnFault : null;
+	let on_built = ( typeof options.OnBuilt === 'function' ) ? options.OnBuilt : null;
 	let log = ( typeof options.Log === 'function' ) ? options.Log : function () {};
 	let gate = options.Gate || null;
 	let access = gate ? ( options.Access || require( '@mchiver/basic-script-access' )( engine ) ) : null;
@@ -386,6 +390,10 @@ function Plugins( Options )
 		}
 		let plugin = await build( place );
 		loaded.set( key, { Signature: signature, Plugin: plugin } );
+		if ( on_built )
+		{
+			on_built( { Name: plugin.Name, Place: plugin.Place, Folder: plugin.Folder, Project: ( place.Project && place.Project.Path ) || '', Runtime: plugin.Runtime } );
+		}
 		return plugin;
 	}
 
