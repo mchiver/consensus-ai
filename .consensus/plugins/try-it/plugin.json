@@ -1,0 +1,5 @@
+{
+	"Name": "Try it",
+	"Description": "A plugin to try plugins with. No plan is Finished with a contested thread, and every state change and every thread that comes to wait on a person is noted in ~plugin-log.md.",
+	"Version": "0.0.1"
+}
