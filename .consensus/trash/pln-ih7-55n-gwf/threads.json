@@ -1,0 +1,248 @@
+[
+	{
+		"Id": "thr-b4b-0i4-6ub",
+		"Anchor": {
+			"Text": "Commands (what is this? is it used?)",
+			"Prefix": "Folder Location Include Exclude ",
+			"Suffix": " Source Control Git Sync before "
+		},
+		"Detached": false,
+		"Status": "contested",
+		"Reopened": false,
+		"Resolved": null,
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.352Z",
+		"Replies": [
+			{
+				"Id": "rep-88s-m2g-ils",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.352Z",
+				"Text": "**Commands:** the shell commands an LLM may run in the project folder during a run on a Server (for example `npm test`). Include and Exclude are also only for those runs: they decide which files the LLM sees. The Desktop has no LLM runs, so in the Desktop all three do nothing. They are still stored with the project, so a Server that serves it uses them. **Recommendation:** keep all three in the Desktop's Workspace section, with a one-line note that they apply to LLM runs on a Server. Resolve with no reply to take it."
+			},
+			{
+				"Id": "rep-338-ikc-57n",
+				"By": "user",
+				"At": "2026-10-27T05:35:01.737Z",
+				"Text": "No. this is managed and stored on the server only."
+			}
+		]
+	},
+	{
+		"Id": "thr-s8e-4yk-y28",
+		"Anchor": {
+			"Text": "what are these? what are they used for?",
+			"Prefix": " Changes on Close Other Options ",
+			"Suffix": " Preview Hidden Source Mode Thre"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "user",
+			"At": "2026-10-27T05:44:58.757Z"
+		},
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.406Z",
+		"Replies": [
+			{
+				"Id": "rep-082-cw7-vyf",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.406Z",
+				"Text": "**Other Options:** these are the page's on/off switches: Preview Hidden closes the preview pane, Source Mode shows a document as raw markdown instead of formatted, Threads Hidden and Tree Hidden close those panes, Show Updated shows when each item in the tree was last changed (the Updated button). Each has its own button on the page, and the page remembers its state. **Recommendation:** remove them from the Settings window and keep the buttons on the page. Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-y90-dam-gel",
+		"Anchor": {
+			"Text": "Theme",
+			"Prefix": "o-Commit Build Log View Options ",
+			"Suffix": " Size Margins Editor (Monaco/Cod"
+		},
+		"Detached": false,
+		"Status": "contested",
+		"Reopened": false,
+		"Resolved": null,
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.416Z",
+		"Replies": [
+			{
+				"Id": "rep-6th-37h-v2j",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.416Z",
+				"Text": "**Theme, Size and Confirm Changes on Close:** today these belong to you on this computer, not to the project. If they go in Project Settings, they are saved in project.json, so everyone who clones the project gets your theme and size. **Recommendation:** show them in this window under View Options, but keep them saved per person, not with the project. Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-nii-weo-5g5",
+		"Anchor": {
+			"Text": "Editor (Monaco/CodeMirror)",
+			"Prefix": "View Options Theme Size Margins ",
+			"Suffix": " Confirm Changes on Close Other "
+		},
+		"Detached": false,
+		"Status": "contested",
+		"Reopened": false,
+		"Resolved": null,
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.448Z",
+		"Replies": [
+			{
+				"Id": "rep-0qb-97d-nu6",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.448Z",
+				"Text": "**Two look settings missing from the list:** Highlight (highlight all threads or open threads only) and the pane widths (set by dragging the pane edges). **Recommendation:** add Highlight to View Options; leave the widths off the window, since dragging sets them. Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-iq5-zf5-38q",
+		"Anchor": {
+			"Text": "Folder Location",
+			"Prefix": "t Name Project States Workspace ",
+			"Suffix": " Include Exclude Commands (what "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "user",
+			"At": "2026-10-27T05:31:50.864Z"
+		},
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.478Z",
+		"Replies": [
+			{
+				"Id": "rep-rx3-o9y-0ij",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.478Z",
+				"Text": "**Folder Location:** show the project's folder path, or let you change it? Changing it would mean moving the folder on disk. **Recommendation:** show it only, read-only. Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-ooa-9w0-q7v",
+		"Anchor": {
+			"Text": "Git Sync before LLM Call",
+			"Prefix": "is? is it used?) Source Control ",
+			"Suffix": " Auto-Commit Build Log View Opti"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "user",
+			"At": "2026-10-27T05:35:23.079Z"
+		},
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.490Z",
+		"Replies": [
+			{
+				"Id": "rep-um9-8cw-3tp",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.490Z",
+				"Text": "**What Git Sync and Auto-Commit do today:** Auto-Commit commits the project when a build log is resolved. Git Sync pulls before an LLM run that writes files, and also pushes after that auto-commit. **Recommendation:** label them \"Git sync: pull before an LLM run, push after an auto-commit\" and \"Auto-commit when a build log is resolved\". Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-58j-7hf-hdm",
+		"Anchor": {
+			"Text": "The Project Settings are stored with the project.",
+			"Prefix": "ted server. The Settings Window ",
+			"Suffix": " The Project Settings page shoul"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "user",
+			"At": "2026-10-27T05:31:38.568Z"
+		},
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.506Z",
+		"Replies": [
+			{
+				"Id": "rep-5ap-1kt-ouw",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.506Z",
+				"Text": "**Project Settings on a Server:** the same window, but on a Server the View Options are the Server's, not the project's, so they would not be in it. It would add the project's LLM connection and Tasks, which a Server needs. **Recommendation:** on a Server, the same sections minus View Options, plus an LLM section with the connection and the Tasks. Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-5jy-9gu-abu",
+		"Anchor": {
+			"Text": "There should be Sign-in and Sign-out buttons here.",
+			"Prefix": "ttom underneath a title \"User\". ",
+			"Suffix": " Get rid of the line showing the"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "user",
+			"At": "2026-10-27T05:30:48.340Z"
+		},
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.518Z",
+		"Replies": [
+			{
+				"Id": "rep-xpb-srq-bjz",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.518Z",
+				"Text": "**Sign-in and Sign-out:** show both, or only the one that applies? **Recommendation:** only the one that applies: Sign in when signed out, Sign out when signed in. Resolve with no reply to take it."
+			}
+		]
+	},
+	{
+		"Id": "thr-mzt-pl0-ii7",
+		"Anchor": {
+			"Text": "The root Server node should be removed from the project tree.",
+			"Prefix": " should read \"Consensus Server\" ",
+			"Suffix": " The menu items for the root Ser"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "user",
+			"At": "2026-10-27T05:46:26.009Z"
+		},
+		"Applied": null,
+		"Created": "2026-10-27T05:29:58.531Z",
+		"Replies": [
+			{
+				"Id": "rep-hj9-ka3-bmo",
+				"By": "user",
+				"Service": "Claude-CLI",
+				"Token": "LLM session: Consensus",
+				"At": "2026-10-27T05:29:58.531Z",
+				"Text": "**What sits under the Server node today:** the LLM connections, Users and Trash are listed under it. **Recommendation:** keep those three at the bottom of the sidebar as they are now, just without the Server row above them. Its menu items (New Project, Import, Settings, Reload) go to the main menu, as the plan says. Resolve with no reply to take it."
+			},
+			{
+				"Id": "rep-dne-xu9-yzf",
+				"By": "user",
+				"At": "2026-10-27T05:46:26.009Z",
+				"Text": "drop this item, its overly complex at this point"
+			}
+		]
+	}
+]
