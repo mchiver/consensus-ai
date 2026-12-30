@@ -1689,6 +1689,9 @@ TEST( 'an API connection\'s Details (plan Tool calls only, Step 2): the kind sho
 		await page.WaitFor( 'document.getElementById( "llm-details" ) !== null && document.getElementById( "llm-details" ).offsetParent !== null' );
 		await page.Click( '#llm-details' );
 		await page.WaitFor( 'document.getElementById( "llm-kind" ) !== null' );
+		// the form focuses its Name box a moment after it opens: wait for that, or it lands while the Key is typed
+		// and the last keys go to the Name
+		await page.WaitFor( 'document.activeElement !== null && document.activeElement.id === "llm-name"' );
 		const SHOWN = function ( id ) { return '( document.getElementById( "' + id + '" ).closest( ".settings-row" ).offsetParent !== null )'; };
 		ASSERT.deepEqual( await page.Evaluate( '[ ' + SHOWN( 'llm-url' ) + ', ' + SHOWN( 'llm-key' ) + ', ' + count_of( '#llm-command, #llm-arguments' ) + ' ]' ), [ true, false, 0 ] );
 		// another kind: the Url left for the Server to fill, the Key box shown, not set
