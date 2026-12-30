@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2023-2027, by Andre' G. Bowlin (http://liquicode.com)
+Copyright (c) 2023-2027, by Andre' G. Bowlin (https://liquicode.com and https://mchiver.com)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
