@@ -44,6 +44,8 @@ missing, Sidecar is not running: ask your user.
   Sidecar's. Never write a plan, a thread or a revision there by hand: every change goes through the API, which
   keeps the revisions, applies the rules and tells the open window. Read it only when your user asks, the
   address file above aside.
+- **`.consensus` goes into every commit.** The folder shows the state of the project at that time: each commit
+  you make carries it as it then is, beside the code. What the repository's `.gitignore` names stays out.
 - **Sidecar is your user's to run.** Take your turn over the server that answers. When none does, say so and
   ask; do not start one over the project yourself.
 - **Your user** writes, comments, resolves, and says when a plan is to be built. Git is theirs: you commit only as

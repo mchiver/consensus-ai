@@ -51,6 +51,9 @@ words.
 - **The API, never the files.** The project's `.consensus` folder may sit in the repository you work in; it is the
   server's. Never write a plan, a thread or a revision there by hand: every change goes through the API, which
   keeps the revisions, applies the rules and tells every open page. Read it only when the owner asks.
+- **`.consensus` goes into every commit.** Where the folder sits in the repository you work in, it shows the state
+  of the project at that time: each commit you make carries it as it then is, beside the code. What the
+  repository's `.gitignore` names stays out.
 - **The server is the owner's to run.** Take your turn over the server that answers. When none does, say so
   and ask; do not start one over the project yourself.
 - **The people**: write, comment, resolve, and an Owner says when a plan is to be built. Git is theirs: you

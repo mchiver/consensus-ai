@@ -76,7 +76,7 @@ The owner confirms that the scope `@mchiver` is theirs on npm (a user or an orga
 
 - WebStarter, Consensus and the tests of the access package change their dependency from the GitHub tag to the exact version `0.1.0` on npm. No code changes; the lock files do.
 - Checked by: `npm install` and the same tests as in steps 3, 4 and 5.
-- **Built** (2026-12-21), not yet committed: in all three the lock file holds the registry's address. The access package 17 of 17 tests, WebStarter 299 of 300 (the same one fails as before the plan), Consensus the 35 plugin and operation tests. npm kept the GitHub address in a lock file when only the line in `package.json` changed, so the lock entries were removed first and resolved anew.
+- **Built** (2026-12-21), committed and pushed (the access package `3307a9b`, WebStarter `86eac0e`, Consensus `b5028cf`): in all three the lock file holds the registry's address. The access package 17 of 17 tests, WebStarter 299 of 300 (the same one fails as before the plan), Consensus the 35 plugin and operation tests. npm kept the GitHub address in a lock file when only the line in `package.json` changed, so the lock entries were removed first and resolved anew.
 
 
 ## Decided without a thread
