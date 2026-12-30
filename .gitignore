@@ -1,6 +1,9 @@
 ~*
 node_modules/
 
+/.consensus/sidecar.json
+/.consensus/~sidecar.json
+
 .plans/
 CLAUDE.md
 worker.json
