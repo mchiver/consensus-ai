@@ -4,8 +4,8 @@
 	"Context": "ctx-263-g6x-2oh",
 	"ContextFolder": "fld-vi6-61j-kzx",
 	"Created": "2026-10-12T16:22:34.882Z",
-	"Updated": "2026-12-27T03:07:32.017Z",
-	"Version": 173,
+	"Updated": "2026-12-30T09:02:54.552Z",
+	"Version": 179,
 	"Items": [
 		{
 			"Kind": "folder",
@@ -89,12 +89,7 @@
 			"Kind": "folder",
 			"Id": "fld-3ch-hu7-6ef",
 			"Name": "Drafts",
-			"Items": [
-				{
-					"Kind": "plan",
-					"Id": "pln-2yl-lte-4sk"
-				}
-			]
+			"Items": []
 		},
 		{
 			"Kind": "folder",
@@ -455,6 +450,10 @@
 				{
 					"Kind": "plan",
 					"Id": "pln-hv9-t4n-45m"
+				},
+				{
+					"Kind": "plan",
+					"Id": "pln-2yl-lte-4sk"
 				}
 			]
 		}
@@ -479,13 +478,10 @@
 	],
 	"Commands": [],
 	"View": {
-		"ThreadsWidth": 365,
+		"ThreadsWidth": 417,
 		"Highlight": "open",
 		"SidebarWidth": 439,
 		"ShowUpdated": false,
 		"TreeHidden": false
-	},
-	"Plugins": [
-		"try-it"
-	]
+	}
 }
