@@ -990,7 +990,7 @@ TEST( 'Help: About shows the version, the links and the project summary; Hotkeys
 	ASSERT.equal( await page.Evaluate( text_of( '.help-form .subplan-head' ) ), 'About Consensus version ' + me.Version );
 	ASSERT.equal( await page.Evaluate( 'document.getElementById( "about-source" ).href' ), 'https://github.com/mchiver/consensus-ai' );
 	ASSERT.equal( await page.Evaluate( 'document.getElementById( "about-guide" ).href' ), 'http://consensus-ai.mchiver.com/' );
-	ASSERT.equal( await page.Evaluate( text_of( '.help-server .view-heading' ) ), running.Settings.Name + ' version ' + me.Version );
+	ASSERT.equal( await page.Evaluate( text_of( '.help-server .view-heading' ) ), running.Settings.Name + ' version ' + me.Version + ' · BasicScript ' + me.EngineVersion );
 	let rows = await page.Evaluate( '[ ...document.querySelectorAll( ".about-table tbody tr" ) ].filter( function ( row ) { return getComputedStyle( row ).display !== "none"; } ).map( function ( row ) { return [ ...row.children ].map( function ( cell ) { return cell.textContent.trim(); } ); } )' );
 	ASSERT.ok( rows.length >= 2 );
 	ASSERT.ok( rows.some( function ( row ) { return row[ 0 ] === 'Default'; } ) );

@@ -134,6 +134,7 @@ angular.module( 'Consensus' ).factory( 'Roots', [ '$rootScope', 'Client', functi
 			Root.Participants = answer.Participants;
 			Root.States = answer.States || [];
 			Root.Version = answer.Version || Root.Version;
+			Root.EngineVersion = answer.EngineVersion || Root.EngineVersion || null;	// the server's BasicScript engine, for About
 			// the look (plan Project settings, Step 2): the window's server's View, the project's or the Server's
 			if ( Root === roots.List[ 0 ] && answer.View && window.ConsensusStored && typeof window.ConsensusStored.SetView === 'function' )
 			{

@@ -619,7 +619,7 @@ function Operations( Context )
 		Name: 'me',
 		Method: 'GET',
 		Path: '/me',
-		Description: 'Who you are to this server: your account, your roles by project, the speakers the rules run over, the default states and the server\'s version and name.',
+		Description: 'Who you are to this server: your account, your roles by project, the speakers the rules run over, the default states and the server\'s version, the version of its BasicScript engine, and its name.',
 		Parameters: {},
 		Perform: async function ( participant )
 		{
@@ -627,7 +627,9 @@ function Operations( Context )
 			// Sidecar (plan The Server, Step 4): the Desktop's sidecar mode, over the Server's file read-only: no
 			// connections, no tasks, and the page shows no LLMs, Users or roles.
 			let sidecar = !!( store && store.ReadOnly );
-			return { Me: PARTICIPANTS.Public( participant ), Account: account, Admin: is_administrator( participant ), Manager: !is_administrator( participant ) && participant.Manager === true, Manage: may_manage( participant ), Roles: await roles_of( participant ), Participants: await speakers( null, [], participant ), States: states(), Version: VERSION, Server: settings.Name || null, Sidecar: sidecar, People: !!Context.People, View: await view_now(), ViewWritable: may_manage( participant ) };
+			// The engine that runs the plugins' scripts, as it is installed: the copy this process loads.
+			let engine_version = require( '@mchiver/basic-script/package.json' ).version;
+			return { Me: PARTICIPANTS.Public( participant ), Account: account, Admin: is_administrator( participant ), Manager: !is_administrator( participant ) && participant.Manager === true, Manage: may_manage( participant ), Roles: await roles_of( participant ), Participants: await speakers( null, [], participant ), States: states(), Version: VERSION, EngineVersion: engine_version, Server: settings.Name || null, Sidecar: sidecar, People: !!Context.People, View: await view_now(), ViewWritable: may_manage( participant ) };
 		},
 	} );
 

@@ -409,7 +409,7 @@
 				<a ng-href="{{ GuideUrl }}" target="_blank" rel="noopener" id="about-guide"><svg class="icon lead"><use href="#i-link"></use></svg>Online guide</a>
 			</div>
 			<div class="help-server" ng-repeat="server in Panel.Summary track by server.Root.Key">
-				<div class="view-heading">{{ server.Root.Name }} <span class="muted small" ng-show="server.Root.Version">version {{ server.Root.Version }}</span></div>
+				<div class="view-heading">{{ server.Root.Name }} <span class="muted small" ng-show="server.Root.Version">version {{ server.Root.Version }}</span> <span class="muted small about-engine" ng-if="server.Root.EngineVersion">· BasicScript {{ server.Root.EngineVersion }}</span></div>
 				<table class="help-table about-table">
 					<thead><tr><th>Project</th><th>threads</th><th>contested</th><th>waiting on me</th><th>waiting on LLMs</th></tr></thead>
 					<tbody>

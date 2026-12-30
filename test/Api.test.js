@@ -194,6 +194,7 @@ TEST( 'identity: no header is the owner, the service header names the service ac
 	ASSERT.deepEqual( owner.Body.Participants, [ { Name: 'user', Display: 'User', Role: 'owner', Owner: true } ] );
 	ASSERT.equal( owner.Body.Participants.some( function ( participant ) { return 'Token' in participant; } ), false );
 	ASSERT.equal( owner.Body.Version, require( '../package.json' ).version );
+	ASSERT.equal( owner.Body.EngineVersion, require( '@mchiver/basic-script/package.json' ).version );
 	let llm = await call( 'GET', '/api/me', undefined, true );
 	ASSERT.deepEqual( llm.Body.Me, { Id: owner.Body.Me.Id, Name: 'user', Display: 'User', Role: 'owner', Type: 'owner', Admin: true, Speaker: 'llm by user', Service: 'llm' } );
 	ASSERT.deepEqual( llm.Body.Participants, [ { Name: 'user', Display: 'User', Role: 'owner', Owner: true }, { Name: 'llm by user', Display: 'llm by User', Role: 'llm' } ] );
