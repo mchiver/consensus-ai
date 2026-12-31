@@ -4,6 +4,12 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Events, Step 4: the events of what belongs to no project
+
+- **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 3 was accepted: its build log and five departures applied to the plan's text, and committed (360396c). Step 4 is built: projects made, deleted, imported, mounted and ordered, accounts, tokens, LLM connections, the settings and the answers given to plugins raise their events, heard by the machine's plugins alone (`src/Operations.js`, `src/Plugins.js`, `src/PluginWorld.js`); 44 operations now name events, 79 events in all, and no changing operation is left without one. The build log and four departures wait on the owner in the plan; Step 4 is not committed.
+- **How it was checked:** `test/MachineEvents.test.js` (3, through the API with BASIC plugins); every test file that needs no browser, 310 of 310; the plugin pages in a browser, 9 of 9. The full `Ui` file did not pass, 43 of 49: one test waits longer than its ten seconds for a save and five fail after it. The same test fails on a copy of the commit from before this plan, so it is not of this step.
+- **Model:** Claude Fable 5.2.
+
 ## 2026-12-31: The Model's Events, Step 3: the events of a folder, a run, a project and the trash
 
 - **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 2 was accepted: its build log and four departures applied to the plan's text, and committed (8756d1e). Step 3 is built: a folder made, renamed, deleted, moved and copied, a project's settings, roles and switches of interaction, the trash emptied, and a run started, ended and deleted raise their events (`src/Operations.js`, `src/Runner.js`, `src/PluginWorld.js`); 26 operations now name events, 52 events in all. The guide's pages were rendered again. The build log and five departures wait on the owner in the plan; Step 3 is not committed.

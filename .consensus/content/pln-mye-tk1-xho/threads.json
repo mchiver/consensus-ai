@@ -454,5 +454,169 @@
 				"Text": "**Departure: the trash is of every project at once.**\n\n- **The plan says:** `Trash_BeforeEmpty(Project, By)` and `Trash_Emptied(Project, By)`, one project each.\n- **What was built:** `empty_trash` empties the trash of every project in one act, as today. Its events are raised once for each project that has something in its trash, to that project's plugins. One refusal, and no project's trash is emptied.\n- **Why:** the operation has no project of its own, and the event has one. Emptying the others while one refuses would leave the person with half of what they pressed.\n- **What it costs:** on a Server with many projects, a plugin of one project stops the emptying of all.\n\n**The passage should read:** \"**The events of a folder, a run, a project and the trash.** The trash is emptied for every project at once: its events are raised once for each project that has something in its trash, and one refusal leaves every trash as it was.\""
 			}
 		]
+	},
+	{
+		"Id": "thr-3j1-8u5-zcz",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:16:30.423Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:17:18.801Z",
+			"Revision": 16,
+			"RevisionId": "rev-lt3-gn6-hod",
+			"Outcome": "Step 4 accepted: the events of what belongs to no project; 44 operations name events, 79 events in all, and no changing operation is without one. Steps 5 and 6 remain; the plan stays Working."
+		},
+		"Created": "2026-12-31T20:13:47.482Z",
+		"Replies": [
+			{
+				"Id": "rep-9jx-mwc-llj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:13:47.482Z",
+				"Text": "**Build log: Step 4, the events of what belongs to no project.**\n\nSteps 5 and 6 are not built. This log is for Step 4 alone; the plan stays Working after it.\n\n**What was built**\n\n- **Heard by the machine's plugins alone,** `src/Plugins.js`: an event that is handed no project is answered by the plugins of the machine's `plugins.json`, and by no project's plugin.\n- **Projects,** `src/Operations.js`: made, deleted and imported, each with its before and after; mounted and ordered, each told after.\n- **Accounts and tokens:** an account made, changed and deleted; a token minted (also the one of the LLM Instructions) and revoked.\n- **LLM connections:** made, changed and deleted.\n- **The settings:** `write_settings`, and `write_view` on a Server.\n- **The answers given to plugins:** `Plugin_Answered` and `Plugin_AnswerForgotten`, told after.\n- **What is handed,** `src/PluginWorld.js`: two new types, `UserInfo` and `LlmInfo`.\n- **The count now:** 44 operations name events, 79 events in all. No operation that changes something is left without one.\n\n**Where it is not plain**\n\n- A folder that holds a project already is opened by `create_project`. That raises the same two events as a new project.\n- An import is looked at first with nothing written, so a file that cannot be imported is refused before any plugin is asked. A preview raises nothing.\n- `Project_BeforeImport` is handed a name and how the file comes in: new, copy, merge or into. For into, the name is the project the items go into.\n- The token of the LLM Instructions replaces the one of its name. That is told as a token minted, and not as one revoked.\n- Mounting, ordering and revoking have no before in the tables and ask nothing.\n- A parameter cannot be named `Type` in BASIC, so the account's type is `AccountType` in the guide to come.\n\n**How it was checked**\n\n- `test/MachineEvents.test.js`, new, 3 tests through the API with BASIC plugins: every after event with what it is handed; every before event refused with its sentence, and the projects, accounts, tokens, connections and settings then compared with what they were; a project's plugin with the same procedures hears none of it; an answer to a plugin's question, given and taken back; a token's value reaches no plugin.\n- `test/PlanThreadEvents.test.js`: the list of operations still to come is empty. The walk now fails for any changing operation that names no event.\n- Every test file that needs no browser: 310 of 310. One expectation changed, in `test/PluginDebug.test.js`, for the two new types.\n- In a browser: the three plugin page tests pass, 9 of 9, run by themselves. The full `Ui` file does not pass today: 43 of 49. The first to fail is the task buttons test, where \"Saved.\" in Project settings takes longer than the ten seconds the test waits; the five after it fail on the page it leaves behind. It is not of this step: the same test fails the same way, two runs in three, on a copy of the commit from before this plan (69e9578), and it passed in the run of Step 3 earlier today. Run alone, that test and the users test pass. After the failures the test process did not end by itself and I stopped it. I do not know what changed on this machine since the morning; the test before it leaves connections to an address that answers nothing, which is my guess.\n- Not run: the desktop tests and the smoke.\n\n**Departures**\n\n- At \"Members that act are not part of this step\": what the events of no project are handed.\n- At \"A run is the one exception\": accounts and tokens are asked about ahead of their own checks.\n- At \"accounts, tokens, LLM connections, settings\": the look is the project's in a Sidecar.\n- At \"the answers given to plugins\": they are told to the machine's plugins alone.\n\n**Structure**\n\n- `src/Operations.js`: 4,646 to 4,825 lines, the most of any file. `src/PluginWorld.js`: 206 to 226. `test/MachineEvents.test.js`: 403, new.\n- Written more than once: three event test files now each have their own `call`, `done`, `refused` and `Told`. \"What changes, by the names of its fields\" is made in two ways, `project_changes` for a project and `changed_fields` for the rest.\n- Could be cut out: the checks of an account and of a token live inside `Users.js` and run as it writes. A check that only looks, as an import now has, would let their before be asked after them.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- With a plugin named in the machine's `plugins.json`: making an account, saving a connection and saving the settings behave as before when the plugin has no procedure for them.\n- Project settings, the plugin list: a machine plugin with procedures for the new events shows them by their names."
+			}
+		]
+	},
+	{
+		"Id": "thr-92q-z5z-i8v",
+		"Anchor": {
+			"Text": "Members that act are not part of this step",
+			"Prefix": "_BeforeStart a plan with no Id. ",
+			"Suffix": ". Instructions_Requested. When t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:16:07.369Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:17:18.712Z",
+			"Revision": 13,
+			"RevisionId": "rev-v1x-upl-me2",
+			"Outcome": "The events of what belongs to no project are handed by the same rule; the text says what a User and an Llm are, and what no plugin is handed."
+		},
+		"Created": "2026-12-31T20:13:47.519Z",
+		"Replies": [
+			{
+				"Id": "rep-gql-209-3cn",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:13:47.519Z",
+				"Text": "**Departure: what the events of no project are handed.**\n\n- **The plan says:** what is handed is what the tables say. For these events the tables give the names alone, and say they follow the same rule.\n- **What was built:** by that rule, the object first, then what is to be new, last `By`.\n  - `Project_BeforeCreate(Name, Path, By)`, `Project_Created(Project, By)`\n  - `Project_BeforeDelete(Project, By)`, `Project_Deleted(Project, By)`\n  - `Project_BeforeImport(Name, How, By)`, `Project_Imported(Project, By)`; `How` is new, copy, merge or into\n  - `Project_Mounted(Project, Mounted, By)`, `Project_Moved(Project, By)`\n  - `User_BeforeCreate(Login, AccountType, By)`, `User_Created(User, By)`\n  - `User_BeforeChange(User, Changes, By)`, `User_Changed(User, By)`\n  - `User_BeforeDelete(User, By)`, `User_Deleted(User, By)`\n  - `Token_BeforeMint(User, Name, By)`, `Token_Minted(User, Name, By)`, `Token_Revoked(User, Name, By)`\n  - `Llm_BeforeCreate(Name, Kind, By)`, `Llm_Created(Llm, By)`\n  - `Llm_BeforeChange(Llm, Changes, By)`, `Llm_Changed(Llm, By)`\n  - `Llm_BeforeDelete(Llm, By)`, `Llm_Deleted(Llm, By)`\n  - `Settings_BeforeChange(Changes, By)`, `Settings_Changed(Changes, By)`\n  - A User (`UserInfo`) is `Id`, `Login`, `Display`, `Type` and `Manager`. An Llm (`LlmInfo`) is `Id`, `Name`, `Kind`, `Model` and `Url`.\n  - `Changes` is text, the names of the fields that change, as for a project.\n- **Left out on purpose:** a token's value, a connection's Key and an account's email are handed to no plugin.\n- **Why:** a procedure has to be handed something, and the model's table of these was never written.\n\n**The passage should read:** \"Members that act are not part of this step. An event of what belongs to no project is handed by the same rule; the plugin author's guide lists each. A User is its Id, Login, Display, Type and Manager; an Llm its Id, Name, Kind, Model and Url. A token's value, a connection's Key and an account's email are handed to no plugin.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-a6z-voy-nmf",
+		"Anchor": {
+			"Text": "A run is one exception",
+			"Prefix": " and again once it has written. ",
+			"Suffix": ": it starts and ends in its own "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:15:23.043Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:17:18.735Z",
+			"Revision": 14,
+			"RevisionId": "rev-and-06w-rp9",
+			"Outcome": "An account and a token are asked about ahead of their own checks."
+		},
+		"Created": "2026-12-31T20:13:47.531Z",
+		"Replies": [
+			{
+				"Id": "rep-uxf-lti-01f",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:13:47.531Z",
+				"Text": "**Departure: accounts and tokens are asked about ahead of their own checks.**\n\n- **The plan says:** an operation raises its events after it has checked the request and before it writes.\n- **What was built:** for a new account, a changed account and a new token, the before is asked once the caller is known to be allowed, and ahead of the checks of the request itself: a login that is taken, an email that is missing, a token's name that is in use. A plugin can so be asked about a request that is then refused for one of those.\n- **Why:** those checks are inside `src/Users.js` and run as it writes. Asking after them would mean asking after the write.\n- **What would mend it:** a check in `Users.js` that only looks. It is in the build log's Structure.\n\n**The passage should read:** \"A run is one exception: it starts and ends in its own time, so `Run_Started` and `Run_Ended` are told from what the runs say, and a run that waited and was stopped ends without having started. An account and a token are the other: the checks of a login, an email and a token's name are made as they are written, so their before is asked ahead of those checks.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-6k2-jjn-30y",
+		"Anchor": {
+			"Text": "accounts, tokens, LLM connections, settings",
+			"Prefix": "d, imported, shown and ordered; ",
+			"Suffix": "; the answers given to plugins. "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:16:17.994Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:17:18.760Z",
+			"Revision": 15,
+			"RevisionId": "rev-opt-cuh-f6p",
+			"Outcome": "The look raises the settings' events on a Server and the project's in a Sidecar."
+		},
+		"Created": "2026-12-31T20:13:47.562Z",
+		"Replies": [
+			{
+				"Id": "rep-0x8-lyq-ti6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:13:47.562Z",
+				"Text": "**Departure: the look is the project's in a Sidecar.**\n\n- **The plan says:** `write_view` raises `Settings_BeforeChange` and `Settings_Changed`.\n- **What was built:** that, on a Server, where the look is kept in the settings; `Changes` is \"View\". In a Sidecar the look is kept in the project's `project.json`, and there `write_view` raises `Project_BeforeChange` and `Project_Changed`, with \"View\" as what changes.\n- **Why:** the event is of the thing that changes. In a Sidecar that is the project, and its own plugins should hear it.\n\n**The passage should read:** \"accounts, tokens, LLM connections, settings (the look among them on a Server; in a Sidecar the look is the project's, and raises the project's events)\""
+			}
+		]
+	},
+	{
+		"Id": "thr-it0-3xy-kta",
+		"Anchor": {
+			"Text": "the answers given to plugins",
+			"Prefix": "ens, LLM connections, settings; ",
+			"Suffix": ". Instructions_Requested. The gu"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:16:27.296Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:17:18.785Z",
+			"Revision": 16,
+			"RevisionId": "rev-lt3-gn6-hod",
+			"Outcome": "The answers given to plugins are told to the machine's plugins alone."
+		},
+		"Created": "2026-12-31T20:13:47.578Z",
+		"Replies": [
+			{
+				"Id": "rep-zvn-69i-pga",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:13:47.578Z",
+				"Text": "**Departure: the answers given to plugins are told to the machine's plugins alone.**\n\n- **The plan says:** this plan lists them with what belongs to no project. Consensus Object Model lists `Plugin_Answered` and `Plugin_AnswerForgotten` in the table of a project's events.\n- **What was built:** this plan's reading. The two are handed no project and are heard by the machine's plugins. They are handed the plugin's name, the question or the answer in its words, and for an answer whether it allows.\n- **Why:** an answer is kept on the machine, in its `plugins.json`, and may hold for every project. A project's plugin told of the answers to another plugin's questions would learn what the person allowed elsewhere.\n\n**The passage should read:** \"the answers given to plugins, which are kept on the machine and told to its plugins alone\""
+			}
+		]
 	}
 ]

@@ -145,11 +145,7 @@ const TEXT_KEEPER = [
 // The operations that change something and raise no event yet, with the step of the plan that gives them theirs.
 // The list only shrinks: an operation in it that names events fails the test, as does one outside it that names none.
 const STILL_TO_COME = {
-	// Step 4: what belongs to no project
-	create_project: 4, delete_project: 4, import_project: 4, mount_project: 4, move_project: 4,
-	create_user: 4, update_user: 4, delete_user: 4, mint_token: 4, instructions_token: 4, revoke_token: 4,
-	create_llm: 4, update_llm: 4, delete_llm: 4, write_settings: 4, write_view: 4,
-	answer_plugin_question: 4, forget_plugin_answer: 4,
+	// none are left: Step 4 gave the last of them theirs
 };
 
 // The operations that are no GET and change nothing a listener is told of: they ask a service, or are the application's.

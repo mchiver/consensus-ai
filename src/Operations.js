@@ -326,6 +326,31 @@ function Operations( Context )
 	}
 
 
+	// An account as a script reads it.
+	function plugin_user( record )
+	{
+		return { Id: record.Id || '', Login: record.Login || '', Display: record.Display || '', Type: record.Type || '', Manager: record.Manager === true };
+	}
+
+
+	// An LLM connection as a script reads it: never its Key.
+	function plugin_llm( llm )
+	{
+		return { Id: llm.Id || '', Name: llm.Name || '', Kind: llm.Kind || '', Model: llm.Model || '', Url: llm.Url || '' };
+	}
+
+
+	// The names of the fields that are not in Given what they are in Kept. Nothing, null, false and no text are one.
+	function changed_fields( kept, given, fields )
+	{
+		function plain( value )
+		{
+			return ( value === undefined || value === null || value === false || value === '' ) ? 'null' : JSON.stringify( value );
+		}
+		return fields.filter( function ( field ) { return plain( kept[ field ] ) !== plain( given[ field ] ); } );
+	}
+
+
 	// The id of the folder or plan an item sits in, in a project's tree; null at the root or when it is not there.
 	function parent_of( items, id, holder )
 	{
@@ -900,6 +925,7 @@ function Operations( Context )
 		Parameters: {
 			View: { Type: 'object', Required: true, Description: 'the fields to change' },
 		},
+		Events: [ 'Project_BeforeChange', 'Project_Changed', 'Settings_BeforeChange', 'Settings_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			if ( !may_manage( participant ) )
@@ -917,10 +943,20 @@ function Operations( Context )
 			{
 				refuse( 400, merged.Problems.join( '; ' ) );
 			}
+			// The look is the project's in a Sidecar and the server's settings elsewhere: its events are the one's or
+			// the other's. The look it has raises nothing.
+			let by = plugin_by( participant );
 			if ( isolated )
 			{
-				sent( await change_project( isolated, undefined, async function ( project )
+				let changes = [];
+				let result = sent( await change_project( isolated, undefined, async function ( project )
 				{
+					changes = ( JSON.stringify( project.View || {} ) === JSON.stringify( merged.View ) ) ? [] : [ 'View' ];
+					let stopped = await asked_change( project, changes, participant );
+					if ( stopped )
+					{
+						return stopped;
+					}
 					if ( Object.keys( merged.View ).length )
 					{
 						project.View = merged.View;
@@ -930,10 +966,16 @@ function Operations( Context )
 						delete project.View;
 					}
 				} ) );
+				tell_change( result.Project, changes, participant );
 			}
 			else
 			{
 				host_only( SETTINGS_HOST_LINE );
+				let differs = JSON.stringify( settings.View || {} ) !== JSON.stringify( merged.View );
+				if ( differs )
+				{
+					sent( await asked( 'Settings_BeforeChange', null, [ 'View', by ], participant ) );
+				}
 				if ( Object.keys( merged.View ).length )
 				{
 					settings.View = merged.View;
@@ -943,6 +985,10 @@ function Operations( Context )
 					delete settings.View;
 				}
 				await store.WriteSettings( settings );
+				if ( differs )
+				{
+					tell( [ [ 'Settings_Changed', null, [ 'View', by ] ] ], participant );
+				}
 			}
 			return { View: merged.View, Writable: true, Kept: isolated ? 'project' : 'server' };
 		},
@@ -980,6 +1026,7 @@ function Operations( Context )
 		Parameters: {
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 		},
+		Events: [ 'Token_BeforeMint', 'Token_Minted' ],
 		Perform: async function ( participant, args )
 		{
 			if ( !users || !participant.Id || !users.Get( participant.Id ) )
@@ -992,8 +1039,12 @@ function Operations( Context )
 				refuse( 404, 'no project with the id ' + string_of( object_of( args ).Project ) );
 			}
 			let name = session_token_name( project );
+			let by = plugin_by( participant );
+			let user = plugin_user( users.Get( participant.Id ) );
+			sent( await asked( 'Token_BeforeMint', null, [ user, name, by ], participant ) );
 			users.RevokeToken( participant.Id, name );
 			let value = users.MintToken( participant.Id, name );
+			tell( [ [ 'Token_Minted', null, [ user, name, by ] ] ], participant );
 			return { Name: name, Token: value };
 		},
 	} );
@@ -1039,6 +1090,7 @@ function Operations( Context )
 		Parameters: {
 			Settings: { Type: 'object', Description: 'the settings to write; the fields may also be given at the top level' },
 		},
+		Events: [ 'Settings_BeforeChange', 'Settings_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			if ( !may_manage( participant ) )
@@ -1072,6 +1124,13 @@ function Operations( Context )
 			{
 				refuse( 403, 'a Professional license is required to run a Public server: sign in with one first', { Plan: 'professional' } );
 			}
+			// The settings as they are raise nothing.
+			let by = plugin_by( participant );
+			let changes = changed_fields( settings, clean, PARTICIPANTS.SETTINGS_FIELDS ).join( ', ' );
+			if ( changes )
+			{
+				sent( await asked( 'Settings_BeforeChange', null, [ changes, by ], participant ) );
+			}
 			for ( let field of PARTICIPANTS.SETTINGS_FIELDS )
 			{
 				delete settings[ field ];
@@ -1080,6 +1139,10 @@ function Operations( Context )
 			TASKS.Prepare( settings );
 			let restart = ( settings.Scope !== before.Scope ) || ( settings.Port !== before.Port );
 			await store.WriteSettings( settings );
+			if ( changes )
+			{
+				tell( [ [ 'Settings_Changed', null, [ changes, by ] ] ], participant );
+			}
 			events.Send( { Settings: true, Kind: 'settings' } );
 			return { Settings: settings_shown(), Restart: restart };
 		},
@@ -1483,6 +1546,7 @@ function Operations( Context )
 			Allow: { Type: 'boolean', Required: true, Description: 'true allows the act, false denies it' },
 			Scope: { Type: 'string', Required: true, Description: 'how far the answer holds: once (this time only), plan, project or always; each until the plugin\'s scripts change' },
 		},
+		Events: [ 'Plugin_Answered' ],
 		Perform: async function ( participant, args )
 		{
 			if ( participant && participant.Service )
@@ -1502,6 +1566,7 @@ function Operations( Context )
 			{
 				refuse( 404, 'no such question' );
 			}
+			tell( [ [ 'Plugin_Answered', null, [ text_of( question.Plugin ), text_of( question.Words ), args.Allow === true, plugin_by( participant ) ] ] ], participant );
 			return { Question: question, Questions: plugin_gate.Questions() };
 		},
 	} );
@@ -1528,15 +1593,21 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true },
 		},
+		Events: [ 'Plugin_AnswerForgotten' ],
 		Perform: async function ( participant, args )
 		{
 			if ( participant && participant.Service )
 			{
 				refuse( 403, 'a plugin\'s question is answered by a person, in the window: an agent neither answers it nor takes an answer back' );
 			}
+			let answer = plugin_gate ? plugin_gate.Answers().find( function ( one ) { return one.Id === string_of( args.Id ); } ) : null;
 			if ( !plugin_gate || !plugin_gate.Forget( string_of( args.Id ) ) )
 			{
 				refuse( 404, 'no such answer' );
+			}
+			if ( answer )
+			{
+				tell( [ [ 'Plugin_AnswerForgotten', null, [ text_of( answer.Plugin ), text_of( answer.Words ), plugin_by( participant ) ] ] ], participant );
 			}
 			return { Answers: plugin_gate.Answers() };
 		},
@@ -2115,6 +2186,7 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 			Mounted: { Type: 'boolean', Required: true },
 		},
+		Events: [ 'Project_Mounted' ],
 		Perform: async function ( participant, args )
 		{
 			if ( !may_manage( participant ) )
@@ -2125,10 +2197,16 @@ function Operations( Context )
 			{
 				refuse( 400, 'Mounted must be true or false' );
 			}
+			let was = await store.ReadProject( string_of( args.Project ) );
 			let project = await store.SetMounted( string_of( args.Project ), args.Mounted );
 			if ( !project )
 			{
 				refuse( 404, 'no such project' );
+			}
+			// Mounted as it was raises nothing.
+			if ( !was || ( was.Mounted === true ) !== ( project.Mounted === true ) )
+			{
+				tell( [ [ 'Project_Mounted', null, [ plugin_project( project ), project.Mounted === true, plugin_by( participant ) ] ] ], participant );
 			}
 			events.Send( { Kind: 'projects', Project: project.Id } );
 			return { Project: { Id: project.Id, Name: project.Name, Mounted: project.Mounted } };
@@ -2148,16 +2226,25 @@ function Operations( Context )
 			Name: { Type: 'string', Description: 'required unless Path holds a project' },
 			Path: { Type: 'string', Description: 'the project\'s folder' },
 		},
+		Events: [ 'Project_BeforeCreate', 'Project_Created' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
 			let name = name_of_body( body );
 			let path = ( typeof body.Path === 'string' ) ? body.Path.trim() : '';
+			if ( !name && !path )
+			{
+				refuse( 400, 'Name is required' );
+			}
+			// A folder that holds a project already is opened, and that is a project made here too: the same events.
+			let by = plugin_by( participant );
+			sent( await asked( 'Project_BeforeCreate', null, [ name || '', path, by ], participant ) );
 			if ( path )
 			{
 				let opened = await store.OpenProject( path );
 				if ( opened )
 				{
+					tell( [ [ 'Project_Created', null, [ plugin_project( opened ), by ] ] ], participant );
 					events.Send( { Project: opened.Id, Kind: 'project' } );
 					return Answer( 200, { Project: opened, Opened: true } );
 				}
@@ -2167,6 +2254,7 @@ function Operations( Context )
 				refuse( 400, 'Name is required' );
 			}
 			let project = await store.CreateProject( { Name: name, Path: path || undefined } );
+			tell( [ [ 'Project_Created', null, [ plugin_project( project ), by ] ] ], participant );
 			events.Send( { Project: project.Id, Kind: 'project' } );
 			return { Project: project };
 		},
@@ -2339,9 +2427,12 @@ function Operations( Context )
 		Parameters: {
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 		},
+		Events: [ 'Project_BeforeDelete', 'Project_Deleted' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Project );
+			let by = plugin_by( participant );
+			let deleted = null;
 			let result = await store.Queue( project_queue( id ), async function ()
 			{
 				let project = await store.ReadProject( id );
@@ -2357,10 +2448,17 @@ function Operations( Context )
 				{
 					return refused( 409, 'only an empty project is deleted: move or delete what it holds first' );
 				}
+				let stopped = await asked( 'Project_BeforeDelete', null, [ plugin_project( project ), by ], participant );
+				if ( stopped )
+				{
+					return stopped;
+				}
+				deleted = plugin_project( project );
 				await store.DeleteProject( id );
 				return { Deleted: id };
 			} );
 			sent( result );
+			tell( [ [ 'Project_Deleted', null, [ deleted, by ] ] ], participant );
 			events.Send( { Project: id, Kind: 'project' } );
 			return result;
 		},
@@ -2377,12 +2475,14 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 			Before: { Type: 'string', Description: 'the id of the project it goes just before' },
 		},
+		Events: [ 'Project_Moved' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
 			let id = string_of( body.Project );
 			let before = ( typeof body.Before === 'string' && body.Before ) ? body.Before : null;
-			if ( !await store.ReadProject( id ) )
+			let moved = await store.ReadProject( id );
+			if ( !moved )
 			{
 				refuse( 404, 'no such project' );
 			}
@@ -2391,6 +2491,7 @@ function Operations( Context )
 				refuse( 400, 'Before is not a project' );
 			}
 			await store.MoveProject( id, before );
+			tell( [ [ 'Project_Moved', null, [ plugin_project( moved ), plugin_by( participant ) ] ] ], participant );
 			events.Send( { Project: id, Kind: 'project' } );
 			return { Projects: await present_projects( await store.ListProjects(), participant ) };
 		},
@@ -2477,6 +2578,7 @@ function Operations( Context )
 			Preview: { Type: 'boolean' },
 			Into: { Type: 'object', Description: '{ Project, Parent? }: the project and folder the items go into' },
 		},
+		Events: [ 'Project_BeforeImport', 'Project_Imported' ],
 		Perform: async function ( participant, args )
 		{
 			if ( !may_port( participant ) )
@@ -2486,23 +2588,40 @@ function Operations( Context )
 			let body = args || {};
 			let options = { Mode: body.Mode, Preview: !!body.Preview, Into: body.Into };
 			let names = PARTICIPANTS.Speakers( settings ).map( function ( speaker ) { return speaker.Name; } );
-			let result = await PORT.Import( store, body.Export, options, {
+			let context = {
 				Participants: names,
 				ChangeProject: function ( id, change ) { return change_project( id, null, change ); },
-			} );
+			};
+			// The file is looked at first, with nothing written: what is wrong with it is said before any plugin is asked.
+			let looked = await PORT.Import( store, body.Export, { Mode: body.Mode, Preview: true, Into: body.Into }, context );
+			if ( looked.Problems )
+			{
+				refuse( 400, 'the file cannot be imported: ' + looked.Problems[ 0 ], { Problems: looked.Problems } );
+			}
+			if ( options.Preview )
+			{
+				return Answer( 200, { Preview: looked.Preview } );
+			}
+			// How it comes in: into a project, as a new one, or as a copy of or merged with the one that is here. A
+			// project that is here with no Mode is refused below, and no plugin is asked about it.
+			let by = plugin_by( participant );
+			let here = looked.Preview.Project || {};
+			let how = body.Into ? 'into' : ( here.Exists ? string_of( body.Mode ) : 'new' );
+			if ( how )
+			{
+				sent( await asked( 'Project_BeforeImport', null, [ text_of( here.Name ), how, by ], participant ) );
+			}
+			let result = await PORT.Import( store, body.Export, options, context );
 			if ( result.Problems )
 			{
 				refuse( 400, 'the file cannot be imported: ' + result.Problems[ 0 ], { Problems: result.Problems } );
-			}
-			if ( result.Preview )
-			{
-				return Answer( 200, { Preview: result.Preview } );
 			}
 			let report = result.Report;
 			for ( let id of report.Written )
 			{
 				changed( id, 'imported' );
 			}
+			tell( [ [ 'Project_Imported', null, [ plugin_project( report.Project ), by ] ] ], participant );
 			events.Send( { Project: report.Project.Id, Kind: 'project' } );
 			return { Report: report };
 		},
@@ -3827,8 +3946,28 @@ function Operations( Context )
 		{
 			refuse( 400, problems.join( '; ' ), { Problems: problems } );
 		}
+		// A new connection is asked about by its name and kind, a saved one by what changes in it (the names of the
+		// fields, never a Key); one saved as it is raises nothing.
+		let by = plugin_by( participant );
+		let changes = existing ? changed_fields( existing, filled, Object.keys( filled ) ).join( ', ' ) : '';
+		if ( !existing )
+		{
+			sent( await asked( 'Llm_BeforeCreate', null, [ filled.Name || '', filled.Kind || '', by ], participant ) );
+		}
+		else if ( changes )
+		{
+			sent( await asked( 'Llm_BeforeChange', null, [ plugin_llm( existing ), changes, by ], participant ) );
+		}
 		settings.Llms = kept;
 		await store.WriteSettings( settings );
+		if ( !existing )
+		{
+			tell( [ [ 'Llm_Created', null, [ plugin_llm( filled ), by ] ] ], participant );
+		}
+		else if ( changes )
+		{
+			tell( [ [ 'Llm_Changed', null, [ plugin_llm( filled ), by ] ] ], participant );
+		}
 		events.Send( { Kind: 'llms', Llm: filled.Id } );
 		return Answer( existing ? 200 : 201, { Llm: present_llm( filled, participant ) } );
 	}
@@ -3880,6 +4019,7 @@ function Operations( Context )
 			Name: { Type: 'string' },
 			Kind: { Type: 'string', Description: 'one of the kinds list_llms names' },
 		},
+		Events: [ 'Llm_BeforeCreate', 'Llm_Created' ],
 		Perform: async function ( participant, args )
 		{
 			manages_llms( participant );
@@ -3913,6 +4053,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the connection\'s id' },
 		},
+		Events: [ 'Llm_BeforeChange', 'Llm_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			manages_llms( participant );
@@ -3947,6 +4088,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the connection\'s id' },
 		},
+		Events: [ 'Llm_BeforeDelete', 'Llm_Deleted' ],
 		Perform: async function ( participant, args )
 		{
 			manages_llms( participant );
@@ -3956,8 +4098,11 @@ function Operations( Context )
 			{
 				refuse( 409, 'the connection "' + llm.Name + '" is running; stop it first' );
 			}
+			let by = plugin_by( participant );
+			sent( await asked( 'Llm_BeforeDelete', null, [ plugin_llm( llm ), by ], participant ) );
 			settings.Llms = settings.Llms.filter( function ( one ) { return one.Id !== llm.Id; } );
 			await store.WriteSettings( settings );
+			tell( [ [ 'Llm_Deleted', null, [ plugin_llm( llm ), by ] ] ], participant );
 			events.Send( { Kind: 'llms', Llm: llm.Id } );
 			return { Deleted: llm.Id };
 		},
@@ -4271,11 +4416,16 @@ function Operations( Context )
 			Display: { Type: 'string' },
 			Email: { Type: 'string' },
 		},
+		Events: [ 'User_BeforeCreate', 'User_Created' ],
 		Perform: async function ( participant, args )
 		{
 			needs_users();
 			let body = object_of( args );
 			let record = null;
+			// The account's own checks (a login that is taken, an email that is missing) are made as it is written,
+			// in Users.js: the before is asked ahead of them.
+			let by = plugin_by( participant );
+			sent( await asked( 'User_BeforeCreate', null, [ text_of( body.Login ).trim(), text_of( body.Type ), by ], participant ) );
 			try
 			{
 				record = users.Create( { Type: body.Type, Login: body.Login, Display: body.Display, Email: body.Email } );
@@ -4284,6 +4434,7 @@ function Operations( Context )
 			{
 				refuse( 400, error.message );
 			}
+			tell( [ [ 'User_Created', null, [ plugin_user( record ), by ] ] ], participant );
 			events.Send( { Kind: 'users' } );
 			return { User: users.Public( record, true ) };
 		},
@@ -4325,6 +4476,7 @@ function Operations( Context )
 			Email: { Type: 'string' },
 			Manager: { Type: 'boolean', Description: 'whether the user is a Manager; the Administrator sets it' },
 		},
+		Events: [ 'User_BeforeChange', 'User_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			needs_users();
@@ -4345,6 +4497,15 @@ function Operations( Context )
 				}
 				fields.Manager = body.Manager;
 			}
+			// What changes, by the names of the fields given that are not what the account has; none, and nothing is
+			// raised. As for a new account, the before is asked ahead of the account's own checks.
+			let by = plugin_by( participant );
+			let given = Object.keys( fields ).filter( function ( field ) { return fields[ field ] !== undefined; } );
+			let changes = changed_fields( record, fields, given ).join( ', ' );
+			if ( changes )
+			{
+				sent( await asked( 'User_BeforeChange', null, [ plugin_user( record ), changes, by ], participant ) );
+			}
 			let changed_record = null;
 			try
 			{
@@ -4353,6 +4514,10 @@ function Operations( Context )
 			catch ( error )
 			{
 				refuse( 400, error.message );
+			}
+			if ( changes )
+			{
+				tell( [ [ 'User_Changed', null, [ plugin_user( changed_record ), by ] ] ], participant );
 			}
 			events.Send( { Kind: 'users' } );
 			return { User: users.Public( changed_record, true ) };
@@ -4369,6 +4534,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the account\'s id' },
 		},
+		Events: [ 'User_BeforeDelete', 'User_Deleted' ],
 		Perform: async function ( participant, args )
 		{
 			needs_users();
@@ -4381,8 +4547,12 @@ function Operations( Context )
 			{
 				refuse( 403, 'the Administrator\'s and the Managers\' accounts are the Administrator\'s to delete' );
 			}
+			let by = plugin_by( participant );
+			let user = plugin_user( record );
+			sent( await asked( 'User_BeforeDelete', null, [ user, by ], participant ) );
 			await clear_roles( record.Id );
 			users.Delete( record.Id );
+			tell( [ [ 'User_Deleted', null, [ user, by ] ] ], participant );
 			events.Send( { Kind: 'users' } );
 			return { Deleted: record.Id };
 		},
@@ -4400,6 +4570,7 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the account\'s id' },
 			Name: { Type: 'string', Required: true, Description: 'the token\'s name, unique for the account' },
 		},
+		Events: [ 'Token_BeforeMint', 'Token_Minted' ],
 		Perform: async function ( participant, args )
 		{
 			needs_users();
@@ -4410,6 +4581,11 @@ function Operations( Context )
 			}
 			let name = text_of( object_of( args ).Name ).trim();
 			let value = null;
+			// A token's value is handed to no plugin: its account and its name are. The before is asked ahead of the
+			// account's own checks (a name that is taken).
+			let by = plugin_by( participant );
+			let user = plugin_user( record );
+			sent( await asked( 'Token_BeforeMint', null, [ user, name, by ], participant ) );
 			try
 			{
 				value = users.MintToken( record.Id, name );
@@ -4418,6 +4594,7 @@ function Operations( Context )
 			{
 				refuse( 400, error.message );
 			}
+			tell( [ [ 'Token_Minted', null, [ user, name, by ] ] ], participant );
 			return { Token: value, Name: name };
 		},
 	} );
@@ -4432,6 +4609,7 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the account\'s id' },
 			Name: { Type: 'string', Required: true, Description: 'the token\'s name' },
 		},
+		Events: [ 'Token_Revoked' ],
 		Perform: async function ( participant, args )
 		{
 			needs_users();
@@ -4445,6 +4623,7 @@ function Operations( Context )
 			{
 				refuse( 404, 'no token named ' + name );
 			}
+			tell( [ [ 'Token_Revoked', null, [ plugin_user( record ), name, plugin_by( participant ) ] ] ], participant );
 			return { Revoked: name };
 		},
 	} );

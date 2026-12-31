@@ -661,26 +661,27 @@ function Plugins( Options )
 	// model/Events.js). An event is answered by the procedure of its name, in every plugin that has one. Each event
 	// is handed { Project, Values, Cause }: the project it happened in, the values the procedure is called with, and
 	// who set it going. A before event answers the first refusal of a plugin; an after event runs the plugins. An
-	// event with no project is not heard yet. Names is the list of the events' names, which may still fill after
-	// this call: List shows the procedures a plugin has of them.
+	// event of what belongs to no project is handed no Project, and is heard by the machine's plugins alone. Names
+	// is the list of the events' names, which may still fill after this call: List shows the procedures a plugin
+	// has of them.
 	function Listen( Events, Names )
 	{
 		event_names = Array.isArray( Names ) ? Names : [];
 		Events.Before( '*', async function ( Handed, Name )
 		{
-			if ( !Handed || !Handed.Project )
+			if ( !Handed )
 			{
 				return null;
 			}
-			return await run_before( Name, moment_of( Name ), Handed.Project, Handed.Values, Handed.Cause );
+			return await run_before( Name, moment_of( Name ), Handed.Project || null, Handed.Values, Handed.Cause );
 		} );
 		Events.On( '*', async function ( Handed, Name )
 		{
-			if ( !Handed || !Handed.Project )
+			if ( !Handed )
 			{
 				return;
 			}
-			await run_after( Name, moment_of( Name ), Handed.Project, Handed.Values, Handed.Cause );
+			await run_after( Name, moment_of( Name ), Handed.Project || null, Handed.Values, Handed.Cause );
 		} );
 	}
 

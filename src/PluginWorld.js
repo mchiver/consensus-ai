@@ -7,7 +7,7 @@
 // (plugin_plan and plugin_thread of Operations.js); the members listed here are theirs, and a test holds the two
 // together.
 //
-//   Types() -> { PlanInfo, ThreadInfo, ProjectInfo, PlaceInfo, ReplyInfo, PersonalityInfo, FolderInfo, RunInfo }: for each type a test of a value, as the engine's Runtime
+//   Types() -> { PlanInfo, ThreadInfo, ProjectInfo, PlaceInfo, ReplyInfo, PersonalityInfo, FolderInfo, RunInfo, UserInfo, LlmInfo }: for each type a test of a value, as the engine's Runtime
 //              takes them (its option types)
 //   World( { Reach } ) -> { globals, types }: the definitions as the engine's Studio takes them. Reach: whether the
 //              scripts are handed Files, Programs and Web; without it the three are left out.
@@ -94,6 +94,22 @@ const RUN_MEMBERS = [
 	{ name: 'Project', kind: 'property', type: 'ProjectInfo', readOnly: true, description: 'The run\'s project.' },
 ];
 
+const USER_MEMBERS = [
+	text( 'Id', 'The account\'s id.' ),
+	text( 'Login', 'The account\'s login.' ),
+	text( 'Display', 'The name the account is shown under.' ),
+	text( 'Type', 'owner, user or service.' ),
+	flag( 'Manager', 'Whether the account is a Manager.' ),
+];
+
+const LLM_MEMBERS = [
+	text( 'Id', 'The connection\'s id.' ),
+	text( 'Name', 'The connection\'s name.' ),
+	text( 'Kind', 'The kind of service it reaches.' ),
+	text( 'Model', 'The model it asks for.' ),
+	text( 'Url', 'The address of the service.' ),
+];
+
 const THREAD_MEMBERS = [
 	text( 'Id', 'The thread\'s id.' ),
 	text( 'Status', 'contested or resolved.' ),
@@ -167,11 +183,13 @@ function Types()
 		PlanInfo: function ( Value ) { return has_members( Value, PLAN_MEMBERS ); },
 		ThreadInfo: function ( Value ) { return has_members( Value, THREAD_MEMBERS ); },
 		ProjectInfo: function ( Value ) { return has_members( Value, PROJECT_MEMBERS ) && !( 'State' in Value ) && !( 'Status' in Value ) && !( 'Kind' in Value ) && !( 'Items' in Value ); },
-		PlaceInfo: function ( Value ) { return has_members( Value, PLACE_MEMBERS ) && !( 'Title' in Value ); },
+		PlaceInfo: function ( Value ) { return has_members( Value, PLACE_MEMBERS ) && !( 'Title' in Value ) && !( 'Model' in Value ); },
 		ReplyInfo: function ( Value ) { return has_members( Value, REPLY_MEMBERS ) && !( 'Status' in Value ); },
 		PersonalityInfo: function ( Value ) { return has_members( Value, PERSONALITY_MEMBERS ) && !( 'Id' in Value ); },
 		FolderInfo: function ( Value ) { return has_members( Value, FOLDER_MEMBERS ) && !( 'Title' in Value ); },
 		RunInfo: function ( Value ) { return has_members( Value, RUN_MEMBERS ); },
+		UserInfo: function ( Value ) { return has_members( Value, USER_MEMBERS ); },
+		LlmInfo: function ( Value ) { return has_members( Value, LLM_MEMBERS ); },
 	};
 }
 
@@ -188,6 +206,8 @@ function World( Options )
 		{ name: 'PersonalityInfo', description: 'A plan\'s Personality as it is about to be.', members: PERSONALITY_MEMBERS },
 		{ name: 'FolderInfo', description: 'A folder of a project\'s tree, as a plugin\'s procedure is handed it.', members: FOLDER_MEMBERS },
 		{ name: 'RunInfo', description: 'A run of an LLM connection, as a plugin\'s procedure is handed it.', members: RUN_MEMBERS },
+		{ name: 'UserInfo', description: 'An account of this server, as a plugin\'s procedure is handed it.', members: USER_MEMBERS },
+		{ name: 'LlmInfo', description: 'An LLM connection, as a plugin\'s procedure is handed it; never its Key.', members: LLM_MEMBERS },
 	];
 	let world = { globals: [], types: types };
 	if ( reach )
