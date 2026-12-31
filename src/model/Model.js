@@ -1,0 +1,500 @@
+'use strict';
+
+// Model - the object model of Consensus (plan Consensus Object Model; plan The Model's Objects, Step 1). It is made
+// once, from the store, the settings and the rest of what Consensus runs over, and it knows nothing of what is
+// above it: no HTTP, no page, no script. It owns the model's events (Events.js). An application reaches the objects
+// through a session, which acts as one participant.
+//
+//   Model( { Store, Settings, Users?, Git?, Runs?, Changed? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Shared }
+//     Changed( PlanId, Kind, ThreadId? )   the application is told that something of a plan changed (the page's stream)
+//
+//   As( Participant ) -> a session, frozen:
+//     Participant                  the one it acts as, as the application made it (Participants.js)
+//     May( Action, Project )       async: whether the participant may do an action of Roles.js in that project
+//                                  (a project as the store reads it, or nothing where there is none); refuses when not
+//     Plan( Id )                   async: a Plan (Plan.js); refuses when there is none, or the participant may not read it
+//     Waiting()                    async: the threads that wait on the participant, a collection (Thread.js)
+//
+//   Check( Account, Action, Find, Missing? )   async: who may, by role (plan User Management, Step 3), in the one place
+//     it is asked. The owner account of a Local server passes; anyone else is checked against the action and their
+//     role in the project Find() answers (asked only when the action is a project's). The server's own actions are
+//     the Administrator's and the Managers'. Answers { Role, ProjectId }, or refuses; the account carries the role
+//     found as ProjectRole, for the rules (Rules.js). Missing is the sentence when Find() answers nothing.
+//   Events                         the model's events (Events.js)
+//   Names                          the names of the events that may be raised; a name not among them is a mistake
+//   Ask( Name, Project, Values, Participant )   async: the before event; answers the listener's refusal
+//                                  ({ Sentence, Plugin? }), or null
+//   Tell( After, Participant )     the after events, in order, each [ Name, Project, Values ]; nothing waits
+//   Threads, Plans                 what the faces need of each object: View and the rest (Thread.js, Plan.js)
+//   Shared                         what the operations that are not moved yet still use of the model, until their step
+
+const RULES = require( '../Rules.js' );
+const ANCHORS = require( '../Anchors.js' );
+const PARTICIPANTS = require( '../Participants.js' );
+const TREE = require( '../Tree.js' );
+const ROLES = require( '../Roles.js' );
+const INTERACTION = require( '../Interaction.js' );
+const MODEL_EVENTS = require( './Events.js' );
+const REFUSAL = require( './Refusal.js' );
+const THREAD = require( './Thread.js' );
+const PLAN = require( './Plan.js' );
+
+const refuse = REFUSAL.Refuse;
+
+
+function Model( Context )
+{
+	let context = Context || {};
+	let store = context.Store;
+	let settings = context.Settings;
+	let users = context.Users || null;
+	let changed_port = ( typeof context.Changed === 'function' ) ? context.Changed : null;
+	let model_events = MODEL_EVENTS.Events();
+	let event_names = [];
+
+
+	//-----------------------------------------------------------------
+	// Small things
+
+	function now()
+	{
+		return new Date().toISOString();
+	}
+
+
+	function text_of( value )
+	{
+		return ( typeof value === 'string' ) ? value : '';
+	}
+
+
+	// A Document is edited and kept like a Plan, but has no threads and no state.
+	function is_document( plan )
+	{
+		return plan.Kind === 'document' || plan.Kind === 'context';
+	}
+
+
+	function changed( plan_id, kind, thread_id )
+	{
+		if ( changed_port )
+		{
+			changed_port( plan_id, kind, thread_id );
+		}
+	}
+
+
+	//-----------------------------------------------------------------
+	// Who may, by role
+
+	async function Check( Account, Action, Find, Missing )
+	{
+		if ( Account.Role === 'owner' )
+		{
+			Account.ProjectRole = 'Owners';
+			return { Role: 'Owners', ProjectId: null };
+		}
+		if ( Action === 'open' || Action === 'list' || Action === 'self' )
+		{
+			return { Role: null, ProjectId: null };
+		}
+		let manages = !!( Account.Admin || Account.Manager );
+		if ( Action === 'admin' )
+		{
+			if ( manages )
+			{
+				return { Role: null, ProjectId: null };
+			}
+			refuse( 403, 'the Administrator\'s and the Managers\'' );
+		}
+		let project = await Find();
+		if ( !project )
+		{
+			refuse( 404, Missing || 'no such project' );
+		}
+		// An unmounted project (plan Rearchitecturation, Step 5) is the Administrator's and the Managers' alone: to
+		// anyone else it is not there.
+		if ( project.Mounted !== true && !manages )
+		{
+			refuse( 404, 'no such project' );
+		}
+		let role = ROLES.RoleOf( project, Account.Id );
+		if ( ( Action === 'roles' || Action === 'settings' ) && manages )
+		{
+			return { Role: role, ProjectId: null };
+		}
+		if ( !role || !ROLES.Allows( role, Action ) )
+		{
+			refuse( 403, ROLES.Reason( role, Action ) );
+		}
+		Account.ProjectRole = role;
+		return { Role: role, ProjectId: project.Id };
+	}
+
+
+	// Management (plan The Server, Step 2): the owner, the Administrator and the Managers.
+	function may_manage( account )
+	{
+		return !!account && ( account.Role === 'owner' || account.Admin === true || account.Manager === true );
+	}
+
+
+	// The projects an account sees: every one for the Administrator; for anyone else the mounted ones (plan
+	// Rearchitecturation, Step 5: the registry entry's switch) they hold a role in.
+	async function visible_projects( account )
+	{
+		let projects = await store.ListProjects();
+		if ( may_manage( account ) )
+		{
+			return projects;
+		}
+		return projects.filter( function ( project ) { return project.Mounted === true && !!ROLES.RoleOf( project, account.Id ); } );
+	}
+
+
+	// The ids of the plans in the projects an account sees; null when every plan.
+	async function visible_plan_ids( account )
+	{
+		if ( may_manage( account ) )
+		{
+			return null;
+		}
+		let ids = new Set();
+		for ( let project of await visible_projects( account ) )
+		{
+			for ( let id of TREE.ItemIds( project.Items || [] ).concat( TREE.ItemIds( project.Archive || [] ) ) )
+			{
+				ids.add( id );
+			}
+			if ( project.Context )
+			{
+				ids.add( project.Context );
+			}
+		}
+		return ids;
+	}
+
+
+	//-----------------------------------------------------------------
+	// The speakers the rules run over (Participants.SeenSpeakers): the owner, one per LLM connection, the Owners of the
+	// plan's project (plan Multiuser), and everyone seen in the threads given.
+
+	async function speakers( plan_id, threads, account )
+	{
+		return PARTICIPANTS.SeenSpeakers( settings, threads || [], account || null, await owners_of( plan_id ) );
+	}
+
+
+	// The accounts in the Owners folder of the project holding a plan, each { Name, Display }; none without a registry.
+	async function owners_of( plan_id )
+	{
+		let project = plan_id ? await store.ProjectOf( plan_id ) : null;
+		if ( !project || !users )
+		{
+			return [];
+		}
+		let owners = [];
+		for ( let id of ROLES.Clean( project.Roles ).Owners )
+		{
+			let record = users.Get( id );
+			if ( record )
+			{
+				owners.push( { Name: record.Login, Display: record.Display || record.Login } );
+			}
+		}
+		return owners;
+	}
+
+
+	// The people a thread waits on: the names of its turn that are no LLM speaker.
+	function persons_waited( thread, participants )
+	{
+		let turn = RULES.Turn( thread, participants );
+		return participants.filter( function ( one ) { return one.Role !== 'llm' && turn.includes( one.Name ); } ).map( function ( one ) { return one.Name; } );
+	}
+
+
+	// A plan's record as the API answers it: with its Tally and its StateLine, for the account asking.
+	async function summarize( plan, threads, account )
+	{
+		let tally = RULES.Tally( plan, threads, await speakers( plan.Id, threads, account ) );
+		let line = is_document( plan ) ? 'a document' : RULES.StateLine( tally, account.Speaker );
+		return Object.assign( {}, plan, { Tally: tally, StateLine: line } );
+	}
+
+
+	//-----------------------------------------------------------------
+	// Anchors
+
+	// After any text change: every anchor is re-found. A context match moves the anchor to the new words.
+	function refind( threads, text )
+	{
+		let plain = ANCHORS.PlainText( text );
+		for ( let thread of threads )
+		{
+			if ( !thread.Anchor )
+			{
+				continue;
+			}
+			let found = ANCHORS.Find( plain, thread.Anchor );
+			if ( !found )
+			{
+				thread.Detached = true;
+				continue;
+			}
+			thread.Detached = false;
+			if ( found.Method === 'context' )
+			{
+				thread.Anchor = ANCHORS.Make( plain, found.Start, found.End );
+			}
+		}
+	}
+
+
+	// An anchor as it was handed: at least Text, found in the current text. Returns the stored anchor or null.
+	function place_anchor( anchor, text )
+	{
+		if ( !anchor || !anchor.Text )
+		{
+			return null;
+		}
+		let plain = ANCHORS.PlainText( text );
+		let found = ANCHORS.Find( plain, { Text: anchor.Text, Prefix: text_of( anchor.Prefix ), Suffix: text_of( anchor.Suffix ) } );
+		if ( !found || found.Method !== 'exact' )
+		{
+			return null;
+		}
+		return ANCHORS.Make( plain, found.Start, found.End );
+	}
+
+
+	//-----------------------------------------------------------------
+	// What an event is handed (plan The Model's Events): each thing as a listener reads it, last the one who did it.
+
+	// A plan: what it is, its count of threads by status, and its project.
+	function handed_plan( plan, threads, project )
+	{
+		let tally = RULES.Tally( plan, threads || [], [] );
+		let personality = INTERACTION.FilledPersonality( plan.Personality );
+		return {
+			Id: plan.Id,
+			Title: plan.Title,
+			State: plan.State || '',
+			Revision: plan.Revision || 0,
+			Created: plan.Created || '',
+			Updated: plan.Updated || '',
+			Threads: tally.Total,
+			Contested: tally.Contested,
+			Reopened: tally.Reopened,
+			Resolved: tally.Resolved,
+			Applied: tally.Applied,
+			Detached: tally.Detached,
+			Kind: is_document( plan ) ? 'document' : 'plan',
+			Discretion: personality.Discretion,
+			Pushback: personality.Pushback,
+			Project: handed_project( project ),
+		};
+	}
+
+
+	function handed_project( project )
+	{
+		return { Id: project ? project.Id : '', Name: project ? project.Name : '' };
+	}
+
+
+	function handed_reply( reply )
+	{
+		return { Id: reply.Id || '', By: RULES.SpeakerOf( reply ) || '', At: reply.At || '', Text: text_of( reply.Text ), Objection: reply.Objection === true };
+	}
+
+
+	// A thread: its status, the passage it is on, who opened it and who spoke last.
+	function handed_thread( thread )
+	{
+		let replies = thread.Replies || [];
+		let first = replies[ 0 ] || {};
+		let last = replies[ replies.length - 1 ] || {};
+		return {
+			Id: thread.Id,
+			Status: thread.Status,
+			Reopened: !!thread.Reopened,
+			Detached: !!thread.Detached,
+			Anchor: thread.Anchor ? text_of( thread.Anchor.Text ) : '',
+			Created: thread.Created || '',
+			By: RULES.SpeakerOf( first ) || '',
+			Text: text_of( first.Text ),
+			Replies: replies.length,
+			LastBy: RULES.SpeakerOf( last ) || '',
+			LastText: text_of( last.Text ),
+		};
+	}
+
+
+	// Who did it, as a listener is told: the speaker.
+	function by_of( participant )
+	{
+		return participant.Speaker || participant.Name || '';
+	}
+
+
+	// Who set an event going, for a question a plugin may come to ask: the speaker, and whether it is an agent.
+	function cause_of( participant )
+	{
+		return { By: participant ? by_of( participant ) : '', Agent: !!( participant && participant.Service ) };
+	}
+
+
+	// What an event is handed: the project it happens in (null for what belongs to no project), the values a
+	// listener's procedure is called with, and who set it going.
+	function handed_of( project, values, participant )
+	{
+		return { Project: project, Values: values, Cause: cause_of( participant ) };
+	}
+
+
+	// The after events of a thread that came to wait on people: one for each person.
+	function waiting_events( project, plan, thread, came )
+	{
+		return came.map( function ( person ) { return [ 'Thread_WaitingOnPerson', project, [ plan, thread, person ] ]; } );
+	}
+
+
+	//-----------------------------------------------------------------
+	// Raising the events
+
+	function known_event( name )
+	{
+		if ( !event_names.includes( name ) )
+		{
+			throw new Error( 'the event ' + name + ' is raised and no operation names it in its Events' );
+		}
+	}
+
+
+	// Before an act: its before event is asked, once what was handed is checked and before anything is written.
+	async function Ask( Name, Project, Values, Participant )
+	{
+		known_event( Name );
+		return await model_events.Ask( Name, handed_of( Project, Values, Participant ) );
+	}
+
+
+	// The same for a member of the model: a listener's refusal is thrown, 409 with its sentence.
+	async function ask_or_refuse( name, project, values, participant )
+	{
+		let stopped = await Ask( name, project, values, participant );
+		if ( stopped )
+		{
+			refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+		}
+	}
+
+
+	// After an act: its after events are told, in the order given. Nothing waits for the listeners.
+	function Tell( After, Participant )
+	{
+		for ( let event of After )
+		{
+			known_event( event[ 0 ] );
+			model_events.Tell( event[ 0 ], handed_of( event[ 1 ], event[ 2 ], Participant ) );
+		}
+	}
+
+
+	//-----------------------------------------------------------------
+	// The objects, and what each is given of the model
+
+	let core = {
+		Store: store,
+		Git: context.Git || null,
+		Runs: context.Runs || null,
+		Now: now,
+		TextOf: text_of,
+		IsDocument: is_document,
+		By: by_of,
+		Speakers: speakers,
+		PersonsWaited: persons_waited,
+		Summarize: summarize,
+		VisiblePlanIds: visible_plan_ids,
+		PlaceAnchor: place_anchor,
+		Refind: refind,
+		HandedPlan: handed_plan,
+		HandedThread: handed_thread,
+		HandedReply: handed_reply,
+		WaitingEvents: waiting_events,
+		Ask: ask_or_refuse,
+		Tell: Tell,
+		Changed: changed,
+		Threads: null,
+		Plans: null,
+	};
+	core.Plans = PLAN.Plans( core );
+	core.Threads = THREAD.Threads( core );
+
+
+	//-----------------------------------------------------------------
+	// A session
+
+	function As( Participant )
+	{
+		let session = {
+			Participant: Participant,
+			May: async function ( Action, Project )
+			{
+				return await Check( Participant, Action, async function () { return Project || null; } );
+			},
+			Plan: async function ( Id )
+			{
+				let id = ( Id === undefined || Id === null ) ? '' : String( Id );
+				let project = await store.ProjectOf( id );
+				await session.May( 'read', project );
+				let read = await store.ReadPlan( id );
+				if ( !read )
+				{
+					refuse( 404, 'no such plan' );
+				}
+				return core.Plans.Make( session, read.Plan, read.Threads, read.Text, project );
+			},
+			Waiting: async function ()
+			{
+				return await core.Threads.Waiting( session );
+			},
+		};
+		return Object.freeze( session );
+	}
+
+
+	return {
+		As: As,
+		Check: Check,
+		Events: model_events,
+		Names: event_names,
+		Ask: Ask,
+		Tell: Tell,
+		Threads: core.Threads,
+		Plans: core.Plans,
+		Shared: {
+			Now: now,
+			TextOf: text_of,
+			IsDocument: is_document,
+			MayManage: may_manage,
+			VisibleProjects: visible_projects,
+			VisiblePlanIds: visible_plan_ids,
+			Speakers: speakers,
+			Summarize: summarize,
+			Refind: refind,
+			PlaceAnchor: place_anchor,
+			HandedPlan: handed_plan,
+			HandedProject: handed_project,
+			HandedThread: handed_thread,
+			By: by_of,
+			HandedOf: handed_of,
+		},
+	};
+}
+
+
+module.exports = {
+	Model: Model,
+};

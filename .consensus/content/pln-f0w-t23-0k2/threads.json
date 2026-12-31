@@ -1,1 +1,274 @@
-[]
+[
+	{
+		"Id": "thr-8lq-azs-2td",
+		"Anchor": {
+			"Text": "the rule of who may is checked in the member, not in the face",
+			"Prefix": "ugh it act as that participant: ",
+			"Suffix": ". The participant is the one the"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:56:44.703Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:59:55.547Z",
+			"Revision": 3,
+			"RevisionId": "rev-5je-hc7-cgd",
+			"Outcome": "The check of who may, by role, moves into the model with each object, and is made in one place there."
+		},
+		"Created": "2026-12-31T20:43:26.465Z",
+		"Replies": [
+			{
+				"Id": "rep-prm-xek-c1r",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:43:26.465Z",
+				"Text": "**Should the check of who may, by role, move into the model in this plan?**\n\n- **Yes, with each object (my recommendation).** When the Thread is built, its members check the role, and the three faces stop checking for those eight operations.\n- **No, the faces keep it.** The objects move, the check stays where it is, and it moves in a plan of its own later.\n\nThis decides whether the model can be trusted by itself. It is the one part of this plan that touches who can do what.\n\n- **Today:** the API checks a request against a table of routes before the operation runs. The MCP server and a run's tools call the same check. The operation itself checks nothing of roles.\n- **Moved:** a member asks the session whether its participant may do this act in this project, from the same table. A program written against the model is then held to the same rules as the page.\n- **The risk of moving:** a check that is dropped by mistake lets someone do what they may not. The tests of roles go through the API and stay as they are, so a dropped check fails them.\n- **The cost of not moving:** the plan's promise, that every interaction resolves to a member, holds for everything but the roles.\n\nI would change my mind if you want the plan to carry no risk to who may do what until the objects are all in place."
+			},
+			{
+				"Id": "rep-pcx-gw7-kuf",
+				"By": "andre@cube12",
+				"At": "2026-12-31T20:56:44.703Z",
+				"Text": "Correct. Authorization should be centralized."
+			}
+		]
+	},
+	{
+		"Id": "thr-3fq-gzk-q7v",
+		"Anchor": {
+			"Text": "Every object has one structure, and a member answers objects, never loose values.",
+			"Prefix": "at checks. Objects all the way. ",
+			"Suffix": " Its members are the ones Consen"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:59:12.857Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:59:55.604Z",
+			"Revision": 4,
+			"RevisionId": "rev-xg5-nps-rjq",
+			"Outcome": "Objects all the way: a member answers objects of the model, and a face turns an object into what the API answers."
+		},
+		"Created": "2026-12-31T20:43:26.476Z",
+		"Replies": [
+			{
+				"Id": "rep-4n9-x79-ka2",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:43:26.476Z",
+				"Text": "**Should a member of the model answer plain values, as the operations do today?**\n\n- **Plain values (my recommendation).** `Session.Thread( PlanId, ThreadId ).Reply( Text )` answers what the operation `reply` answers today. The objects with properties that a script sets (`plan.State = \"Finished\"`) are a layer the BASIC host puts over these members later.\n- **Objects all the way.** A member answers a Thread object with properties, and a face turns it into what the API answers.\n\nThis decides how much is written in this plan, and where the Office way of writing lives.\n\n- **Plain values** keep each step a move of code that exists: the answer is the same thing before and after, so the tests that hold the faces still prove it.\n- **Objects all the way** means every answer is written twice in this plan, once as an object and once turned back, and the tests cannot tell whether the object is right, only whether the turning back is.\n\nI would change my mind if you want a JavaScript program to read `thread.Status` and set `plan.State` as a script does, and not only BASIC."
+			},
+			{
+				"Id": "rep-oq0-a21-77f",
+				"By": "andre@cube12",
+				"At": "2026-12-31T20:59:12.857Z",
+				"Text": "Objects all the way. A consistent structure is resilient and offers potential for growth."
+			}
+		]
+	},
+	{
+		"Id": "thr-5ic-vp0-bn0",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:11:05.632Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:11:54.726Z",
+			"Revision": 9,
+			"RevisionId": "rev-m1y-qll-w4j",
+			"Outcome": "Step 1 accepted: the Thread is an object of the model, its eight operations are faces over it, and the check of roles is the model's. Six steps remain; the plan stays Working."
+		},
+		"Created": "2026-12-31T21:32:57.223Z",
+		"Replies": [
+			{
+				"Id": "rep-08w-ure-59f",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T21:32:57.223Z",
+				"Text": "**Build log: Step 1, the Thread.**\n\nThe plan has seven steps, one object each. This log is for Step 1 alone; the plan stays Working after it.\n\n**What was built**\n\n- **The model,** `src/model/Model.js`: made once from the store and the settings. It owns the model's events, answers a session with `Model.As( Participant )`, and holds the one check of roles.\n- **The Thread,** `src/model/Thread.js`: an object with its properties and its acts (`Reply`, `Resolve`, `Apply`, `MoveTo`, `Delete`), its replies, the collection of a plan's threads (`Add`, `Where`), and the threads that wait on someone.\n- **Eight operations are faces:** thread, reply, resolve, apply, reanchor, delete_thread, list_threads, waiting. Each finds the object through a session, calls the member, and turns what it answers into what the API answers.\n- **The check of roles is the model's.** The members of a thread ask the session who may. The API, the MCP server and a run's tools no longer check these eight operations; for every other operation they still ask, and what they ask is now the model's check.\n- `src/Operations.js` went from 4,848 lines to 4,127.\n\n**Where it is not plain**\n\n- **An object is frozen.** Setting a property fails. An act answers a new object, and the one held before still says what it said.\n- **A thread answered by an act carries its plan as it then is,** which is how `apply` answers the plan too.\n- **A run that reads only** is still refused a write by the run's own face, before the model is asked. That rule is about the run and not about a role.\n- **Whom a thread waits on depends on how it was asked for,** as it does today: a thread read alone is weighed against the speakers seen in it, one read in a list against the speakers seen in the list. I kept this to the letter and did not mend it.\n\n**How it was checked**\n\n- `test/ModelThread.test.js`, new, 8 tests over a store with no server: each act with the object it answers and what is kept; the collection; every refusal with its sentence; each act from an Owner, a Member, a Service account, a Watcher and someone with no role; the events asked and told, and a listener that refuses; and writes that arrive together.\n- **The faces held still:** every test file that needs no browser passes with no test changed, 321 of 321 (313 before, and the 8 new).\n- **The roles held still:** I took the check out of the session for one run. A test of the API failed, as it should. The check is back.\n- In a browser: the three plugin page tests pass, 9 of 9. The full `Ui` file passed 49 of 49 on its second run; on its first, the task buttons test failed again on a \"Saved.\" that came late, with the five after it. That is the failure Step 4 of The Model's Events reported, which also fails on the code from before that plan.\n- Not run: the desktop tests and the smoke.\n\n**Departures**\n\n- At \"src/model/Model.js and src/model/Thread.js.\": three small files more.\n- At \"The page's stream becomes a listener of the model's events\": it does not yet.\n- At \"What it answers does not change by a letter.\": which refusal is answered when two things are wrong at once.\n- At \"and no answer changes\": a plugin's refusal of a reply now names the plugin.\n- At \"under those names\": three members the object model does not list.\n\n**Structure**\n\n- New: `Model.js` 500 lines, `Thread.js` 725, `Plan.js` 71, `Collection.js` 78, `Refusal.js` 40. `Operations.js` 4,848 to 4,127; `Api.js` 494 to 467.\n- Written more than once: the five acts of a thread each have the same frame (ask who may, enter the plan's queue, read, find the thread, ask the event, write, tell). What a thread is, is read from its record twice, once for the object and once for what an event is handed.\n- Could be cut out: what an event is handed, now 100 lines of `Model.js`, into a file of its own before the next objects add theirs. The frame of an act, once the Plan has shown whether it is the same there.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- Nothing changes in the window. Opening, replying to, resolving and applying a thread there goes through the new object once the Sidecar is started again.\n- `src/model/Thread.js`, its header: whether this is the object you meant."
+			}
+		]
+	},
+	{
+		"Id": "thr-9em-bnu-iat",
+		"Anchor": {
+			"Text": "with three small files they need",
+			"Prefix": "del.js and src/model/Thread.js, ",
+			"Suffix": ": Collection.js (what every coll"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:09:00.215Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:11:54.686Z",
+			"Revision": 8,
+			"RevisionId": "rev-8sk-cb4-wuw",
+			"Outcome": "Step 1 has three small files more: Collection.js, Refusal.js, and a Plan.js that holds only what a thread needs."
+		},
+		"Created": "2026-12-31T21:32:57.272Z",
+		"Replies": [
+			{
+				"Id": "rep-evl-w36-epu",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T21:32:57.272Z",
+				"Text": "**Departure: three small files more.**\n\n- **The plan says:** Step 1 is `Model.js` and `Thread.js`.\n- **What was built:** those two, and three more.\n  - `Collection.js`: what every collection answers to (`Count`, `Item`, `Exists`, each in turn), written once for all objects.\n  - `Refusal.js`: what a member throws. It was inside `Operations.js`, and the model may not reach in there.\n  - `Plan.js`: of the Plan, only what a thread needs. A thread is reached from its plan and answers its plan, so there had to be one. It has the plan's Id, Title, Kind, State and Revision, and its threads; everything else comes in the Plan's step.\n- **Why:** each is needed by the Thread and belongs to more than the Thread.\n\n**The passage should read:** \"`src/model/Model.js` and `src/model/Thread.js`, with three small files they need: `Collection.js` (what every collection answers to), `Refusal.js` (what a member throws), and `Plan.js`, which holds of the Plan only what a thread needs until the Plan's own step.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-jd6-ude-8b3",
+		"Anchor": {
+			"Text": "The page's stream is told by the model through one function the application gives it.",
+			"Prefix": "nsus has, run whole, unchanged. ",
+			"Suffix": " It becomes a listener of the mo"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:08:43.871Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:11:54.659Z",
+			"Revision": 7,
+			"RevisionId": "rev-u3p-fs2-tml",
+			"Outcome": "The page's stream is told by the model through one function the application gives it, until a listener can be told without waiting behind another."
+		},
+		"Created": "2026-12-31T21:32:57.291Z",
+		"Replies": [
+			{
+				"Id": "rep-sbg-vz0-n5n",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T21:32:57.291Z",
+				"Text": "**Departure: the page's stream is not yet a listener of the model's events.**\n\n- **The plan says:** the page's stream becomes a listener of the model's events in the step of the object it tells of.\n- **What was built:** the model tells the application through one function it is given (`Changed`), which sends what the page's stream sent before. The model knows nothing of the stream itself.\n- **Why:** three things stand in the way, and each is a decision.\n  - **The page would wait behind a plugin.** After events are told one after another. A plugin's procedure that waits on your answer to its question would hold every later event, so the page would not show a reply until you had answered a question it had not shown you.\n  - **One act is one message to the page, and can be two events.** A reply that resolves tells the page \"resolved\" once; as events it is a reply and a resolve.\n  - **The commit of a build log is told to the page and is no event.**\n- **What it would take:** each listener told in its own line, so that a slow one holds nobody else; and an event for the commit. Both are small, and both change `Events.js`, which The Model's Events finished.\n\n**The passage should read:** \"The page's stream is told by the model through one function the application gives it. It becomes a listener of the model's events when a listener can be told without waiting behind another; that is settled before the Plan's step.\"\n\nIf you would have me build the two things now, say so here and I do it in this step."
+			}
+		]
+	},
+	{
+		"Id": "thr-cu6-sux-5ne",
+		"Anchor": {
+			"Text": "what is not there is said first",
+			"Prefix": "t is wrong in two ways at once: ",
+			"Suffix": ". The steps One object a step, i"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:05:40.194Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:11:54.633Z",
+			"Revision": 6,
+			"RevisionId": "rev-ufe-810-u0l",
+			"Outcome": "When a request is wrong in two ways at once, what is not there is said first; every other answer is as it was."
+		},
+		"Created": "2026-12-31T21:32:57.308Z",
+		"Replies": [
+			{
+				"Id": "rep-8dr-xwc-ym6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T21:32:57.308Z",
+				"Text": "**Departure: which refusal is answered when two things are wrong at once.**\n\n- **The plan says:** what it answers does not change by a letter.\n- **What was built:** every answer and every refusal is as it was, for a request that is wrong in one way. For a request that is wrong in two ways at once, the other refusal may now be the one answered:\n  - a reply with no text to a thread that is not there: was \"Text is required\", is \"no such thread\";\n  - a Watcher who replies to a thread that is not there: was \"a Watcher reads only\", is \"no such thread\";\n  - an apply with no outcome on a thread that is not there: was \"Outcome is required\", is \"no such thread\".\n- **Why:** an object is read before its member is called, so what is not there is found first. Before, the role was checked first, then the words, then the thread.\n- **What it costs:** nothing that a test of Consensus holds, and nothing a person sees in the window, which does not ask for a thread that is not there.\n\n**The passage should read:** \"What it answers does not change by a letter, save which of two refusals is answered when a request is wrong in two ways at once: what is not there is said first.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-oi8-gsi-u9t",
+		"Anchor": {
+			"Text": "and no answer changes",
+			"Prefix": " added or removed in this plan, ",
+			"Suffix": ". A member refuses with the numb"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:11:01.866Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:11:54.710Z",
+			"Revision": 9,
+			"RevisionId": "rev-m1y-qll-w4j",
+			"Outcome": "A plugin's refusal of a reply names the plugin, as its refusal of every other act does."
+		},
+		"Created": "2026-12-31T21:32:57.327Z",
+		"Replies": [
+			{
+				"Id": "rep-gao-qis-kdh",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T21:32:57.327Z",
+				"Text": "**Departure: a plugin's refusal of a reply now names the plugin.**\n\n- **The plan says:** no answer changes.\n- **What was built:** when a plugin refuses an act, the answer carries the plugin's name beside the sentence (`Plugin`). The operation `reply` alone left the name out; every other operation had it. Now `reply` has it too.\n- **Why:** the member refuses one way for every act. Keeping the gap would have meant writing it in on purpose.\n\n**The passage should read:** \"and no answer changes, but for one that was missing a field: a plugin's refusal of a reply names the plugin, as its refusal of every other act does.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-c73-wyb-g7b",
+		"Anchor": {
+			"Text": "under those names",
+			"Prefix": "onsensus Object Model gives it, ",
+			"Suffix": ": a Thread has Id, Status, By, T"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:04:42.181Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:11:54.611Z",
+			"Revision": 5,
+			"RevisionId": "rev-nb9-o18-499",
+			"Outcome": "A Thread has three members the object model does not list: Did, Reopened, and Where( Status ) on its collection."
+		},
+		"Created": "2026-12-31T21:32:57.341Z",
+		"Replies": [
+			{
+				"Id": "rep-xle-o5t-ix5",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T21:32:57.341Z",
+				"Text": "**Departure: three members the object model does not list.**\n\n- **The plan says:** an object's members are the ones Consensus Object Model gives it, under those names.\n- **What was built:** those, and three more.\n  - **`Thread.Did`:** the words for what the act that answered this thread did: opened, replied, reopened, resolved, applied, moved, deleted. The API's answer to a reply says whether it reopened the thread and whether it resolved it, and that cannot be read from the thread afterwards. A thread that was only read has none.\n  - **`Thread.Reopened`:** whether it was opened again. A plugin is handed it today.\n  - **`Threads.Where( Status )`:** the threads of a status, a collection again. Consensus Object Model names the parts (`Threads.Contested`, `Threads.Resolved`); the API takes the status as a word, so the member does too. The named parts can sit over it when the BASIC host is written.\n- **Also:** `Thread.MoveTo( Passage )` is the act the object model writes as setting `Passage`, and `Replies` is a collection like any other.\n\n**The passage should read:** \"under those names. A Thread has three more: `Did`, the words for what the act that answered it did; `Reopened`; and on its collection `Where( Status )`, the threads of a status.\""
+			}
+		]
+	}
+]

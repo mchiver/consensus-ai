@@ -21,8 +21,12 @@
 //       Action      what Roles.js checks it against (read, write, resolve, state, manage, roles, press, admin, self,
 //                   list, open), from the route table, so the two cannot drift
 //       Status      the status a plain answer is sent with (200 unless the operation creates something: 201)
+//       Checks      true for an operation that is a face over an object of the model (plan The Model's Objects):
+//                   the object's member checks who may, by role, and no face checks it before
 //       Perform( Participant, Arguments ) -> the JSON the route answers, or an Answer (below); throws a Refusal
 //     Perform( Name, Participant, Arguments ): the same, by name; an unknown name is a Refusal 404
+//     ChecksItself( Method, Path ): whether the request is an operation with Checks
+//     Model: the model the operations are faces over (model/Model.js)
 //     Shared: { RolesOf, NeededPlan, ClearRoles }, what the API's identify and Clerk's webhook need of this module;
 //             and PluginsSettled(), which resolves when the plugins told of a moment have all run (the tests wait on it)
 //   Refusal( Status, Message, Extra? )   the error an operation throws: { Status, Error, Extra }; the route sends it
@@ -30,7 +34,6 @@
 //   IsRefusal( error ), IsAnswer( value )
 
 const RULES = require( './Rules.js' );
-const ANCHORS = require( './Anchors.js' );
 const PARTICIPANTS = require( './Participants.js' );
 const TREE = require( './Tree.js' );
 const PORT = require( './ProjectPort.js' );
@@ -45,7 +48,8 @@ const VIEW = require( './View.js' );
 const INTERACTION = require( './Interaction.js' );
 const PLUGINS = require( './Plugins.js' );
 const PLUGIN_GATE = require( './PluginGate.js' );
-const MODEL_EVENTS = require( './model/Events.js' );
+const MODEL = require( './model/Model.js' );
+const REFUSAL = require( './model/Refusal.js' );
 
 const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
@@ -59,25 +63,11 @@ const RUN_ID = /^[a-z0-9-]+$/;
 
 
 //---------------------------------------------------------------------
-// Refusal: what an operation throws when it will not do what was asked. Status the HTTP status the route answers,
-// Error the sentence, Extra more fields for the answer ({ Revision }, { Problems }, { Plan } ...).
+// Refusal: what an operation throws when it will not do what was asked. It is the model's (model/Refusal.js):
+// Status the HTTP status the route answers, Error the sentence, Extra more fields for the answer.
 
-class Refusal extends Error
-{
-	constructor( Status, Message, Extra )
-	{
-		super( Message );
-		this.Status = Status;
-		this.Error = Message;
-		this.Extra = Extra || null;
-	}
-}
-
-
-function IsRefusal( error )
-{
-	return error instanceof Refusal;
-}
+const Refusal = REFUSAL.Refusal;
+const IsRefusal = REFUSAL.IsRefusal;
 
 
 // Answer: a result that is not the plain JSON at the operation's Status: another status (a project opened rather
@@ -107,10 +97,32 @@ function Operations( Context )
 	let git = Context.Git || null;
 	let users = Context.Users || null;
 	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
-	let model_events = MODEL_EVENTS.Events();	// plan The Model's Events, Step 1 (model/Events.js)
+	// The model (plan The Model's Objects; model/Model.js). The operations whose object is built are faces over it:
+	// each finds the object through a session and calls the member. It owns the model's events (plan The Model's
+	// Events), and is told here what the page's stream is told.
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Changed: changed } );
+	let model_events = model.Events;
 	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
 	let plugin_debug = Context.PluginDebug || null;	// plan Debugging Plugins, Step 2 (PluginDebug.js): a Sidecar's alone
-	let event_names = [];		// every event an operation says it raises (its Events), each once, in the order defined
+	let event_names = model.Names;		// every event an operation says it raises (its Events), each once, in the order defined
+
+	// What the operations that are not moved yet still use of the model, until their object's step.
+	let shared = model.Shared;
+	let now = shared.Now;
+	let text_of = shared.TextOf;
+	let is_document = shared.IsDocument;
+	let may_manage = shared.MayManage;
+	let visible_projects = shared.VisibleProjects;
+	let visible_plan_ids = shared.VisiblePlanIds;
+	let speakers = shared.Speakers;
+	let summarize = shared.Summarize;
+	let refind = shared.Refind;
+	let present_threads = model.Threads.Present;
+	let plugin_plan = shared.HandedPlan;
+	let plugin_project = shared.HandedProject;
+	let plugin_by = shared.By;
+	let handed_of = shared.HandedOf;
+	let tell = model.Tell;
 	let list = [];
 	let by_name = {};
 
@@ -144,6 +156,8 @@ function Operations( Context )
 		operation.Status = operation.Status || 200;
 		operation.Parameters = operation.Parameters || {};
 		operation.Events = operation.Events || [];
+		operation.Checks = operation.Checks === true;
+		operation.Pattern = new RegExp( '^' + operation.Path.replace( /:[a-z]+/g, '[^/]+' ) + '$' );
 		for ( let name of operation.Events )
 		{
 			if ( !event_names.includes( name ) )
@@ -159,6 +173,16 @@ function Operations( Context )
 	function Get( Name )
 	{
 		return by_name[ Name ] || null;
+	}
+
+
+	// Whether the request of a method and a path is an operation whose object checks who may (its Checks): a face
+	// does not check such a one itself.
+	function ChecksItself( Method, Path )
+	{
+		let method = String( Method || 'GET' ).toUpperCase();
+		let path = String( Path || '' ).replace( /\/+$/, '' ) || '/';
+		return list.some( function ( operation ) { return operation.Checks && operation.Method === method && operation.Pattern.test( path ); } );
 	}
 
 
@@ -200,28 +224,10 @@ function Operations( Context )
 	}
 
 
-	function find_thread( read, thread_id )
-	{
-		return read.Threads.find( function ( candidate ) { return candidate.Id === thread_id; } ) || null;
-	}
-
-
-	function now()
-	{
-		return new Date().toISOString();
-	}
-
-
 	// A new global id of Kind (Ids.js).
 	function new_id( Kind )
 	{
 		return IDS.New( Kind );
-	}
-
-
-	function text_of( value )
-	{
-		return ( typeof value === 'string' ) ? value : '';
 	}
 
 
@@ -252,39 +258,6 @@ function Operations( Context )
 	// project raise none yet. The plugins (plan Plugins, Step 1; Plugins.js) are a listener: an event has the name of
 	// the procedure a plugin answers it with, and is handed the values that procedure is called with, last the one
 	// who did it.
-
-	// A plan as a script reads it: what it is, its count of threads by status, and its project.
-	function plugin_plan( plan, threads, project )
-	{
-		let tally = RULES.Tally( plan, threads || [], [] );
-		let personality = INTERACTION.FilledPersonality( plan.Personality );
-		return {
-			Id: plan.Id,
-			Title: plan.Title,
-			State: plan.State || '',
-			Revision: plan.Revision || 0,
-			Created: plan.Created || '',
-			Updated: plan.Updated || '',
-			Threads: tally.Total,
-			Contested: tally.Contested,
-			Reopened: tally.Reopened,
-			Resolved: tally.Resolved,
-			Applied: tally.Applied,
-			Detached: tally.Detached,
-			Kind: is_document( plan ) ? 'document' : 'plan',
-			Discretion: personality.Discretion,
-			Pushback: personality.Pushback,
-			Project: plugin_project( project ),
-		};
-	}
-
-
-	// A project as a script reads it.
-	function plugin_project( project )
-	{
-		return { Id: project ? project.Id : '', Name: project ? project.Name : '' };
-	}
-
 
 	// A place in a project's tree as a script reads it: the folder or the plan with the id Parent, or the project
 	// itself for its root. Kind is folder, plan or project; a plan's Name is its title where the place was read with it.
@@ -373,65 +346,6 @@ function Operations( Context )
 	}
 
 
-	// A reply as a script reads it.
-	function plugin_reply( reply )
-	{
-		return { Id: reply.Id || '', By: RULES.SpeakerOf( reply ) || '', At: reply.At || '', Text: text_of( reply.Text ), Objection: reply.Objection === true };
-	}
-
-
-	// A thread as a script reads it: its status, the passage it is on, who opened it and who spoke last.
-	function plugin_thread( thread )
-	{
-		let replies = thread.Replies || [];
-		let first = replies[ 0 ] || {};
-		let last = replies[ replies.length - 1 ] || {};
-		return {
-			Id: thread.Id,
-			Status: thread.Status,
-			Reopened: !!thread.Reopened,
-			Detached: !!thread.Detached,
-			Anchor: thread.Anchor ? text_of( thread.Anchor.Text ) : '',
-			Created: thread.Created || '',
-			By: RULES.SpeakerOf( first ) || '',
-			Text: text_of( first.Text ),
-			Replies: replies.length,
-			LastBy: RULES.SpeakerOf( last ) || '',
-			LastText: text_of( last.Text ),
-		};
-	}
-
-
-	// Who asked for a moment, as a script is told: the speaker.
-	function plugin_by( participant )
-	{
-		return participant.Speaker || participant.Name || '';
-	}
-
-
-	// The people a thread waits on: the names of its turn that are no LLM speaker.
-	function persons_waited( thread, participants )
-	{
-		let turn = RULES.Turn( thread, participants );
-		return participants.filter( function ( one ) { return one.Role !== 'llm' && turn.includes( one.Name ); } ).map( function ( one ) { return one.Name; } );
-	}
-
-
-	// Who set a moment going, for a question a plugin may come to ask: the speaker, and whether it is an agent.
-	function plugin_cause( participant )
-	{
-		return { By: participant ? plugin_by( participant ) : '', Agent: !!( participant && participant.Service ) };
-	}
-
-
-	// What an event of a moment is handed: the project it happens in, the values a procedure of the event's name is
-	// called with, and who set it going.
-	function handed_of( project, values, participant )
-	{
-		return { Project: project, Values: values, Cause: plugin_cause( participant ) };
-	}
-
-
 	// The place with the id Parent in a project's tree, read with its title when it is a plan.
 	async function place_at( project, parent )
 	{
@@ -445,39 +359,16 @@ function Operations( Context )
 	}
 
 
-	// An event is raised by an operation that names it in its Events: a name no operation gives is a mistake here.
-	function known_event( name )
-	{
-		if ( !event_names.includes( name ) )
-		{
-			throw new Error( 'the event ' + name + ' is raised and no operation names it in its Events' );
-		}
-	}
-
-
 	// Before an act: its before event is asked, once the request is checked and before anything is written. Answers
 	// the first listener's refusal as a value (409 with its sentence; sent() throws it), or null.
 	async function asked( name, project, values, participant )
 	{
-		known_event( name );
-		let stopped = await model_events.Ask( name, handed_of( project, values, participant ) );
+		let stopped = await model.Ask( name, project, values, participant );
 		if ( !stopped )
 		{
 			return null;
 		}
 		return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
-	}
-
-
-	// After an act: its after events are told, in the order given, each [ name, project, values ]. Nothing waits for
-	// the listeners; plugins_settled says when they are done.
-	function tell( after, participant )
-	{
-		for ( let event of after )
-		{
-			known_event( event[ 0 ] );
-			model_events.Tell( event[ 0 ], handed_of( event[ 1 ], event[ 2 ], participant ) );
-		}
 	}
 
 
@@ -493,7 +384,6 @@ function Operations( Context )
 	// is known). Answers the text to add: what each plugin returned, under a heading that names the plugin.
 	async function instructions_added( project, participant )
 	{
-		known_event( 'Instructions_Requested' );
 		let asker = participant || { Name: PARTICIPANTS.Owner( settings ).Name };
 		let gathered = await model_events.Gather( 'Instructions_Requested', handed_of( project || null, [ plugin_project( project ), plugin_by( asker ) ], asker ) );
 		let lines = [];
@@ -601,20 +491,6 @@ function Operations( Context )
 	}
 
 
-	// The after events of a thread that came to wait on people: one for each person.
-	function waiting_events( project, plan, thread, came )
-	{
-		return came.map( function ( person ) { return [ 'Thread_WaitingOnPerson', project, [ plan, thread, person ] ]; } );
-	}
-
-
-	// Management (plan The Server, Step 2): the owner, the Administrator and the Managers.
-	function may_manage( account )
-	{
-		return !!account && ( account.Role === 'owner' || account.Admin === true || account.Manager === true );
-	}
-
-
 	// The Administrator alone (the owner of a Local server is it): assigning Managers, the Clerk section.
 	function is_administrator( account )
 	{
@@ -632,43 +508,6 @@ function Operations( Context )
 	function may_see( account, id )
 	{
 		return may_manage( account ) || ( !!account && account.Id === id );
-	}
-
-
-	// The projects an account sees: every one for the owner and the Administrator, else those with a role; and the
-	// ids of the plans in them (null when every plan).
-	// The projects an account sees: every one for the Administrator; for anyone else the mounted ones (plan
-	// Rearchitecturation, Step 5: the registry entry's switch) they hold a role in.
-	async function visible_projects( account )
-	{
-		let projects = await store.ListProjects();
-		if ( may_manage( account ) )
-		{
-			return projects;
-		}
-		return projects.filter( function ( project ) { return project.Mounted === true && !!ROLES.RoleOf( project, account.Id ); } );
-	}
-
-
-	async function visible_plan_ids( account )
-	{
-		if ( may_manage( account ) )
-		{
-			return null;
-		}
-		let ids = new Set();
-		for ( let project of await visible_projects( account ) )
-		{
-			for ( let id of TREE.ItemIds( project.Items || [] ).concat( TREE.ItemIds( project.Archive || [] ) ) )
-			{
-				ids.add( id );
-			}
-			if ( project.Context )
-			{
-				ids.add( project.Context );
-			}
-		}
-		return ids;
 	}
 
 
@@ -730,80 +569,8 @@ function Operations( Context )
 	}
 
 
-	// The speakers the rules run over (Participants.SeenSpeakers): the owner, one per LLM connection, the Owners of the
-	// plan's project (plan Multiuser), and everyone seen in the threads given.
-	async function speakers( plan_id, threads, account )
-	{
-		return PARTICIPANTS.SeenSpeakers( settings, threads || [], account || null, await owners_of( plan_id ) );
-	}
-
-
-	// The accounts in the Owners folder of the project holding a plan, each { Name, Display }; none without a registry.
-	async function owners_of( plan_id )
-	{
-		let project = plan_id ? await store.ProjectOf( plan_id ) : null;
-		if ( !project || !users )
-		{
-			return [];
-		}
-		let owners = [];
-		for ( let id of ROLES.Clean( project.Roles ).Owners )
-		{
-			let record = users.Get( id );
-			if ( record )
-			{
-				owners.push( { Name: record.Login, Display: record.Display || record.Login } );
-			}
-		}
-		return owners;
-	}
-
-
 	//-----------------------------------------------------------------
 	// Views: what a plan looks like to the account asking.
-
-	async function present_threads( plan_id, threads, text, account )
-	{
-		let plain = ANCHORS.PlainText( text );
-		let name = account.Speaker;
-		let all = await speakers( plan_id, threads, account );
-		return threads.map( function ( thread )
-		{
-			let view = Object.assign( {}, thread );
-			view.Found = thread.Anchor ? ANCHORS.Find( plain, thread.Anchor ) : null;
-			view.Turn = RULES.Turn( thread, all );
-			view.WaitingOnMe = view.Turn.includes( name );
-			view.State = state_of( thread );
-			return view;
-		} );
-	}
-
-
-	// One word for the page: contested | reopened | resolved (waiting to be applied) | applied
-	function state_of( thread )
-	{
-		if ( thread.Status === 'contested' )
-		{
-			return thread.Reopened ? 'reopened' : 'contested';
-		}
-		return RULES.IsWaiting( thread ) ? 'resolved' : 'applied';
-	}
-
-
-	async function summarize( plan, threads, account )
-	{
-		let tally = RULES.Tally( plan, threads, await speakers( plan.Id, threads, account ) );
-		let line = is_document( plan ) ? 'a document' : RULES.StateLine( tally, account.Speaker );
-		return Object.assign( {}, plan, { Tally: tally, StateLine: line } );
-	}
-
-
-	// A Document is edited and kept like a Plan, but has no threads and no state.
-	function is_document( plan )
-	{
-		return plan.Kind === 'document' || plan.Kind === 'context';
-	}
-
 
 	// The settings' States: the default list for a new project (plan Run Shapes, Step 2: each project keeps its own).
 	function states()
@@ -834,48 +601,6 @@ function Operations( Context )
 	function is_context_item( project, id )
 	{
 		return !!project && ( id === project.Context || id === project.ContextFolder );
-	}
-
-
-	// After any text change: every anchor is re-found. A context match moves the anchor to the new words.
-	function refind( threads, text )
-	{
-		let plain = ANCHORS.PlainText( text );
-		for ( let thread of threads )
-		{
-			if ( !thread.Anchor )
-			{
-				continue;
-			}
-			let found = ANCHORS.Find( plain, thread.Anchor );
-			if ( !found )
-			{
-				thread.Detached = true;
-				continue;
-			}
-			thread.Detached = false;
-			if ( found.Method === 'context' )
-			{
-				thread.Anchor = ANCHORS.Make( plain, found.Start, found.End );
-			}
-		}
-	}
-
-
-	// An anchor sent by a client: at least Text, found in the current text. Returns the stored anchor or null.
-	function place_anchor( anchor, text )
-	{
-		if ( !anchor || !anchor.Text )
-		{
-			return null;
-		}
-		let plain = ANCHORS.PlainText( text );
-		let found = ANCHORS.Find( plain, { Text: anchor.Text, Prefix: text_of( anchor.Prefix ), Suffix: text_of( anchor.Suffix ) } );
-		if ( !found || found.Method !== 'exact' )
-		{
-			return null;
-		}
-		return ANCHORS.Make( plain, found.Start, found.End );
 	}
 
 
@@ -3252,7 +2977,10 @@ function Operations( Context )
 
 
 	//-----------------------------------------------------------------
-	// Threads
+	// Threads (plan The Model's Objects, Step 1). The thread is an object of the model (model/Thread.js), and each
+	// operation here is a face over it: it finds the object through a session and calls the member. Who may, by
+	// role, is checked by the member (Checks), and what the member answers is turned into what the API answers by
+	// the object's View.
 
 	define( {
 		Name: 'list_threads',
@@ -3263,20 +2991,12 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true },
 			Status: { Type: 'string', Description: 'a status filter, as Rules.Filter knows them' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Id );
-			let read = await store.ReadPlan( id );
-			if ( !read )
-			{
-				refuse( 404, 'no such plan' );
-			}
-			let filtered = RULES.Filter( read.Threads, args.Status, await speakers( id, read.Threads, participant ), participant.Speaker );
-			if ( !filtered )
-			{
-				refuse( 400, 'unknown status filter "' + args.Status + '"' );
-			}
-			return { Threads: await present_threads( id, filtered, read.Text, participant ) };
+			let plan = await model.As( participant ).Plan( args.Id );
+			let threads = await plan.Threads();
+			return { Threads: model.Threads.Views( await threads.Where( args.Status ) ) };
 		},
 	} );
 
@@ -3296,196 +3016,24 @@ function Operations( Context )
 			Resolve: { Type: 'boolean', Description: 'post it resolved' },
 		},
 		Events: [ 'Thread_BeforeOpen', 'Thread_Opened', 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_WaitingOnPerson' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let text = text_of( body.Text ).trim();
-			if ( !text )
-			{
-				refuse( 400, 'Text is required' );
-			}
-			let result = sent( await create_thread( string_of( args.Id ), participant, text, body.Anchor || null, !!body.Resolve ) );
-			return { Thread: result.Thread };
+			let plan = await model.As( participant ).Plan( body.Id );
+			let threads = await plan.Threads();
+			let thread = await threads.Add( body.Anchor || null, body.Text, { Resolve: !!body.Resolve } );
+			return { Thread: model.Threads.View( thread ) };
 		},
 	} );
 
 
-	// A new thread on a plan, on Anchor ({ Text, Prefix?, Suffix? }, found in the text) or the whole document.
-	// With Resolve (the owner's Comment and resolve), resolved as it is posted. Returns { Thread } or a refusal.
-	async function create_thread( id, participant, text, anchor_given, resolve )
+	// The thread of a plan a face was asked about, as the participant may read it.
+	async function thread_of( participant, args )
 	{
-		let after = [];
-		let result = await store.Queue( id, async function ()
-		{
-			let read = await store.ReadPlan( id );
-			if ( !read )
-			{
-				return refused( 404, 'no such plan' );
-			}
-			if ( is_document( read.Plan ) )
-			{
-				return refused( 409, 'a Document has no threads' );
-			}
-			let project = await store.ProjectOf( id );
-			let by = plugin_by( participant );
-			let anchor = null;
-			if ( anchor_given )
-			{
-				anchor = place_anchor( anchor_given, read.Text );
-				if ( !anchor )
-				{
-					return refused( 400, 'the anchor text was not found in the plan' );
-				}
-			}
-			let at = now();
-			let thread = {
-				Id: new_id( IDS.THREAD ),
-				Anchor: anchor,
-				Detached: false,
-				Status: 'contested',
-				Reopened: false,
-				Resolved: null,
-				Applied: null,
-				Created: at,
-				Replies: [ Object.assign( { Id: new_id( IDS.REPLY ) }, RULES.Stamp( participant, at ), { Text: text } ) ],
-			};
-			if ( resolve )
-			{
-				let can = RULES.CanResolve( participant, thread );
-				if ( !can.Ok )
-				{
-					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
-				}
-			}
-			// The thread about to be opened is handed as it would be, with no Id: it does not exist yet.
-			let stopped = await asked( 'Thread_BeforeOpen', project, [ plugin_plan( read.Plan, read.Threads, project ), Object.assign( plugin_thread( thread ), { Id: '' } ), by ], participant );
-			if ( stopped )
-			{
-				return stopped;
-			}
-			if ( resolve )
-			{
-				stopped = await asked( 'Thread_BeforeResolve', project, [ plugin_plan( read.Plan, read.Threads.concat( [ thread ] ), project ), plugin_thread( thread ), by ], participant );
-				if ( stopped )
-				{
-					return stopped;
-				}
-				Object.assign( thread, RULES.ResolveEffect( participant, at ) );
-			}
-			read.Threads.push( thread );
-			await store.WriteThreads( id, read.Threads );
-			await store.UpdatePlan( id, {} );
-			let came = persons_waited( thread, await speakers( id, read.Threads, participant ) );
-			let plan_after = plugin_plan( read.Plan, read.Threads, project );
-			let thread_after = plugin_thread( thread );
-			after.push( [ 'Thread_Opened', project, [ plan_after, thread_after, by ] ] );
-			if ( resolve )
-			{
-				after.push( [ 'Thread_Resolved', project, [ plan_after, thread_after, by ] ] );
-			}
-			after = after.concat( waiting_events( project, plan_after, thread_after, came ) );
-			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ] };
-		} );
-		if ( !result.Refused )
-		{
-			tell( after, participant );
-			changed( id, ( result.Thread.Status === 'resolved' ) ? 'resolved' : 'thread', result.Thread.Id );
-		}
-		return result;
-	}
-
-
-	// A reply. To a resolved thread it reopens it; a change already applied stays applied. With Resolve (the owner's
-	// Reply and resolve), the thread is resolved in the same write, the reply being its outcome.
-	// Returns { Thread, Reopened, Resolved } or { Refused: { Status, Error } }.
-	// With objection (plan Parameters of Interaction, Step 4), the reply is an objection to a resolved thread, made in
-	// place of applying it and marked Objection; the plan's Pushback says whether it may be made (Rules.CanObject).
-	async function add_reply( id, thread_id, participant, text, resolve, objection )
-	{
-		let after = [];
-		let result = await store.Queue( id, async function ()
-		{
-			let read = await store.ReadPlan( id );
-			if ( !read )
-			{
-				return refused( 404, 'no such plan' );
-			}
-			let thread = find_thread( read, thread_id );
-			if ( !thread )
-			{
-				return refused( 404, 'no such thread' );
-			}
-			if ( objection )
-			{
-				let may = RULES.CanObject( thread, INTERACTION.FilledPersonality( read.Plan.Personality ).Pushback );
-				if ( !may.Ok )
-				{
-					return refused( 409, may.Reason );
-				}
-			}
-			let project = await store.ProjectOf( id );
-			let by = plugin_by( participant );
-			let waited = persons_waited( thread, await speakers( id, read.Threads, participant ) );
-			let stopped = await asked( 'Thread_BeforeReply', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), text, by ], participant );
-			if ( stopped )
-			{
-				return stopped;
-			}
-			let effect = RULES.ReplyEffect( thread );
-			if ( effect.Reopen )
-			{
-				thread.Status = effect.Status;
-				thread.Reopened = effect.Reopened;
-				thread.Resolved = effect.Resolved;
-			}
-			let reply = Object.assign( { Id: new_id( IDS.REPLY ) }, RULES.Stamp( participant, now() ), { Text: text } );
-			if ( objection )
-			{
-				reply.Objection = true;
-			}
-			thread.Replies.push( reply );
-			if ( resolve )
-			{
-				let can = RULES.CanResolve( participant, thread );
-				if ( !can.Ok )
-				{
-					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
-				}
-				stopped = await asked( 'Thread_BeforeResolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ], participant );
-				if ( stopped )
-				{
-					return stopped;
-				}
-				Object.assign( thread, RULES.ResolveEffect( participant, now() ) );
-			}
-			await store.WriteThreads( id, read.Threads );
-			await store.UpdatePlan( id, {} );
-			let came = persons_waited( thread, await speakers( id, read.Threads, participant ) ).filter( function ( person ) { return !waited.includes( person ); } );
-			let plan_after = plugin_plan( read.Plan, read.Threads, project );
-			let thread_after = plugin_thread( thread );
-			after.push( [ 'Thread_Replied', project, [ plan_after, thread_after, plugin_reply( reply ), by ] ] );
-			if ( resolve )
-			{
-				after.push( [ 'Thread_Resolved', project, [ plan_after, thread_after, by ] ] );
-			}
-			after = after.concat( waiting_events( project, plan_after, thread_after, came ) );
-			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Reopened: effect.Reopen, Resolved: !!resolve };
-		} );
-		if ( !result.Refused )
-		{
-			tell( after, participant );
-			let kind = result.Resolved ? 'resolved' : ( result.Reopened ? 'reopened' : 'reply' );
-			changed( id, kind, result.Thread.Id );
-			if ( result.Resolved )
-			{
-				let record = await after_resolve( id, result.Thread );
-				if ( record )
-				{
-					result.Thread.Git = record;
-				}
-			}
-		}
-		return result;
+		let plan = await model.As( participant ).Plan( args.Id );
+		let threads = await plan.Threads();
+		return threads.Item( args.Thread );
 	}
 
 
@@ -3504,24 +3052,13 @@ function Operations( Context )
 			Objection: { Type: 'boolean', Description: 'an objection to a resolved thread, where the plan\'s Pushback allows one' },
 		},
 		Events: [ 'Thread_BeforeReply', 'Thread_Replied', 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_WaitingOnPerson' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let text = text_of( body.Text ).trim();
-			if ( !text )
-			{
-				refuse( 400, 'Text is required' );
-			}
-			if ( body.Objection === true && body.Resolve === true )
-			{
-				refuse( 400, 'a reply is an objection or resolves the thread, never both' );
-			}
-			let result = await add_reply( string_of( args.Id ), string_of( args.Thread ), participant, text, body.Resolve === true, body.Objection === true );
-			if ( result.Refused )
-			{
-				refuse( result.Refused.Status, result.Refused.Error );
-			}
-			return result;
+			let thread = await thread_of( participant, body );
+			let replied = await thread.Reply( body.Text, { Resolve: body.Resolve === true, Objection: body.Objection === true } );
+			return { Thread: model.Threads.View( replied ), Reopened: replied.Did.includes( 'reopened' ), Resolved: replied.Did.includes( 'resolved' ) };
 		},
 	} );
 
@@ -3538,49 +3075,16 @@ function Operations( Context )
 			Anchor: { Type: 'object', Required: true, Description: '{ Text, Prefix?, Suffix? }' },
 		},
 		Events: [ 'Thread_BeforeMove', 'Thread_Moved' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let id = string_of( args.Id );
-			let thread_id = string_of( args.Thread );
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				let thread = find_thread( read, thread_id );
-				if ( !thread )
-				{
-					refuse( 404, 'no such thread' );
-				}
-				let anchor = place_anchor( body.Anchor, read.Text );
-				if ( !anchor )
-				{
-					refuse( 400, 'the anchor text was not found in the plan' );
-				}
-				let project = await store.ProjectOf( id );
-				let by = plugin_by( participant );
-				sent( await asked( 'Thread_BeforeMove', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), text_of( anchor.Text ), by ], participant ) );
-				thread.Anchor = anchor;
-				thread.Detached = false;
-				await store.WriteThreads( id, read.Threads );
-				after.push( [ 'Thread_Moved', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ] ] );
-				return ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ];
-			} );
-			changed( id, 'anchored', result.Id );
-			tell( after, participant );
-			return { Thread: result };
+			let thread = await thread_of( participant, body );
+			return { Thread: model.Threads.View( await thread.MoveTo( body.Anchor ) ) };
 		},
 	} );
 
 
-	// Resolve: the starter or an Owner (plan Multiuser), contested threads only. Resolving accepts the outcome stated in
-	// the last reply. Plan Parameters of Interaction, Step 4: after an objection a resolve with no reply is refused
-	// (the answer is Reply and resolve), unless it is No preference, which takes the recommendation in the last reply,
-	// someone else's, and is kept with the resolve as NoPreference (Rules.CanSettle).
 	define( {
 		Name: 'resolve',
 		Method: 'POST',
@@ -3592,115 +3096,16 @@ function Operations( Context )
 			NoPreference: { Type: 'boolean', Description: 'take the recommendation in the last reply; the one resolve with no reply that answers an objection' },
 		},
 		Events: [ 'Thread_BeforeResolve', 'Thread_Resolved' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Id );
-			let thread_id = string_of( args.Thread );
-			let no_preference = ( args || {} ).NoPreference === true;
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				let thread = find_thread( read, thread_id );
-				if ( !thread )
-				{
-					refuse( 404, 'no such thread' );
-				}
-				let can = RULES.CanSettle( participant, thread, no_preference );
-				if ( !can.Ok )
-				{
-					refuse( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
-				}
-				let project = await store.ProjectOf( id );
-				let by = plugin_by( participant );
-				sent( await asked( 'Thread_BeforeResolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ], participant ) );
-				Object.assign( thread, no_preference ? RULES.NoPreferenceEffect( participant, now() ) : RULES.ResolveEffect( participant, now() ) );
-				await store.WriteThreads( id, read.Threads );
-				after.push( [ 'Thread_Resolved', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ] ] );
-				return ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ];
-			} );
-			tell( after, participant );
-			changed( id, 'resolved', result.Id );
-			let record = await after_resolve( id, result );
-			if ( record )
-			{
-				result.Git = record;
-			}
-			return { Thread: result };
+			let body = args || {};
+			let thread = await thread_of( participant, body );
+			return { Thread: model.Threads.View( await thread.Resolve( { NoPreference: body.NoPreference === true } ) ) };
 		},
 	} );
 
 
-	// The Work options (plan LLM Tasks, Step 3): a build log the owner resolves is committed when the project's
-	// AutoCommit is on (git add -A, git commit: the plan's title the subject, the log's opening reply the body) and
-	// pushed after when its GitSync is on; the thread keeps the record as Git. A build log is a whole-document thread
-	// opened by a run of a task with Writes files on this plan: the opening reply's Service and Token name match a
-	// run record of the plan. A failure leaves the resolve standing. Returns the record, or null when nothing applies.
-	async function after_resolve( id, thread )
-	{
-		if ( !git || !runs || thread.Anchor || !thread.Replies.length )
-		{
-			return null;
-		}
-		let opener = thread.Replies[ 0 ];
-		if ( !opener.Service || !opener.Token )
-		{
-			return null;
-		}
-		let run = runs.List().find( function ( record )
-		{
-			return record.Plan && record.Plan.Id === id && record.Writes === 'files' && record.Service === opener.Service && record.Token === opener.Token;
-		} );
-		if ( !run )
-		{
-			return null;
-		}
-		let project = await store.ProjectOf( id );
-		if ( !project || !project.AutoCommit || !project.Path )
-		{
-			return null;
-		}
-		let read = await store.ReadPlan( id );
-		let message = read.Plan.Title + '\n\n' + String( opener.Text || '' ).trim() + '\n';
-		let committed = await git.Commit( project.Path, message );
-		let record = { Commit: committed.Commit, Branch: committed.Branch, Pushed: null, Error: committed.Ok ? null : last_lines( committed.Output ), At: now() };
-		if ( committed.Ok && committed.Commit && project.GitSync )
-		{
-			let pushed = await git.Push( project.Path );
-			record.Pushed = pushed.Ok;
-			if ( !pushed.Ok )
-			{
-				record.Error = 'push failed: ' + last_lines( pushed.Output );
-			}
-		}
-		await store.Queue( id, async function ()
-		{
-			let again = await store.ReadPlan( id );
-			let kept = again ? find_thread( again, thread.Id ) : null;
-			if ( kept )
-			{
-				kept.Git = record;
-				await store.WriteThreads( id, again.Threads );
-			}
-		} );
-		changed( id, 'committed', thread.Id );
-		return record;
-	}
-
-
-	// The last lines of git's words, for the record.
-	function last_lines( text )
-	{
-		let lines = String( text || '' ).trim().split( /\r?\n/ );
-		return lines.slice( -3 ).join( ' ' ) || 'no output';
-	}
-
-
-	// Delete: owner only, any thread. The revisions that applied it keep their text and their Thread id.
 	define( {
 		Name: 'delete_thread',
 		Method: 'DELETE',
@@ -3711,133 +3116,14 @@ function Operations( Context )
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
 		},
 		Events: [ 'Thread_BeforeDelete', 'Thread_Deleted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Id );
-			let thread_id = string_of( args.Thread );
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				let can = RULES.CanDeleteThread( participant );
-				if ( !can.Ok )
-				{
-					refuse( 403, can.Reason );
-				}
-				let index = read.Threads.findIndex( function ( candidate ) { return candidate.Id === thread_id; } );
-				if ( index < 0 )
-				{
-					refuse( 404, 'no such thread' );
-				}
-				let project = await store.ProjectOf( id );
-				let by = plugin_by( participant );
-				let thread = plugin_thread( read.Threads[ index ] );
-				sent( await asked( 'Thread_BeforeDelete', project, [ plugin_plan( read.Plan, read.Threads, project ), thread, by ], participant ) );
-				read.Threads.splice( index, 1 );
-				await store.WriteThreads( id, read.Threads );
-				await store.UpdatePlan( id, {} );
-				after.push( [ 'Thread_Deleted', project, [ plugin_plan( read.Plan, read.Threads, project ), thread, by ] ] );
-				return { Id: thread_id };
-			} );
-			changed( id, 'thread-deleted', result.Id );
-			tell( after, participant );
-			return { Deleted: result.Id };
+			let thread = await thread_of( participant, args || {} );
+			let deleted = await thread.Delete();
+			return { Deleted: deleted.Id };
 		},
 	} );
-
-
-	// Apply: a resolved thread's outcome goes into the text. Arguments = { Text?, Outcome, Revision, Anchor? }
-	// With Text: a new revision tied to the thread, made from Revision (409 when stale). Without: the outcome alone.
-	// Anchor, when given, points the thread at the passage the change produced. Returns { Thread, Plan } or
-	// { Refused: { Status, Error, Extra } }.
-	async function apply_outcome( id, thread_id, participant, body )
-	{
-		let outcome = text_of( body.Outcome ).trim();
-		if ( !outcome )
-		{
-			return refused( 400, 'Outcome is required' );
-		}
-		let after = [];
-		let result = await store.Queue( id, async function ()
-		{
-			let read = await store.ReadPlan( id );
-			if ( !read )
-			{
-				return refused( 404, 'no such plan' );
-			}
-			let thread = find_thread( read, thread_id );
-			if ( !thread )
-			{
-				return refused( 404, 'no such thread' );
-			}
-			let may = RULES.MayApply( participant );
-			if ( !may.Ok )
-			{
-				return refused( 403, may.Reason );
-			}
-			let can = RULES.CanApply( participant, thread );
-			if ( !can.Ok )
-			{
-				return refused( 409, can.Reason );
-			}
-			let plan = read.Plan;
-			let changed_text = ( typeof body.Text === 'string' && body.Text !== read.Text );
-			let text = changed_text ? body.Text : read.Text;
-			if ( changed_text && body.Revision !== plan.Revision )
-			{
-				return refused( 409, 'the text changed since revision ' + body.Revision + '; reload and apply again', { Revision: plan.Revision } );
-			}
-			// The anchor is placed in the text it will point into before anything is written, so a refusal leaves
-			// the plan as it was.
-			let anchor = body.Anchor ? place_anchor( body.Anchor, text ) : null;
-			if ( body.Anchor && !anchor )
-			{
-				return refused( 400, 'the anchor text was not found in the plan' );
-			}
-			// An apply that changes the text is two things, and raises the events of both.
-			let project = await store.ProjectOf( id );
-			let by = plugin_by( participant );
-			let plan_before = plugin_plan( plan, read.Threads, project );
-			let stopped = await asked( 'Thread_BeforeApply', project, [ plan_before, plugin_thread( thread ), outcome, changed_text ? body.Text : '', by ], participant );
-			if ( !stopped && changed_text )
-			{
-				stopped = await asked( 'Plan_BeforeTextChange', project, [ plan_before, body.Text, by ], participant );
-			}
-			if ( stopped )
-			{
-				return stopped;
-			}
-			if ( changed_text )
-			{
-				plan = await store.WriteText( id, { Text: body.Text, By: participant.Name, Service: participant.Service, Token: participant.Token, Reason: 'apply', Thread: thread.Id } );
-				refind( read.Threads, text );
-			}
-			if ( anchor )
-			{
-				thread.Anchor = anchor;
-				thread.Detached = false;
-			}
-			Object.assign( thread, RULES.ApplyEffect( participant, now(), plan.Revision, plan.Head || null, outcome ) );
-			await store.WriteThreads( id, read.Threads );
-			let plan_after = plugin_plan( plan, read.Threads, project );
-			after.push( [ 'Thread_Applied', project, [ plan_after, plugin_thread( thread ), by ] ] );
-			if ( changed_text )
-			{
-				after.push( [ 'Plan_TextChanged', project, [ plan_after, by ] ] );
-			}
-			return { Thread: ( await present_threads( id, [ thread ], text, participant ) )[ 0 ], Plan: await summarize( plan, read.Threads, participant ) };
-		} );
-		if ( !result.Refused )
-		{
-			changed( id, 'applied', result.Thread.Id );
-			tell( after, participant );
-		}
-		return result;
-	}
 
 
 	define( {
@@ -3854,9 +3140,13 @@ function Operations( Context )
 			Anchor: { Type: 'object', Description: '{ Text, Prefix?, Suffix? }: the passage the thread points at after' },
 		},
 		Events: [ 'Thread_BeforeApply', 'Thread_Applied', 'Plan_BeforeTextChange', 'Plan_TextChanged' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			return sent( await apply_outcome( string_of( args.Id ), string_of( args.Thread ), participant, args || {} ) );
+			let body = args || {};
+			let thread = await thread_of( participant, body );
+			let applied = await thread.Apply( body.Outcome, body.Text, { Revision: body.Revision, Passage: body.Anchor } );
+			return { Thread: model.Threads.View( applied ), Plan: await model.Plans.View( applied.Plan ) };
 		},
 	} );
 
@@ -3870,26 +3160,13 @@ function Operations( Context )
 		Path: '/waiting',
 		Description: 'Every thread waiting on you, across every plan and project you may see: the contested threads whose last word is not yours, and the resolved ones to apply; each with its plan.',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
 			let waiting = [];
-			let visible = await visible_plan_ids( participant );
-			for ( let plan of await store.ListPlans() )
+			for ( let thread of await model.As( participant ).Waiting() )
 			{
-				if ( visible && !visible.has( plan.Id ) )
-				{
-					continue;
-				}
-				let read = await store.ReadPlan( plan.Id );
-				if ( !read )
-				{
-					continue;
-				}
-				let threads = RULES.WaitingOn( participant.Speaker, read.Threads, await speakers( plan.Id, read.Threads, participant ) );
-				for ( let thread of await present_threads( plan.Id, threads, read.Text, participant ) )
-				{
-					waiting.push( { Plan: { Id: plan.Id, Title: plan.Title, State: plan.State, Revision: plan.Revision }, Thread: thread } );
-				}
+				waiting.push( { Plan: { Id: thread.Plan.Id, Title: thread.Plan.Title, State: thread.Plan.State, Revision: thread.Plan.Revision }, Thread: model.Threads.View( thread ) } );
 			}
 			return { Me: PARTICIPANTS.Public( participant ), Waiting: waiting };
 		},
@@ -4779,6 +4056,8 @@ function Operations( Context )
 	return {
 		List: list,
 		Get: Get,
+		ChecksItself: ChecksItself,
+		Model: model,
 		Perform: Perform,
 		Shared: {
 			RolesOf: roles_of,

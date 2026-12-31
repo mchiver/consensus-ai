@@ -4,6 +4,24 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Objects, Step 1: the Thread
+
+- **What and where:** the plan The Model's Objects (pln-f0w-t23-0k2), set to Plan by the owner and now Working. Step 1 is built: `src/model/Model.js` (the model, the session, the one check of roles), `src/model/Thread.js` (the Thread, its replies, its collection, what waits), with `Plan.js`, `Collection.js` and `Refusal.js`; the eight operations of a thread are faces over it in `src/Operations.js` (4,848 to 4,127 lines); `src/Api.js` asks the model who may and leaves these eight to their members. The build log and five departures wait on the owner in the plan; Step 1 is not committed.
+- **How it was checked:** `test/ModelThread.test.js` (8); every test file that needs no browser, 321 of 321 with no test changed; the check of roles taken out for one run, which failed a test of the API, and put back; the plugin pages (9 of 9) and the `Ui` file (49 of 49 on the second run; the first failed on the late "Saved." known from before).
+- **Model:** Claude Fable 5.2.
+
+## 2026-12-31: The Model's Objects, two decisions applied
+
+- **What and where:** the plan The Model's Objects (pln-f0w-t23-0k2), Draft. The owner decided that the check of roles moves into the model, in one place, and that the model is objects all the way. Both are applied to the plan's text, with what follows from the second: properties are read, acts are methods, a face turns an object into the API's answer. Nothing is built.
+- **How it was checked:** no test was run; no code changed.
+- **Model:** Claude Fable 5.2.
+
+## 2026-12-31: The Model's Objects, brought up to date
+
+- **What and where:** the plan The Model's Objects (pln-f0w-t23-0k2), Draft. Its text now says where the code stands after The Model's Events, names the model's file and the session, what a member looks like, and what Step 1 (the Thread) holds. Two threads wait on the owner: whether the check of roles moves into the model, and whether a member answers plain values. Nothing is built.
+- **How it was checked:** the facts read from the code (`src/Operations.js`, `src/Api.js`, `src/Rules.js`). No test was run; no code changed.
+- **Model:** Claude Fable 5.2.
+
 ## 2026-12-31: The Model's Events, Finished
 
 - **What and where:** the plan The Model's Events (pln-mye-tk1-xho). Step 6 was accepted: its build log applied and the guides committed. All six steps are built, and the plan is set to Finished. The Readme says so, names `plugin-author.md` among the guides and counts 15 guide pages. Nothing is pushed.

@@ -252,6 +252,11 @@ function Attach( App, Context )
 
 	async function authorize( request, response, next )
 	{
+		// An operation whose object checks who may (plan The Model's Objects) is not checked here: its member does it.
+		if ( operations.ChecksItself( request.method, request.path ) )
+		{
+			return next();
+		}
 		let found = null;
 		try
 		{
@@ -277,47 +282,11 @@ function Attach( App, Context )
 	// { Role, ProjectId } when the account may, else a Refusal thrown; the account's ProjectRole set for the rules.
 	async function check( account, method, path, body, query )
 	{
-		if ( account.Role === 'owner' )
-		{
-			account.ProjectRole = 'Owners';
-			return { Role: 'Owners', ProjectId: null };
-		}
+		// The rule itself is the model's (plan The Model's Objects, Step 1; model/Model.js, Check): here the route is
+		// turned into its action and the project it is about, for the operations whose object is not built yet.
 		let rule = ROLES.Rule( method, path );
-		if ( rule.Action === 'open' || rule.Action === 'list' || rule.Action === 'self' )
-		{
-			return { Role: null, ProjectId: null };
-		}
-		let manages = !!( account.Admin || account.Manager );
-		if ( rule.Action === 'admin' )
-		{
-			if ( manages )
-			{
-				return { Role: null, ProjectId: null };
-			}
-			throw new OPERATIONS.Refusal( 403, 'the Administrator\'s and the Managers\'' );
-		}
-		let project = await project_for( rule, body, query );
-		if ( !project )
-		{
-			throw new OPERATIONS.Refusal( 404, ( rule.Source === 'body' || rule.Source === 'query' ) ? 'a Project is needed' : 'no such project' );
-		}
-		// An unmounted project (plan Rearchitecturation, Step 5) is the Administrator's and the Managers' alone: to anyone
-		// else it is not there.
-		if ( project.Mounted !== true && !manages )
-		{
-			throw new OPERATIONS.Refusal( 404, 'no such project' );
-		}
-		let role = ROLES.RoleOf( project, account.Id );
-		if ( ( rule.Action === 'roles' || rule.Action === 'settings' ) && manages )
-		{
-			return { Role: role, ProjectId: null };
-		}
-		if ( !role || !ROLES.Allows( role, rule.Action ) )
-		{
-			throw new OPERATIONS.Refusal( 403, ROLES.Reason( role, rule.Action ) );
-		}
-		account.ProjectRole = role;
-		return { Role: role, ProjectId: project.Id };
+		let missing = ( rule.Source === 'body' || rule.Source === 'query' ) ? 'a Project is needed' : 'no such project';
+		return await operations.Model.Check( account, rule.Action, async function () { return await project_for( rule, body, query ); }, missing );
 	}
 
 
@@ -340,6 +309,10 @@ function Attach( App, Context )
 	// The MCP transport's check of one tool call: the operation's route with the arguments, as the API would see it.
 	async function authorize_operation( participant, operation, args )
 	{
+		if ( operation.Checks )
+		{
+			return;
+		}
 		let route = OPERATIONS.Route( operation, args );
 		await check( participant, route.Method, route.Path, args, args );
 	}

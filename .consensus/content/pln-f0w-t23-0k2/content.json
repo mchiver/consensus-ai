@@ -2,11 +2,11 @@
 	"Id": "pln-f0w-t23-0k2",
 	"Title": "The Model's Objects",
 	"Kind": "plan",
-	"State": "Draft",
+	"State": "Working",
 	"Created": "2026-12-31T03:48:58.727Z",
-	"Updated": "2026-12-31T03:48:58.747Z",
-	"Revision": 1,
-	"Head": "rev-mj5-qbz-89y",
+	"Updated": "2026-12-31T22:11:54.702Z",
+	"Revision": 9,
+	"Head": "rev-m1y-qll-w4j",
 	"Personality": {
 		"Discretion": "partner",
 		"Pushback": "haste"
