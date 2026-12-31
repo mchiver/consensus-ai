@@ -1,0 +1,639 @@
+[
+	{
+		"Id": "thr-ozn-xg6-b7j",
+		"Anchor": {
+			"Text": "Their order is not settled. Each is first described in full, and the order is decided from that.",
+			"Prefix": "ed for what a person would get. ",
+			"Suffix": " 1. More moments A plugin hears "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T11:44:33.428Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T11:45:54.215Z",
+			"Revision": 3,
+			"RevisionId": "rev-kc5-08l-rxm",
+			"Outcome": "The owner answered A. The question of the order is withdrawn until the list is fleshed out: the whole first, in a section of its own told through one example plugin, then each opportunity deepened in its place, one a turn, beginning with interface elements."
+		},
+		"Created": "2026-12-30T11:26:14.702Z",
+		"Replies": [
+			{
+				"Id": "rep-rmq-3ad-qrp",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:26:14.702Z",
+				"Text": "**Question.** Which opportunity is designed first?\n\n**Choices.**\n- A. More moments (1).\n- B. Plugins that act in Consensus (2).\n- C. Commands: a plugin started by a person (3).\n- D. Forms: a plugin with a face (4).\n- E. Another one of the list, named in your reply.\n\n**Weight.** Medium. Easy to undo: it is an order, and nothing is built until the Subplan is settled.\n\n**Detail.** Moments are the smallest piece and the ground under the others: a plugin that acts (2) needs something to act on, and the examples (9) are thin without them. Commands are the first thing a person would see on the page. Forms are what makes BasicScript different from any other scripting, and they carry the hardest question, where a plugin's code runs.\n\n**Recommendation.** A. It is small, it uses what is built, and it makes every later piece worth more.\n\n**This is wrong if:** the plugins you want to write first are ones a person starts, and not ones that answer to something happening. Then C comes first."
+			},
+			{
+				"Id": "rep-xqy-rj6-j6z",
+				"By": "andre@cube12",
+				"At": "2026-12-30T11:40:13.834Z",
+				"Text": "we need to flesh out what we are building first."
+			},
+			{
+				"Id": "rep-mrr-oq1-4pt",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:41:06.037Z",
+				"Text": "What I understood: the order is the wrong question to ask now. The nine are a paragraph each, and that is too thin to choose from. This plan should first say what we are building, in enough detail to see it, and the order comes out of that.\n\nSo I withdraw the question, and propose this instead.\n\n**Question.** How is the list fleshed out?\n\n**Choices.**\n- A. The whole first, then the parts. I add a section, The whole picture: what a plugin is once all of this is built, told through one example plugin that uses every part. Then each opportunity is deepened in its own place, one a turn, beginning with interface elements: what a person sees and does, the script they write, what Consensus hands it, and the questions it raises as threads.\n- B. The parts only: each opportunity deepened one a turn, with no section for the whole.\n- C. All nine deepened in one turn.\n\n**Weight.** Small. Easy to undo: it is the order of the writing.\n\n**Recommendation.** A. The nine are one system and not nine features, and a part is easier to judge once the whole can be seen. One a turn keeps each piece short enough to read and correct.\n\n**This is wrong if:** you already see the whole and only want the parts written down. Then B.\n\nOn your resolve I change the passage this thread is on to: \"Their order is not settled. Each is first described in full, and the order is decided from that.\""
+			},
+			{
+				"Id": "rep-ijp-95g-7dm",
+				"By": "andre@cube12",
+				"At": "2026-12-30T11:44:33.427Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-1vm-h8n-vst",
+		"Anchor": {
+			"Text": "Each is named for what a person would get.",
+			"Prefix": "s own window. The opportunities ",
+			"Suffix": " They are in the order I would t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T11:43:08.572Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T11:45:54.192Z",
+			"Revision": 2,
+			"RevisionId": "rev-r6o-v9u-hq2",
+			"Outcome": "Resolved with no reply: the text of my last reply went in. Opportunity 3, Commands, is now Interface elements of your own: a person adds menu entries and buttons and connects each to a function of Consensus or to a routine of a plugin. Its size is large. No tenth opportunity was added."
+		},
+		"Created": "2026-12-30T11:26:14.768Z",
+		"Replies": [
+			{
+				"Id": "rep-ol6-03u-vbx",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:26:14.768Z",
+				"Text": "**Conversation.** What is missing from this list?\n\nThe nine above are what I found by reading what the engine offers a host and what Consensus has. You know what you want to write plugins for. Name a plugin you have in mind, in a line, and I will say which of the nine it needs, or add a tenth.\n\nResolve with no reply if nothing is missing."
+			},
+			{
+				"Id": "rep-ew8-ore-tfw",
+				"By": "andre@cube12",
+				"At": "2026-12-30T11:39:31.955Z",
+				"Text": "all suggestions look good. i also envisioned the ability for plugins to add menu items or buttons within the consensus UI. Maybe we can build a system in consensus that supports user-defined interface elements that are connected to consensus functions and bsic-script routines."
+			},
+			{
+				"Id": "rep-ey9-rtn-byn",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:41:06.005Z",
+				"Text": "What I understood: you want more than a plugin offering a command. You want Consensus to have a way for a person to define interface elements, a menu entry or a button, and to connect each to something that does the work: a function of Consensus itself, or a routine in a BasicScript plugin. So an element need not have a script behind it at all.\n\nThat is opportunity 3 made larger, so I would rewrite 3 and not add a tenth. On your resolve I apply this as the new text of section 3:\n\n> ### 3. Interface elements of your own\n>\n> A person adds menu entries and buttons to the Consensus window, and connects each to what it does: a function of Consensus, or a routine of a BasicScript plugin.\n>\n> - **Gives:** a Consensus shaped to the project. For example: a button on a plan that sets it to Finished and archives it in one press; an entry in a thread's menu that runs the plugin's \"check this against our house rules\"; a button in the title bar that makes the release notes from the Finished plans.\n> - **An element is** a label, an icon, a place in the window (a plan's menu, a thread's menu, a row of the tree, the title bar, the application menu), and what it is connected to. It may say when it shows: only on a Draft, only to an Owner.\n> - **Connected to a function of Consensus:** one of the operations Consensus already has, with its arguments filled in from where the element was pressed (this plan, this thread). No script is needed.\n> - **Connected to a routine:** a procedure of a plugin, handed the same. The engine's Automatable Subs let a script say which of its procedures are meant for this.\n> - **Needs:** where the elements are defined (by a plugin, in the project's settings, or both), which places of the window take them, and what a routine may do once pressed, which is opportunity 2.\n> - **Size:** large. It is a new system on the page, and the other opportunities with a face (4, 7, 9) would use it.\n\nOne thing I changed on purpose: I put it at large and said that Forms, Settings and Starting a plugin would build on it. If you see it as a smaller thing than that, say so and I will cut it back.\n\nResolve with no reply to take this text."
+			}
+		]
+	},
+	{
+		"Id": "thr-4q6-cln-xxr",
+		"Anchor": {
+			"Text": "A team wants its plans kept to a few rules of its own, and its release notes written without anyone remembering to.",
+			"Prefix": " a form One plugin: House Rules ",
+			"Suffix": " Started (9). In Project setting"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T11:55:35.004Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T11:57:10.167Z",
+			"Revision": 5,
+			"RevisionId": "rev-xof-0pa-kzf",
+			"Outcome": "The owner answered A: a plugin is written by the people of a project, for their own project. The text says so under House Rules and under What this plan leaves out, and says that nothing is written so as to shut out plugins for strangers."
+		},
+		"Created": "2026-12-30T11:45:54.249Z",
+		"Replies": [
+			{
+				"Id": "rep-2dz-g2t-5de",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:45:54.249Z",
+				"Text": "**Question.** Who writes a plugin, and who is it for?\n\n**Choices.**\n- A. The people of a project, for their own project. A plugin travels with the repository, or is copied as a folder to another project.\n- B. A, and also plugins made to be given to strangers: published, installed by name, kept up to date.\n\n**Weight.** Medium. Hard to undo once plugins are out: B asks for versions, a promise that a procedure's name and arguments do not change, and a way to trust a plugin you did not write.\n\n**Detail.** House Rules is written under A. Under B the same plugin needs more of every part: settings that explain themselves to someone who has never met the author, questions to the person that say who made the plugin, and a place to find plugins. B also touches the open work on monetization.\n\n**Recommendation.** A, and write nothing that shuts B out. Everything in the picture is useful to one team, and what B needs is clearer once a few plugins exist.\n\n**This is wrong if:** plugins are meant to be something Consensus-AI offers or sells. Then the names and the settings must be designed for strangers from the first Subplan."
+			},
+			{
+				"Id": "rep-f1u-mx3-exo",
+				"By": "andre@cube12",
+				"At": "2026-12-30T11:55:35.004Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-ixj-mdr-qae",
+		"Anchor": {
+			"Text": "A plugin's folder may hold elements beside its scripts, in the same form as the project's.",
+			"Prefix": "nt is. A plugin brings its own. ",
+			"Suffix": " They show while the plugin is s"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:15:52.811Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:15:52.824Z",
+			"Revision": 10,
+			"RevisionId": "rev-atr-rb7-ae6",
+			"Outcome": "The owner answered both: the project has elements of its own, made in Project settings, and a plugin may bring some in its folder."
+		},
+		"Created": "2026-12-30T11:57:10.201Z",
+		"Replies": [
+			{
+				"Id": "rep-fwg-ml0-fx4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:57:10.201Z",
+				"Text": "**Question.** Where does a person define an interface element?\n\n**Choices.**\n- A. In Project settings only. Every element belongs to the project.\n- B. In a plugin only. An element is always a part of a plugin's folder.\n- C. Both: the project has elements of its own, and a plugin may bring some with it.\n\n**Weight.** Medium. Hard to undo once projects keep elements: it is where they are stored.\n\n**Detail.** Your words were elements \"connected to consensus functions and basic-script routines\". An element connected to a function has no script, so under B it would need an empty plugin to live in. Under A, a plugin that offers a routine would leave it to each project to make the entry for it by hand.\n\n**Recommendation.** C. The project's own elements cover the ones with no script, and a plugin that carries its entries works the moment it is switched on.\n\n**This is wrong if:** you want one place to look to see everything that was added to the window. Then A, and a plugin only offers routines for the project to connect."
+			},
+			{
+				"Id": "rep-ha5-lmz-kva",
+				"By": "andre@cube12",
+				"At": "2026-12-30T19:50:01.783Z",
+				"Text": "I dont understand the question."
+			},
+			{
+				"Id": "rep-7fl-1t4-rep",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T19:54:12.816Z",
+				"Text": "Put plainly, with no letters:\n\nYou asked for menu entries and buttons that people add to the window. Each one has to be written down somewhere. There are two places it could be written down:\n\n1. **In the project.** You open Project settings, press New element, fill in the label and what it does. The element belongs to the project.\n2. **In a plugin's folder.** Whoever writes a plugin puts a small file beside its scripts that says \"this plugin adds the entry Check house rules to a plan's menu\". Switch the plugin on and the entry is there; switch it off and it is gone. Nobody fills in a form.\n\nThe question is whether Consensus should have the first way, the second way, or both.\n\nAn example of why it matters. Say you write the plugin house-rules, with a routine CheckPlan, and use it in three projects.\n\n- With only the first way, you make the menu entry by hand in each of the three projects.\n- With only the second way, a button that needs no script at all (say \"Finish\", which just sets the state) has nowhere to live, because it belongs to no plugin.\n- With both, each case has its place.\n\nI recommend both. If that reads right to you, resolve the thread with no reply. If you would sooner have one place only, say which."
+			},
+			{
+				"Id": "rep-86p-ivo-uqj",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:13:43.690Z",
+				"Text": "both"
+			}
+		]
+	},
+	{
+		"Id": "thr-3hm-st0-oqy",
+		"Anchor": {
+			"Text": "For entries, the places are a plan's menu (where New Comment, New subplan and Report are), a thread's menu, the menu of a row of the tree and the application menu in the title bar. For buttons, they are a plan's heading beside the state picker, the title bar, a thread's card and the foot of the tree.",
+			"Prefix": "sus has. Place: where it shows. ",
+			"Suffix": " Shows when: always, or only for"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T19:35:29.319Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T19:54:12.647Z",
+			"Revision": 7,
+			"RevisionId": "rev-4r5-v7j-l5g",
+			"Outcome": "The owner answered C: entries in the four menus, and buttons in a plan's heading, the title bar, a thread's card and the foot of the tree."
+		},
+		"Created": "2026-12-30T11:57:10.215Z",
+		"Replies": [
+			{
+				"Id": "rep-ykr-hpg-fr9",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:57:10.215Z",
+				"Text": "**Question.** Which places of the window take elements in the first build?\n\n**Choices.**\n- A. Menus only: a plan's menu, a thread's menu, a tree row's menu, the application menu.\n- B. A, and buttons in one place: a plan's heading, beside the state picker.\n- C. B, and buttons in more places: the title bar, a thread's card, the foot of the tree.\n\n**Weight.** Medium. Easy to add a place later, hard to take one away once projects use it.\n\n**Detail.** A menu takes any number of entries without changing how the window looks. A button is always in view, which is its worth and its cost: five projects' buttons in a plan's heading crowd it. Each place is also a piece of the page that has to be opened up and tested.\n\n**Recommendation.** B. Menus cost the window nothing, and the plan's heading is where the acts a person repeats most are: the state, the report, the tasks.\n\n**This is wrong if:** the elements you have in mind are about threads more than about plans. Then a thread's card needs buttons too."
+			},
+			{
+				"Id": "rep-te5-8tl-dn0",
+				"By": "andre@cube12",
+				"At": "2026-12-30T19:35:29.313Z",
+				"Text": "C"
+			}
+		]
+	},
+	{
+		"Id": "thr-f6y-if3-wf6",
+		"Anchor": {
+			"Text": "An element is never connected to a function of Consensus directly.",
+			"Prefix": "ressed.Plan, \"Finished\" End Sub ",
+			"Suffix": " A script can call them, so a bu"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:15:52.975Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:15:52.991Z",
+			"Revision": 11,
+			"RevisionId": "rev-v2n-ix9-00g",
+			"Outcome": "The owner decided that an element calls only a routine of a BasicScript plugin and never a function of Consensus directly, since a script can call them. Section 3 is rewritten so: no list of functions for elements, one way for an element to do anything."
+		},
+		"Created": "2026-12-30T11:57:10.229Z",
+		"Replies": [
+			{
+				"Id": "rep-799-w0i-grj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:57:10.229Z",
+				"Text": "**Question.** Which functions of Consensus may an element be connected to?\n\n**Choices.**\n- A. Every operation Consensus has, 78 today.\n- B. A chosen list: the ones that act on what was pressed, a plan, a thread, an item of the tree or the project. Nothing of users, tokens, licenses, LLM connections or the Server's settings.\n- C. B at first, and a project's Owner may add others by name in the project's file.\n\n**Weight.** Medium. Easy to widen later, hard to narrow.\n\n**Detail.** Whatever the list, a function is performed as the person who pressed, so an element gives nobody a right they lack. The risk is a different one: a button whose label says one thing and which does another, pressed by an Owner. A short list keeps what a project's button can do to what the person can see happen in front of them.\n\n**Recommendation.** B. It covers the examples in this plan, and it leaves out everything that reaches accounts and other people.\n\n**This is wrong if:** you want elements for running a Server, such as a button that mints a token or adds a user. Then C."
+			},
+			{
+				"Id": "rep-h2l-xmv-cdj",
+				"By": "andre@cube12",
+				"At": "2026-12-30T19:44:51.820Z",
+				"Text": "Lets start with B, but I am interested in maximizing the integration potential. List the 78 operations that are available."
+			},
+			{
+				"Id": "rep-xmv-vhf-1o4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T19:54:12.832Z",
+				"Text": "The 78, by what they are about. **Bold** marks the ones I would put on the first list: 18.\n\n| About | Operations |\n|---|---|\n| Plans and documents (12) | list_plans, **create_plan**, read_plan, rename_plan, write_text, **delete_plan**, **set_state**, **write_personality**, **report**, **report_markdown**, list_revisions, read_revision |\n| Threads (8) | list_threads, **thread**, **reply**, reanchor, **resolve**, delete_thread, apply, waiting |\n| The tree (10) | create_folder, rename_folder, delete_folder, **move_item**, **copy_item**, **archive_item**, **restore_item**, **export_item**, list_trash, empty_trash |\n| Projects (10) | list_projects, create_project, update_project, delete_project, move_project, mount_project, **export_project**, import_project, read_interaction, **write_interaction** |\n| Runs and tasks (8) | list_tasks, run_lists, package_run, **start_run**, list_runs, read_run, **stop_run**, delete_run |\n| Plugins (8) | list_plugins, plugin_debug, debug_plugin, stop_plugin_debug, list_plugin_questions, answer_plugin_question, list_plugin_answers, forget_plugin_answer |\n| LLM connections (6) | list_llms, create_llm, check_llm, update_llm, check_saved_llm, delete_llm |\n| Accounts (9) | list_users, create_user, read_user, update_user, delete_user, mint_token, revoke_token, activity, set_roles |\n| The server and you (7) | me, read_view, write_view, instructions, instructions_token, read_settings, write_settings |\n\nEach is described in the guide's API page.\n\nHow I chose the 18:\n\n- **Left out because a button cannot use them:** the 27 that only read (the list_ and read_ ones, waiting, me and the like). A press that reads shows nothing. A routine gets its reading through the `Consensus` object instead. report and report_markdown are in because they open a page.\n- **Left out because they need words typed at the time:** rename_plan, write_text, apply, reanchor, the folder names. An element's form is filled in once, so what it passes is fixed. These fit a routine once there are forms (opportunity 4).\n- **Left out as B says:** accounts, tokens, LLM connections, the Server's settings, and answering a plugin's questions, which is a person's alone.\n- **Left out as too large for one press:** delete_thread, empty_trash, delete_project, import_project.\n\nOn the most integration: the wide reach belongs to routines more than to buttons. A routine can read, decide and then act, and section 2 now says a script calls the same list. So this list is decided once for both, and widening it later widens both. An Owner adding operations by name (C) can be added on top without changing anything stored.\n\nIf the 18 read right, resolve the thread and I write the list into the text. Name any to add or drop in a reply."
+			},
+			{
+				"Id": "rep-zoi-ck7-je6",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:10:35.822Z",
+				"Text": "since all of these operations are available to a script, then we should limit the integrated buttons and menus to calling only basicscript functions and not directly calling consensus functions. that should simplify things."
+			}
+		]
+	},
+	{
+		"Id": "thr-o7w-vf0-8oi",
+		"Anchor": {
+			"Text": "An element is a few lines of the project's file, so it travels with the repository:",
+			"Prefix": "s switched off. How it is kept. ",
+			"Suffix": " { \"Label\": \"Finish and archive\""
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T19:52:00.364Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T19:54:12.670Z",
+			"Revision": 8,
+			"RevisionId": "rev-29p-teq-d3z",
+			"Outcome": "The owner answered A: an element does one thing, one function or one routine. What takes several steps is a routine. The stored form and the examples say so."
+		},
+		"Created": "2026-12-30T11:57:10.245Z",
+		"Replies": [
+			{
+				"Id": "rep-8zi-j2j-xi5",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T11:57:10.245Z",
+				"Text": "**Question.** May one element do several things in a row?\n\n**Choices.**\n- A. One thing: one function or one routine.\n- B. A short list of steps, done in order, stopping at the first one that is refused or fails.\n\n**Weight.** Small. Easy to undo while no project has elements; it is the form an element is stored in.\n\n**Detail.** \"Finish and archive\" in the text is two functions. Under A it needs a routine and so a plugin, which is fine once plugins can act (opportunity 2) and not possible before. Under B the person sees a state change go through and the archiving refused, and has to understand that the element stopped half way.\n\n**Recommendation.** B, with the message naming the step that stopped it. Two or three functions in a row are the commonest wish, and they should not need a script.\n\n**This is wrong if:** you would sooner keep an element to one plain meaning and send everything longer to a routine. Then A."
+			},
+			{
+				"Id": "rep-eg6-9w2-xff",
+				"By": "andre@cube12",
+				"At": "2026-12-30T19:52:00.364Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-b3x-uth-ctl",
+		"Anchor": {
+			"Text": "A plugin's act carries the name of the person whose act set the procedure off, with the plugin named beside it, as an agent's is: \"house-rules by andre\".",
+			"Prefix": " in Consensus has a name on it. ",
+			"Suffix": " Where nobody set it off, as at "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T19:56:23.781Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:15:52.470Z",
+			"Revision": 9,
+			"RevisionId": "rev-r8g-b11-cr4",
+			"Outcome": "The owner answered A: an act carries the name of the person whose act set the procedure off, with the plugin named beside; with nobody, the person who switched the plugin on. The text says so already."
+		},
+		"Created": "2026-12-30T19:54:13.041Z",
+		"Replies": [
+			{
+				"Id": "rep-8ra-glz-o55",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T19:54:13.041Z",
+				"Text": "**Question.** Whose name does a plugin's act carry?\n\n**Choices.**\n- A. The person whose act set the procedure off (who pressed, who changed the state), with the plugin named beside: \"house-rules for andre\". With nobody, as at a time of day, the person who switched the plugin on.\n- B. Always the person who switched the plugin on.\n- C. An account of the plugin's own, given a role in the project like a Service account.\n\n**Weight.** Large. Hard to undo: the name is written into every reply and revision a plugin makes, and it decides what a plugin may do.\n\n**Detail.** The name is also the rights. Under A a plugin does only what the person in front of it may do, so a Member's press cannot set a state that is the Owner's. Under B a Member's press can, since the plugin acts as the Owner who switched it on; Consensus would have to record who that was, which it does not today. Under C the plugin's rights are set like anyone's and seen in the roles, at the price of an account to make for each plugin.\n\n**Recommendation.** A. Nobody gains a right through a plugin, and the history says both who and what.\n\n**This is wrong if:** you want a plugin to do for a Member what the Member may not do, such as finishing a plan when its rules are met. Then B or C."
+			},
+			{
+				"Id": "rep-c6j-yum-ynv",
+				"By": "andre@cube12",
+				"At": "2026-12-30T19:56:23.781Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-6sx-8zk-by7",
+		"Anchor": {
+			"Text": "For acts in Consensus it is asked about once for each kind of act, in one sentence:",
+			"Prefix": "ile, a program or the internet. ",
+			"Suffix": " \"house-rules wants to change th"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T20:01:09.467Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:15:52.653Z",
+			"Revision": 10,
+			"RevisionId": "rev-atr-rb7-ae6",
+			"Outcome": "The owner answered B: a plugin is asked about once for each kind of act in Consensus, the answer kept as the answers about files are."
+		},
+		"Created": "2026-12-30T19:54:13.053Z",
+		"Replies": [
+			{
+				"Id": "rep-1u1-adf-zno",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T19:54:13.053Z",
+				"Text": "**Question.** Is a person asked before a plugin acts in Consensus?\n\n**Choices.**\n- A. No. Switching the plugin on is the permission, and each act shows the plugin's name.\n- B. Once for each kind of act (replying, setting states, writing text), the answer kept as the answers about files are.\n- C. Before each act.\n\n**Weight.** Medium. Easy to make stricter later, awkward to loosen once people rely on being asked.\n\n**Detail.** A plugin is asked about files, programs and the internet because those reach the machine, where nothing is recorded and nothing can be taken back. An act in Consensus is recorded with its name, is held to the person's rights, and can be undone: a revision, the trash, a state set back. Under B and C a plugin that acts at night, or for someone not at a window, waits on an answer.\n\n**Recommendation.** A.\n\n**This is wrong if:** on a Server with several people, it is not acceptable that a plugin an Owner switched on posts under a Member's name without that Member having agreed. Then B, asked of each person once."
+			},
+			{
+				"Id": "rep-zye-bqz-kqj",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:01:09.467Z",
+				"Text": "B, although it is starting to seem complicated to understand and use."
+			}
+		]
+	},
+	{
+		"Id": "thr-etj-frq-789",
+		"Anchor": {
+			"Text": "A routine that was pressed runs in the page, in the window of the person who pressed, and its forms with it.",
+			"Prefix": "rk look. Where the script runs. ",
+			"Suffix": " The procedures of a plugin's mo"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T20:18:11.711Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:19:22.824Z",
+			"Revision": 12,
+			"RevisionId": "rev-8bs-lay-zll",
+			"Outcome": "The owner answered A: a pressed routine and its forms run in the page, in the window of the person who pressed; moments stay in the server. The text says so already."
+		},
+		"Created": "2026-12-30T20:15:53.163Z",
+		"Replies": [
+			{
+				"Id": "rep-y2k-ugl-ioe",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T20:15:53.163Z",
+				"Text": "**Question.** Where does a routine that shows a form run?\n\n**Choices.**\n- A. In the page. A pressed routine and its forms run in the window of the person who pressed. Moments stay in the server.\n- B. In the server. The form lives in the server and the window shows a copy of it: every click and keystroke travels there and back.\n- C. No forms for now. A routine can say a sentence and ask for one line, nothing more.\n\n**Weight.** Large. Hard to undo: it decides what a plugin author can count on, and B needs work in the engine first.\n\n**Detail.** Under A nothing new is needed from the engine, the script acts as the person because it is in that person's window, and a form answers at once. Its price: a form cannot be shown at a moment, and a plugin's part in the page shares no values with its part in the server. Under B a plugin is one program and a moment can show a form, but the engine has no way to show a form somewhere other than where the script runs. That would be built in basic-script's own project before anything here. Under C, elements and acting are built and forms wait.\n\n**Recommendation.** A. It is the smallest build that gives a real form, and a moment that wants to ask becomes a button that asks and then acts.\n\n**This is wrong if:** what you want most is a form at a moment nobody pressed for, such as a question the instant a thread is resolved by someone else, or a plugin that keeps values between a moment and a form. Then B."
+			},
+			{
+				"Id": "rep-n1a-1gu-kl9",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:18:11.711Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-lq7-wz7-oit",
+		"Anchor": {
+			"Text": "A script may call every operation Consensus has, except the two that are a person's alone: answering a plugin's question and taking an answer back.",
+			"Prefix": "day when a file is not allowed. ",
+			"Suffix": " Whose name an act carries. Ever"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:19:23.003Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:19:23.021Z",
+			"Revision": 13,
+			"RevisionId": "rev-pku-niz-rv7",
+			"Outcome": "The owner decided that BasicScript reaches Consensus functions in the same way the LLM does through the API and MCP. So: every operation, made from the one definition, refused where an agent is refused (answering a plugin's question, taking an answer back), and named as an agent is, \"house-rules by andre\"."
+		},
+		"Created": "2026-12-30T20:15:53.176Z",
+		"Replies": [
+			{
+				"Id": "rep-7n6-cgi-ptx",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T20:15:53.176Z",
+				"Text": "**Question.** Which operations of Consensus may a script call?\n\n**Choices.**\n- A. All of them, as the person it acts for, except the two that are a person's alone: answering a plugin's question and taking an answer back.\n- B. A, without accounts, tokens, LLM connections and the Server's settings.\n\n**Weight.** Medium. Easy to widen later, hard to narrow once plugins use an operation.\n\n**Detail.** You wrote that all of these operations are available to a script, and this thread makes that a decision of its own. A script acts as the person and never beyond their rights, and you decided that a plugin is asked about once for each kind of act. So under A the reach is wide and seen: a plugin that wants to change accounts has to ask, in those words, and most people say no. Under B the question never comes up.\n\n**Recommendation.** A. One rule and no list to keep, and the asking shows what a plugin reaches for.\n\n**This is wrong if:** an Administrator will run plugins written by others and may allow without reading. Then B."
+			},
+			{
+				"Id": "rep-d90-bti-jc6",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:17:18.648Z",
+				"Text": "basicscript should be able to reach consensus functions in the same way that the LLM does through the API/MCP."
+			}
+		]
+	},
+	{
+		"Id": "thr-2nr-hwz-kxs",
+		"Anchor": {
+			"Text": "Every operation of Consensus that changes something is a moment.",
+			"Prefix": "ad waits on a person. The rule. ",
+			"Suffix": " A plugin may have a procedure t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:38:54.213Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:38:54.231Z",
+			"Revision": 16,
+			"RevisionId": "rev-rfe-01a-uwo",
+			"Outcome": "The owner wants all the moments: every operation that changes something can be heard. How each is named is left to the object model, asked for in the owner's thread."
+		},
+		"Created": "2026-12-30T20:19:23.189Z",
+		"Replies": [
+			{
+				"Id": "rep-x58-038-db4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T20:19:23.189Z",
+				"Text": "**Question.** How are new moments added?\n\n**Choices.**\n- A. By rule: every operation that changes something is a moment, with a procedure before and one after, named from the operation and handed one thing, the call.\n- B. By hand: a list of about twelve more moments in today's style, each with its own name and its own arguments, such as Thread_Opened(Plan, Thread, By).\n\n**Weight.** Large. Hard to undo: the names and arguments are what every plugin is written against.\n\n**Detail.** A follows what you said of acting, that a script reaches Consensus as an LLM does through the API: the same operations a script can call are the ones it can hear. Nothing is left out and a new operation can be heard the day it is made. Its price is in the reading: Before_thread(Call) says less than Thread_BeforeOpen(Plan, Thread, By), and an operation is not always one event, since apply both settles a thread and saves a text. B reads better and is chosen with care, and anything not on the list cannot be heard until someone adds it.\n\n**Recommendation.** A, with today's five procedures kept as they are.\n\n**This is wrong if:** you expect plugins to be written mostly by people who do not know the API. Then B, and the list is the next thing to settle."
+			},
+			{
+				"Id": "rep-ej0-veh-8kp",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:32:14.374Z",
+				"Text": "I want all the moments."
+			},
+			{
+				"Id": "rep-ciu-34o-ui0",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T20:38:54.213Z",
+				"Text": "All of them, then: every operation that changes something can be heard. I resolve this on your words and the text keeps that.\n\nHow they are named is the one thing I leave open, because your new thread asks for an object model with events in Office's way. If the model is written first, each moment gets a name on its object (Thread_Opened, Plan_TextSaved) and the names in section 1 today (Before_thread) are replaced by those."
+			}
+		]
+	},
+	{
+		"Id": "thr-cdz-52y-jvx",
+		"Anchor": {
+			"Text": "A plugin runs only when a person or an agent does something. There is no daily or timed moment.",
+			"Prefix": "No moment that nobody sets off. ",
+			"Suffix": " What a moment costs. A procedur"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T20:23:42.735Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T20:38:54.048Z",
+			"Revision": 15,
+			"RevisionId": "rev-5gn-iyx-uj3",
+			"Outcome": "The owner answered A: no moment that nobody sets off. A plugin runs only when a person or an agent does something. The daily moment and the daily reply of the example are gone."
+		},
+		"Created": "2026-12-30T20:19:23.202Z",
+		"Replies": [
+			{
+				"Id": "rep-8jr-3sd-2g2",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T20:19:23.202Z",
+				"Text": "**Question.** Does a plugin get a moment that nobody sets off?\n\n**Choices.**\n- A. No. A plugin runs only when a person or an agent does something.\n- B. Once a day, and when Consensus starts.\n- C. On a schedule the plugin states in its plugin.json, no oftener than once a minute.\n\n**Weight.** Small. Easy to add to later.\n\n**Detail.** The House Rules example replies on threads that have waited too long, and that needs something to run when nobody is pressing anything. Consensus has to be running for it: a Sidecar that is closed runs nothing, and the day's run happens at its next start. Under C a plugin can watch something outside, a build or a mailbox, at the price of scripts running all day.\n\n**Recommendation.** B.\n\n**This is wrong if:** you want plugins that watch something outside Consensus and bring it in. Then C."
+			},
+			{
+				"Id": "rep-rkw-xgg-j4g",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:23:42.735Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-43u-0b8-ftt",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T21:02:06.006Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T21:03:54.005Z",
+			"Revision": 17,
+			"RevisionId": "rev-wpk-uzr-raf",
+			"Outcome": "The owner agreed to try it: the Consensus object model is specified first, in the way of the Office applications, and the integration is written against it. The model is a section of its own before The whole picture; More moments and Plugins that act are cut down to the model's events and methods; elements and forms read from Consensus.Window."
+		},
+		"Created": "2026-12-30T20:37:57.672Z",
+		"Replies": [
+			{
+				"Id": "rep-sye-2t3-ryo",
+				"By": "andre@cube12",
+				"At": "2026-12-30T20:37:57.672Z",
+				"Text": "It feels like this plan is getting derailed a bit and I cant help but wonder if we need to look at this in a different way. I want this whole think to work in the way that the MS Office products do. Each Office application exports one or more object models that the script can write against. Exported objects also have events (we call them moments) that the script can respond to.\n\nWe already have exported functions in the form of the API and MCP. Scripts should be able to call these in the same way that the LLM does.\n\nWould it simplify things to specify the consensus object model first and then think about how the integration will work?"
+			},
+			{
+				"Id": "rep-iee-39r-b61",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T20:38:54.385Z",
+				"Text": "Yes. I think it would, and I think you are right about the derailing: I have been describing nine features one after another, and each one has had to invent its own bit of the same thing. The `Consensus` object in section 2, `Pressed` in section 3, `Call` in section 1 and `ThePlan` on the form are four pieces of one object model that nobody has written down.\n\n**What it would look like, in Office's terms**\n\n| Office | Consensus |\n|---|---|\n| Application | `Consensus`: Projects, ActiveProject, Me, Version, Window |\n| Documents, Document | `Project.Plans`, `Plan`: Title, State, Text, Revision, Threads, Subplans; Archive, Copy, Report, StartRun |\n| Paragraphs, Comments | `Plan.Threads`, `Thread`: Status, Anchor, Replies; Reply, Resolve, Apply |\n| Document_BeforeSave(Cancel) | the moments, as events of the object they happen to: Plan_BeforeStateChange, Plan_TextSaved, Thread_Opened |\n| CommandBars | `Consensus.Window`: its menus and buttons, which is what interface elements are |\n| UserForms | the engine's forms |\n\n**How it fits what you said about the API.** The operations stay the floor. Every method and every property that is set performs exactly one operation, and every event is one operation seen from before or after. A script can also call an operation flat, by its name, exactly as an LLM does. So the object model is a way of reading and writing the same 78 things, not a second set of things. A test holds the two together, as one does for the API page today.\n\n**What it does to this plan.**\n\n- The object model becomes the first section, written before anything else is taken further: the objects, their properties, their methods, their events, and for each the operation behind it.\n- Moments (1) and acting (2) stop being features with designs of their own. They become \"the model's events\" and \"the model's methods\", and most of their text goes.\n- Interface elements (3) and forms (4) stay, written against the model: an element is an entry in `Consensus.Window`, and a routine is handed objects of the model.\n- 5 to 9 wait until the model is written. I have not taken 5 this turn.\n\n**What carries over unchanged.** Everything you have decided: a plugin acts as the person with the plugin named beside, it is asked once for each kind of act, elements call only routines, a form runs in the page, a script reaches every operation, and you want all the moments.\n\n**One caution.** Events named in Office's way (Thread_Opened) are named by hand, one for each operation that changes something, about 45. That is the careful list from the moments thread, made complete. It is more writing than a rule, and it is the part worth the care, since it is what plugins are written against.\n\nIf this is the way to go, resolve this thread and next turn I write the object model as the plan's first section and cut 1 and 2 down to it."
+			},
+			{
+				"Id": "rep-v9i-uk4-ib8",
+				"By": "andre@cube12",
+				"At": "2026-12-30T21:02:06.006Z",
+				"Text": "yeah, lets try this."
+			}
+		]
+	},
+	{
+		"Id": "thr-zdy-qwk-b1s",
+		"Anchor": {
+			"Text": "The Consensus object model",
+			"Prefix": "e the application's own window. ",
+			"Suffix": " What a script writes against, i"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-30T21:20:18.579Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T21:21:20.762Z",
+			"Revision": 18,
+			"RevisionId": "rev-qer-3fd-l4y",
+			"Outcome": "The owner: this is the right idea; a new plan of its own, Consensus Object Model (pln-gkf-q8c-wa9), comes first, and this plan is taken up again later. The model's section is moved there and a pointer is left here."
+		},
+		"Created": "2026-12-30T21:20:18.579Z",
+		"Replies": [
+			{
+				"Id": "rep-6nc-m4q-cta",
+				"By": "andre@cube12",
+				"At": "2026-12-30T21:20:18.579Z",
+				"Text": "Yes, this is the right idea. Lets make a new plan (not a sub-plan) for it called \"Consensus Object Model\" first and then come back to this integration plan later."
+			}
+		]
+	}
+]

@@ -1,0 +1,14 @@
+{
+	"Id": "pln-tk0-bkl-ahk",
+	"Title": "The Model as a Package",
+	"Kind": "plan",
+	"State": "Draft",
+	"Created": "2026-12-31T03:48:58.776Z",
+	"Updated": "2026-12-31T03:48:58.797Z",
+	"Revision": 1,
+	"Head": "rev-c24-hk2-8ri",
+	"Personality": {
+		"Discretion": "partner",
+		"Pushback": "haste"
+	}
+}

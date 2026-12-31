@@ -45,6 +45,7 @@ const VIEW = require( './View.js' );
 const INTERACTION = require( './Interaction.js' );
 const PLUGINS = require( './Plugins.js' );
 const PLUGIN_GATE = require( './PluginGate.js' );
+const MODEL_EVENTS = require( './model/Events.js' );
 
 const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
@@ -106,11 +107,17 @@ function Operations( Context )
 	let git = Context.Git || null;
 	let users = Context.Users || null;
 	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
-	let plugin_pending = new Set();
+	let model_events = MODEL_EVENTS.Events();	// plan The Model's Events, Step 1 (model/Events.js)
 	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
 	let plugin_debug = Context.PluginDebug || null;	// plan Debugging Plugins, Step 2 (PluginDebug.js): a Sidecar's alone
 	let list = [];
 	let by_name = {};
+
+	// The plugins are a listener of the model's events, and the only one so far.
+	if ( plugins )
+	{
+		plugins.Listen( model_events );
+	}
 
 
 	// define: one operation into the list, its Action read from the route table over a sample of its path (every
@@ -218,9 +225,11 @@ function Operations( Context )
 
 
 	//-----------------------------------------------------------------
-	// Plugins (plan Plugins, Step 1): scripts run at three moments (Plugins.js): a plan's state changes, a thread is
-	// resolved, a thread comes to wait on a person. Before a moment a plugin may refuse it (the operation answers 409
-	// with the plugin's sentence); after it the plugins are told, and the operation does not wait for them.
+	// The model's events (plan The Model's Events, Step 1; model/Events.js). Three moments raise them so far: a plan's
+	// state changes, a thread is resolved, a thread comes to wait on a person. Before a moment its before event is
+	// asked, and a listener may refuse it (the operation answers 409 with the listener's sentence); after it the after
+	// event is told, and the operation does not wait for the listeners. The plugins (plan Plugins, Step 1; Plugins.js)
+	// are a listener: an event has the name of the procedure a plugin answers it with.
 
 	// A plan as a script reads it: what it is, its count of threads by status, and its project.
 	function plugin_plan( plan, threads, project )
@@ -281,7 +290,6 @@ function Operations( Context )
 	}
 
 
-	// Before a moment: the first plugin that refuses it, { Plugin, Sentence }, or null.
 	// Who set a moment going, for a question a plugin may come to ask: the speaker, and whether it is an agent.
 	function plugin_cause( participant )
 	{
@@ -289,34 +297,31 @@ function Operations( Context )
 	}
 
 
-	async function plugin_refusal( moment, project, values, participant )
+	// What an event of a moment is handed: the project it happens in, the values a procedure of the event's name is
+	// called with, and who set it going.
+	function handed_of( project, values, participant )
 	{
-		if ( !plugins || !project )
-		{
-			return null;
-		}
-		return await plugins.Before( moment, project, values, plugin_cause( participant ) );
+		return { Project: project, Values: values, Cause: plugin_cause( participant ) };
 	}
 
 
-	// After a moment: the plugins are told. Nothing waits for them; plugins_settled says when they are done.
+	// Before a moment: its before event is asked. The first listener that refuses it, { Sentence, Plugin? }, or null.
+	async function plugin_refusal( moment, project, values, participant )
+	{
+		return await model_events.Ask( PLUGINS.MOMENTS[ moment ].Before, handed_of( project, values, participant ) );
+	}
+
+
+	// After a moment: its after event is told. Nothing waits for the listeners; plugins_settled says when they are done.
 	function plugin_after( moment, project, values, participant )
 	{
-		if ( !plugins || !project )
-		{
-			return;
-		}
-		let running = plugins.After( moment, project, values, plugin_cause( participant ) ).then( function () { plugin_pending.delete( running ); } );
-		plugin_pending.add( running );
+		model_events.Tell( PLUGINS.MOMENTS[ moment ].After, handed_of( project, values, participant ) );
 	}
 
 
 	async function plugins_settled()
 	{
-		while ( plugin_pending.size )
-		{
-			await Promise.all( Array.from( plugin_pending ) );
-		}
+		await model_events.Settled();
 	}
 
 

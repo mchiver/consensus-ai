@@ -27,12 +27,13 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 
 - **Stack:** Node 22 or later, Express, AngularJS, Bootstrap, CodeMirror 6 (the default editor) and Monaco (the other choice), marked. Electron and electron-builder for the applications. No TypeScript, few dependencies.
 - **`src/`, the server.** The modules that matter most:
-  - `Operations.js`: every operation defined once and performed by one function (70 of them). The REST API, the MCP tools and a run's tools are three faces of this one definition.
+  - `Operations.js`: every operation defined once and performed by one function (78 of them). The REST API, the MCP tools and a run's tools are three faces of this one definition.
   - `Api.js` (the routes only), `Mcp.js` (the protocol, no library), `Rules.js` (the consensus rules, pure functions), `Store.js` (the files), `Tree.js`, `Anchors.js`, `Ids.js`.
   - `Interaction.js`: the parameters of interaction (the project's switches, a plan's Personality) and the sentence each tells an agent.
   - `Instructions.js`: the text served at `/instructions`.
   - Who is calling: `Participants.js`, `Users.js`, `Roles.js`, `Clerk.js`, `License.js`, `Gate.js`.
-  - Plugins: `Plugins.js` (loads, builds and runs a plugin's BasicScript scripts at the three moments), `PluginGate.js` (asks the person before a script reaches outside), `PluginDebug.js` (in a Sidecar, offers one plugin to the engine's Studio to be debugged), `PluginWorld.js` (what a script is handed, described once for the engine and the Studio). The engine is `@mchiver/basic-script` 0.1.1, from npm.
+  - `model/Events.js`: the model's events, the first file of the object model. A change is asked about before it and told after it through this one component; three moments raise events so far (a state change, a resolve, a thread coming to wait on a person).
+  - Plugins: `Plugins.js` (loads, builds and runs a plugin's BasicScript scripts; it listens to the model's events and answers each with the procedure of its name), `PluginGate.js` (asks the person before a script reaches outside), `PluginDebug.js` (in a Sidecar, offers one plugin to the engine's Studio to be debugged), `PluginWorld.js` (what a script is handed, described once for the engine and the Studio). The engine is `@mchiver/basic-script` 0.1.4, from npm; About shows its version.
   - LLM runs on a Server: `Tasks.js`, `Llms.js`, `Runner.js`, `Runs.js`, `Package.js`, `Tools.js`, and `Loop.js` with its adapters `Anthropic.js`, `OpenAI.js`, `Ollama.js`.
   - The rest: `Report.js`, `ProjectPort.js` (export and import), `View.js` (the look), `Git.js`, `Sidecar.js` (the one-project address), `Host.js`, `Probe.js`, `Atomic.js`, `Events.js`, `Files.js`, `Start.js`, `Server.js`.
 - **`electron/`:** what the four applications share (`App.js`, `Windows.js`, `Page.js`, `Proxy.js`, `Settings.js`, `Servers.js`, `CurrentUser.js`).
@@ -41,7 +42,7 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 - **`build/`:** one electron-builder config per application. `npm run dist` builds four NSIS installers into `~dist/<desktop|server|sidecar|client>/`.
 - **`docs/`:** the public site. `index.html` (the landing page), `pricing.html`, `guide/*.md` with the rendered `.html` beside each (14 pages, in `guide/pages.json`'s order), `images/` (60 pictures, made by the script, never by hand), `demo/recipe-box.json` (the demo project the pictures show).
 - **`.guides/`:** `build-with-consensus.md` and `build-with-sidecar.md` (what an agent is served at `/instructions`), `run-the-smoke.md`. **`.definitions/`:** `sidecar-mode.md`.
-- **`test/`:** 40 files, 327 tests, `node --test`.
+- **`test/`:** 49 files, 374 tests, `node --test`.
 - **Deployment:** `Dockerfile`, `compose.yaml` (the Server, headless, port 3500). No server is deployed anywhere today.
 
 ## Data
@@ -93,7 +94,8 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 ## Where the plans are
 
 - **Finished:** every built plan, with its threads and build log. The last is Debugging Plugins (2026-12-26).
-- **Drafts:** UI Tweaks XI, empty so far.
+- **Drafts:** Consensus Object Model, in the state Plan: the object model as the core of Consensus, in the way of the Office applications, with four Subplans for its steps (events, objects, ports, package). The Model's Events is Working: its Step 1 is built (the component, and the three moments moved onto it), Steps 2 to 6 are not. The other three are Drafts. Basic-Script Integration, a survey of where BasicScript can do more in Consensus, waits on the object model; nothing of it is built.
+- **Open:** UI Tweaks XI, empty so far.
 - **Deprecated:** plans kept as the record and not to be built as written, among them Teams (with User Management, LLM Tasks and Promotion and Monetization beneath it), The Server, Installer, Agent Feedback 2026-12-02 and Consensus Philosophy. Much of what they settled was built under later plans.
 - **Archive:** Monetization.
 - **Context:** this Readme, and Changes: the record of every change, newest first. A change is recorded there, never here.
@@ -113,7 +115,7 @@ Later plans, on the owner's word:
 
 For the owner's judgement, from the last Structure report:
 
-- `src/Operations.js` is at 3,709 lines and grows with every plan.
+- `src/Operations.js` is at 4,112 lines and grows with every plan.
 - A project's two Settings sections save in two ways: the look with Save, the switches as they are changed.
 - The opening of the This project section is written twice, on the server and in the page.
 - `readme.md` and the landing page do not yet say the idea in six lines; the wording is the owner's.

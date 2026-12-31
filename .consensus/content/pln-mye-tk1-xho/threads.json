@@ -1,0 +1,97 @@
+[
+	{
+		"Id": "thr-v1t-954-27l",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T05:50:11.125Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T05:51:25.069Z",
+			"Revision": 3,
+			"RevisionId": "rev-69q-e96-4mg",
+			"Outcome": "Step 1 accepted: the component, and the three moments moved onto it. Steps 2 to 6 remain; the plan stays Working."
+		},
+		"Created": "2026-12-31T05:11:42.136Z",
+		"Replies": [
+			{
+				"Id": "rep-4b9-99r-fyq",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T05:11:42.136Z",
+				"Text": "**Build log: Step 1, the component, and the three moments moved onto it.**\n\nSteps 2 to 6 are not built. This log is for Step 1 alone; the plan stays Working after it.\n\n**What was built**\n\n- **The component,** `src/model/Events.js`, the first file of the model's folder: `Before`, `On`, `Requested` to listen, `Ask`, `Tell`, `Gather` to raise. It knows nothing of plugins and looks at nothing it is handed.\n- **The plugins listen,** `src/Plugins.js`: a new `Listen( Events )`. An event has the name of the procedure that answers it; the plugin code that runs a procedure is the code that was there.\n- **The three moments raise events,** `src/Operations.js`: a state change, a resolve and a thread coming to wait on a person now go through the component and no longer call the plugins. The operations make the component and have the plugins listen to it.\n- Nothing changes for a plugin or a person: the same five procedures, the same values handed, the same sentences.\n\n**How it was checked**\n\n- `test/ModelEvents.test.js`, new, 8 tests: order of listeners, the first refusal wins and the rest are not run, an after is not waited for, a failing listener of each kind, and a BASIC plugin heard through the component.\n- The plugin tests as they were, unchanged: `Plugins`, `PluginMoments`, `PluginReach`, `PluginGate`, `PluginDebug` pass.\n- Every test file that needs no browser: 297 of 297 pass.\n- In a browser: `PluginsUi`, `PluginQuestionsUi`, `PluginDebugUi` pass. `InteractionUi` fails one test in about one run of three, a different test each time, each waiting on the page for 10 seconds. The last commit does the same without this change (1 failure in 3 runs of a copy), so it is not from this step. It is not fixed here.\n- Not run: the full `Ui` file, the desktop tests and the smoke.\n\n**Departures**\n\n- At \"It knows nothing of plugins\": a listener of every event.\n- At \"runs the after listeners, and does not wait for them\": `Settled`.\n\n**Left for Step 2, on purpose**\n\n- The operations still say the moment (`StateChange`, `Resolve`) and look the event's name up in the plugins' table. Step 2 has each operation name its events itself and drops the table.\n- The component is made inside the operations and nothing outside reaches it yet, so the plugins are its only listener.\n- The header comment of `src/Plugins.js` does not list `Listen`; the function's own comment describes it.\n\n**Structure**\n\n- `src/Operations.js`: 4,107 to 4,112 lines. `src/Plugins.js`: 616 to 664. New: `src/model/Events.js` 205, `test/ModelEvents.test.js` 186.\n- Written more than once: the pairing of a moment and its two event names is read both ways, by the operations from the moment to the name and by the plugins from the name back to the moment.\n- Could be cut out: what a plugin is handed (`plugin_plan`, `plugin_thread` in `Operations.js`) is the beginning of the model's Plan and Thread and could move to `src/model/`.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- Whether a plugin you use behaves as before: a refusal of a state change still shows its sentence, and a procedure told after still runs.\n- `src/model/Events.js`, as the first file of the core: whether its six names read the way you want the model to read."
+			}
+		]
+	},
+	{
+		"Id": "thr-7yj-hj7-91h",
+		"Anchor": {
+			"Text": "It knows nothing of plugins",
+			"Prefix": "e the model grows from here on. ",
+			"Suffix": ": Before( Name, Listener ): a li"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T05:49:09.770Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T05:51:25.005Z",
+			"Revision": 2,
+			"RevisionId": "rev-wd1-bdj-nk4",
+			"Outcome": "A listener may be added under the name * for every event; the plugins listen this way."
+		},
+		"Created": "2026-12-31T05:11:42.150Z",
+		"Replies": [
+			{
+				"Id": "rep-sry-dxj-pe7",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T05:11:42.150Z",
+				"Text": "**Departure: a listener of every event.**\n\n- **The plan says:** a listener is added for an event by its name: `Before( Name, Listener )`, `On( Name, Listener )`, `Requested( Name, Listener )`.\n- **What was built:** the same, and a listener may also be added under the name `*`, for every event. It is handed the event's name second.\n- **Why:** the plugins answer an event by having a procedure of its name, so they listen to all of them and look for the procedure. Without this they would have to be given the list of events, and be told again each time one is added.\n\n**The passage should read:** \"It knows nothing of plugins. A listener is added for one event by its name, or under the name `*` for every event; it is handed what the event is about, and the event's name:\""
+			}
+		]
+	},
+	{
+		"Id": "thr-ibe-grf-l5b",
+		"Anchor": {
+			"Text": "runs the after listeners, and does not wait for them",
+			"Prefix": " nothing. Tell( Name, Handed ): ",
+			"Suffix": ". Gather( Name, Handed ): runs t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T05:50:06.661Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T05:51:25.043Z",
+			"Revision": 3,
+			"RevisionId": "rev-69q-e96-4mg",
+			"Outcome": "Settled() says when every listener that was told has run."
+		},
+		"Created": "2026-12-31T05:11:42.167Z",
+		"Replies": [
+			{
+				"Id": "rep-ob1-mwp-9h9",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T05:11:42.167Z",
+				"Text": "**Departure: `Settled`.**\n\n- **The plan says:** `Tell( Name, Handed )` runs the after listeners, and does not wait for them.\n- **What was built:** that, and `Settled()`, which answers once every listener that was told has run.\n- **Why:** nothing waits for an after, so a test that looks at what a plugin did after an event needs a way to know the plugin is done. The operations had this for the plugins (`PluginsSettled`); it now belongs to the component.\n\n**The passage should read:** \"`Tell( Name, Handed )`: runs the after listeners, and does not wait for them. `Settled()` says when all that were told have run; the tests wait on it.\""
+			}
+		]
+	}
+]

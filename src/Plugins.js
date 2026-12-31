@@ -588,6 +588,53 @@ function Plugins( Options )
 	}
 
 
+	// The moment an event of the model belongs to, and its side: an event has the name of the procedure that answers
+	// it. Null for an event no procedure answers yet.
+	function moment_of( Name )
+	{
+		for ( let moment of Object.keys( MOMENTS ) )
+		{
+			if ( MOMENTS[ moment ].Before === Name )
+			{
+				return { Moment: moment, Side: 'Before' };
+			}
+			if ( MOMENTS[ moment ].After === Name )
+			{
+				return { Moment: moment, Side: 'After' };
+			}
+		}
+		return null;
+	}
+
+
+	// Listen( Events ): the plugins become a listener of the model's events (plan The Model's Events, Step 1;
+	// model/Events.js). Each event is handed { Project, Values, Cause }: the project it happened in, the values the
+	// procedure of the event's name is called with, and who set it going. A before event answers the first refusal
+	// of a plugin, as Before does; an after event runs the plugins, as After does. An event with no project is not
+	// heard yet.
+	function Listen( Events )
+	{
+		Events.Before( '*', async function ( Handed, Name )
+		{
+			let found = moment_of( Name );
+			if ( !found || found.Side !== 'Before' || !Handed || !Handed.Project )
+			{
+				return null;
+			}
+			return await Before( found.Moment, Handed.Project, Handed.Values, Handed.Cause );
+		} );
+		Events.On( '*', async function ( Handed, Name )
+		{
+			let found = moment_of( Name );
+			if ( !found || found.Side !== 'After' || !Handed || !Handed.Project )
+			{
+				return;
+			}
+			await After( found.Moment, Handed.Project, Handed.Values, Handed.Cause );
+		} );
+	}
+
+
 	function Faults()
 	{
 		return faults.slice();
@@ -599,6 +646,7 @@ function Plugins( Options )
 		Unnamed: Unnamed,
 		Before: Before,
 		After: After,
+		Listen: Listen,
 		Faults: Faults,
 	};
 }

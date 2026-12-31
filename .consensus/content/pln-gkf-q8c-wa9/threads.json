@@ -1,0 +1,239 @@
+[
+	{
+		"Id": "thr-vbo-3cl-j6l",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T21:40:23.736Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T21:40:23.770Z",
+			"Revision": 2,
+			"RevisionId": "rev-fg3-vd6-omo",
+			"Outcome": "The owner: the object model is the core of Consensus and its authority; the application and the store sit around it and can be replaced (a database for the files, a server with no window, another application driving the same model). The text says so, says where Consensus stands against it, and how to get there. The way there, in place or a new codebase, is asked in a thread of its own."
+		},
+		"Created": "2026-12-30T21:26:25.969Z",
+		"Replies": [
+			{
+				"Id": "rep-dcl-2vh-j41",
+				"By": "andre@cube12",
+				"At": "2026-12-30T21:26:25.969Z",
+				"Text": "The Object Model should be the core of Consensus. If properly defined, the Object Model (OM) should be where all interactions are resolved. This means the API/MCP calls resolve to a calls in the OM. All user interactions (changing state, clicking menu items, etc.) should also resolve to the OM. The OM is the ultimate authority and how Consensus works and what it does. I am aware that this may necessitate a rewrite or an entirely new codebase. Discuss."
+			},
+			{
+				"Id": "rep-90f-6sq-jgm",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T21:27:16.658Z",
+				"Text": "I agree with the aim and disagree with one conclusion: it does not need a new codebase. Here is why.\n\n**Consensus already resolves everything in one place.** `src/Operations.js` opens with: \"every operation of Consensus defined once and performed by one function. The REST API, the MCP server and the run's tools are faces of this one definition: none has an operation of its own. Every rule lives here or in Rules.js, none in a client.\" The window goes through the API, so a click that changes anything ends there too. The authority you describe exists. What it lacks is the form: it is 78 procedures in one file of 4,100 lines, not objects with members and events.\n\n**So what you are asking for is an inversion, not a new product.** Today the plan I wrote says \"the operations are the floor and the model is a way to read them\". You are saying the reverse: the model is the floor, and an API call, an MCP tool and a click are each a face of one member. I think that is the better way round, for three reasons:\n\n- **Events come for nothing.** If every change is a member of an object, there is one place where before and after are raised. Today the three moments are written into the operations one at a time. The live updates to the page and the Changes record could hang off the same place.\n- **Rules sit with what they guard.** \"Only an Owner sets a state\" is a line in Plan, not a row of a table of routes.\n- **One description.** The API page, the MCP tools, the script's model and the plugin guide are all made from the model.\n\n**Where I would hold back.**\n\n- **A new codebase.** The source is 19,000 lines and most of it is not about this: the anchors, the store and its queue, the runs, the sign-in, the Sidecar, the whole window. All of it works and would be rewritten for no gain. And the 49 test files test Consensus through its API, which is exactly what lets the inside be rebuilt while the outside is held still.\n- **The window's own state.** What is open, what is selected, the theme: these belong to one window, not to Consensus. They stay `Consensus.Window`, in the page. A click that changes data resolves to the model; a click that opens a panel does not.\n- **The shape.** A model that reads well in a script is not by that alone the right core for a server. `plan.State = \"Finished\"` is one write. An apply settles a thread and saves a text together, and must stay one act. So the core has methods that do whole things, and the script's property-setting is a thin layer over them. The two should be designed together but they are not the same list.\n\n**How I would get there, without a day in which Consensus does not work.**\n\n1. Finish this plan: the model on paper, as the authority. Every operation described as a member.\n2. One gate: every operation passes through one place that raises the model's events. Small, and it gives plugins all the moments.\n3. Move the operations' insides into the objects, one object at a time, Thread first. Each operation shrinks to a few lines that find the object and call the member. The API tests do not change, and prove nothing else did.\n4. When the last one has moved, the model is the core, and Operations.js is a list of faces.\n\n**What I would need from you.** Three answers, which I will put as threads if you want it that way: that the model is the core (I say yes), whether it is reached in place by those steps or by a new codebase (I say in place), and that the window's own state stays outside it (I say yes).\n\n**I am wrong about the codebase if** there are other things in the present one you want gone anyway, such as the front end's framework or the file store. Then a new codebase carries those too, and it is a larger decision that should be made for those reasons and not for this one."
+			},
+			{
+				"Id": "rep-8t4-zq2-njv",
+				"By": "andre@cube12",
+				"At": "2026-12-30T21:39:21.381Z",
+				"Text": "I agree with the main ideas here.\n\nthe way i envision this, the application framework and file store should be on top of the OM. Given the OM, someone could us that (us included) to develop an entirely new application that drives the OM and operates in the same way. For example, we could store the content in a sqlite database rather than in files, or have an option which does that. this should be allowable with the OM. Another example is using the OM as a dedicated server without an interface. These things may already be possible, i am just communicating the nuance of my vision and what I expect to be able to do as a result."
+			}
+		]
+	},
+	{
+		"Id": "thr-rk6-nvk-snf",
+		"Anchor": {
+			"Text": "In place, without a day on which Consensus does not work.",
+			"Prefix": "the server in it. Getting there ",
+			"Suffix": " Nothing is thrown away, and Con"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T21:44:11.425Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-30T21:44:11.460Z",
+			"Revision": 3,
+			"RevisionId": "rev-yw4-g9q-nqj",
+			"Outcome": "The owner answered A: in place, nothing thrown away, Consensus used while it is built out. The model must make other applications easier, a phone app for one, and not harder: the text says the API is a whole face and that no member asks for what only one kind of machine has."
+		},
+		"Created": "2026-12-30T21:40:23.783Z",
+		"Replies": [
+			{
+				"Id": "rep-5xk-6gm-gg4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-30T21:40:23.783Z",
+				"Text": "**Question.** How is the object model made the core?\n\n**Choices.**\n- A. In place. The present code is turned into the model by steps: one gate for events, then the operations' insides moved into objects one at a time, then the store's port, ending as a folder of its own that needs nothing above it.\n- B. A new codebase. The model is written fresh as a package of its own, and Consensus is built again on top of it.\n\n**Weight.** Large. Hard to undo: B sets the present code aside, and months of work ride on either.\n\n**Detail.** Both end at what you described: a model that another application can drive, with a store that can be changed and no need of a window. Under A Consensus works on every day of the change, and the 49 test files, which reach it through the API, hold the outside still while the inside moves. Its risk is that old shapes survive because moving them was easier than rethinking them. Under B the model is designed clean, and everything that is not the model is written again too: anchors, runs, sign-in, the Sidecar, the window. None of that gains from being rewritten.\n\n**Recommendation.** A.\n\n**This is wrong if:** there are other things in the present code you want gone anyway, such as the window's framework. Then B carries them, and should be chosen for those reasons."
+			},
+			{
+				"Id": "rep-bgj-sgi-2dt",
+				"By": "andre@cube12",
+				"At": "2026-12-30T21:43:12.351Z",
+				"Text": "A. I dont want to throw anything away and I want to keep using Consensus as we build it out. I just want to make sure that we are enabling flexibility rather than restricting it. For example, I have been thinking of making a phone app version of consensus and I want the OM to help me do that rather than complicate it or force extra work at that time."
+			}
+		]
+	},
+	{
+		"Id": "thr-mct-r1l-5gx",
+		"Anchor": {
+			"Text": "A test holds the faces to the model",
+			"Prefix": "listed as the model is written. ",
+			"Suffix": ": every member has its face in t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T03:01:59.869Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T03:15:54.532Z",
+			"Revision": 5,
+			"RevisionId": "rev-f08-l3r-ln0",
+			"Outcome": "The owner: a full battery of tests, since the model is the core of the product. A section, How the model is tested, says what the battery holds: every member, refusal, event, store and face, and that no step is done until its tests are."
+		},
+		"Created": "2026-12-31T03:01:59.869Z",
+		"Replies": [
+			{
+				"Id": "rep-1hu-soa-5tj",
+				"By": "andre@cube12",
+				"At": "2026-12-31T03:01:59.869Z",
+				"Text": "We will want a full battery of tests. Since this will serve as the core of our product, we will want it to be bulletproof."
+			}
+		]
+	},
+	{
+		"Id": "thr-rs6-m5i-3x4",
+		"Anchor": {
+			"Text": "Project",
+			"Prefix": "y operation, flat the one named ",
+			"Suffix": " Member What it is Operation Id,"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T03:24:31.350Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T03:25:17.424Z",
+			"Revision": 7,
+			"RevisionId": "rev-ekm-tiu-lmv",
+			"Outcome": "The owner answered B: a plugin adds to the LLM Instructions through an event. The model has a third kind of event, Requested, and its first is Instructions_Requested(Project, By): the text it returns is added under a heading naming the plugin."
+		},
+		"Created": "2026-12-31T03:14:38.206Z",
+		"Replies": [
+			{
+				"Id": "rep-zfe-u6u-yx0",
+				"By": "andre@cube12",
+				"At": "2026-12-31T03:14:38.206Z",
+				"Text": "is there a way for plugins to contribute to the LLM Instructions?"
+			},
+			{
+				"Id": "rep-rqt-g66-ajx",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T03:15:54.714Z",
+				"Text": "Not today. The LLM Instructions are one text made by Consensus: the guide, with a section about this server put first. A project adds to what an LLM is told only through its Context documents, the Readme first.\n\nIt should be possible, and the model has the place for it: `Consensus.Instructions`. There are two ways a plugin could add to it.\n\n**Choices.**\n- A. A file. A plugin's folder may hold `instructions.md`. While the plugin is on, its text is added to the project's LLM Instructions under a heading that names the plugin. No script runs.\n- B. A procedure. The plugin has a Function that is called when the instructions are made and returns the text to add, so it can depend on who asks and on the state of the project.\n- C. Both: the file, and the procedure for a plugin that needs more.\n\n**Weight.** Small. Easy to add B later on top of A.\n\n**Detail.** Text in the instructions is text an agent follows, so it matters that a person can see what was added and by which plugin. A file is in the repository and reads the same every time. A procedure can say something different to each agent, which is its power and makes it harder to check. B is also the first event on something that only reads, which the model does not have so far.\n\n**Recommendation.** A now. B belongs with \"Scripts that shape what an LLM is told\" in Basic-Script Integration, when that is taken up.\n\n**This is wrong if:** what you have in mind already depends on the moment, such as \"tell the agent which plans are Working right now\". Then C."
+			},
+			{
+				"Id": "rep-wj1-3o3-3mh",
+				"By": "andre@cube12",
+				"At": "2026-12-31T03:24:31.349Z",
+				"Text": "B. Seems like this should be an event \"InstructionsRequested\" or similar."
+			}
+		]
+	},
+	{
+		"Id": "thr-prb-g65-b9a",
+		"Anchor": {
+			"Text": "A Server may have several stores, and each project is kept in one of them.",
+			"Prefix": "alls. A store for each project. ",
+			"Suffix": " A project that lives in a repos"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T03:21:08.493Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T03:25:17.594Z",
+			"Revision": 7,
+			"RevisionId": "rev-ekm-tiu-lmv",
+			"Outcome": "The owner answered A: the store is chosen for each project. The text says so already."
+		},
+		"Created": "2026-12-31T03:15:55.008Z",
+		"Replies": [
+			{
+				"Id": "rep-nyl-fmu-ixl",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T03:15:55.008Z",
+				"Text": "**Question.** Is the store chosen for the whole Server, or for each project?\n\n**Choices.**\n- A. For each project. A Server may have several stores; a project in a repository stays in its files, another lives in a database.\n- B. For the whole Server. One setting: everything in files, or everything in a database.\n\n**Weight.** Medium. Hard to undo once projects are spread over stores; it shapes the port, which must then name the store of a project.\n\n**Detail.** The files have one worth a database cannot have: the project travels in the repository and its state is in every commit, which you asked for. A database has another: a project needs no folder, so it can be made from a phone or on a Server nobody can reach the disk of. Under B a Server gets one of the two for all its projects. Under A each project gets the one that fits it, at the price of a port that knows which store a project is in, and of a person having to understand that two projects on one Server can be kept differently.\n\n**Recommendation.** A.\n\n**This is wrong if:** you see the database as a way to run a large Server and the files as the way for a single developer, never both on one machine. Then B is simpler and enough."
+			},
+			{
+				"Id": "rep-kf9-0t6-clf",
+				"By": "andre@cube12",
+				"At": "2026-12-31T03:21:08.493Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-ns1-l14-syt",
+		"Anchor": {
+			"Text": "Talking to an LLM service and looping over its tool calls is outside",
+			"Prefix": "in the queue, and how it ended. ",
+			"Suffix": ": it is a small harness, distinc"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T03:32:30.691Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T03:33:23.666Z",
+			"Revision": 12,
+			"RevisionId": "rev-p0s-jg7-nzk",
+			"Outcome": "The owner answered A: carrying out a run is outside the model, behind a port. It is a mini-harness and logically distinct from Consensus proper."
+		},
+		"Created": "2026-12-31T03:30:33.593Z",
+		"Replies": [
+			{
+				"Id": "rep-11h-suf-0kj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T03:30:33.593Z",
+				"Text": "**Question.** Is carrying out an LLM run a part of the model, or asked of a runner outside it?\n\n**Choices.**\n- A. Outside. The model keeps the run: who asked, the task, the package, the queue, how it ended. A runner behind a port talks to the LLM service and loops over its tool calls.\n- B. Inside. The model talks to the LLM services itself, as the Server does today.\n\n**Weight.** Medium. Hard to undo once other applications are built on the model: it decides what they get with it.\n\n**Detail.** Under A the model needs no network and no keys to be whole, a test of it never calls a service, and an application can bring a runner of its own: a phone that hands runs to a Server, a runner for a service Consensus does not know. Its price is one more boundary to hold. Under B anything that loads the model has LLM runs with nothing more to set up, and the model carries the adapters for three services and whatever they change.\n\n**Recommendation.** A, with today's runner shipped beside the model, so the Server loses nothing.\n\n**This is wrong if:** you see the LLM runs as what Consensus is, more than as something it starts. Then B."
+			},
+			{
+				"Id": "rep-dj7-zam-jwl",
+				"By": "andre@cube12",
+				"At": "2026-12-31T03:32:30.691Z",
+				"Text": "A. This describes a mini-harness and should be logically distinct from Consensus proper."
+			}
+		]
+	}
+]

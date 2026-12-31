@@ -4,6 +4,38 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Events, Step 1: the component, and the three moments moved onto it
+
+- **What and where:** the plan The Model's Events (pln-mye-tk1-xho), set to Plan by the owner and to Working for the build. `src/model/Events.js` is the first file of the model; the plugins listen to it (`src/Plugins.js`), and a state change, a resolve and a thread coming to wait raise their events through it (`src/Operations.js`). Nothing changes for a plugin or a person. The build log and two departures wait on the owner in the plan; nothing is committed.
+- **How it was checked:** `test/ModelEvents.test.js` (8); every test file that needs no browser, 297 of 297; the plugin pages in a browser. `InteractionUi` fails one test in about one run of three, with and without this change.
+- **Model:** Claude Fable 5.2.
+## 2026-12-30: Consensus Object Model is a Plan, and its four Subplans are drafted
+
+- **What and where:** the owner set Consensus Object Model to Plan: the object model is the core of Consensus, reached in place, with stores, a runner, a working copy and a clock behind ports. Four Subplans, Drafts, one for each step after the first: The Model's Events (pln-mye-tk1-xho), The Model's Objects (pln-f0w-t23-0k2), The Model's Ports (pln-h4j-ial-frp), The Model as a Package (pln-tk0-bkl-ahk). Nothing is built.
+- **The Readme:** says where the two plans are.
+- **Model:** Claude Fable 5.2.
+## 2026-12-30: the plan Consensus Object Model is drafted
+
+- **What and where:** a new Draft in the Drafts folder (pln-gkf-q8c-wa9), asked for by the owner in a thread of Basic-Script Integration: what a script writes against, in the way of the Office applications. Objects with properties, methods and events, each member over one operation. Its first text is the section written in Basic-Script Integration, moved; that plan keeps a pointer and waits on this one. Nothing is built.
+- **Basic-Script Integration on the way there:** fourteen threads applied (interface elements call only routines, a plugin acts as the person with its name beside, asked once for each kind of act, forms run in the page, every operation reachable and every change heard, no timed moment).
+- **The Readme:** names the new Draft.
+- **Model:** Claude Fable 5.2.
+## 2026-12-30: the plan Basic-Script Integration is drafted
+
+- **What and where:** a new Draft in the Drafts folder, asked for in the chat: a survey of where BasicScript can do more in Consensus, nine opportunities, each to become a Subplan when chosen. Two threads wait on the owner: which comes first, and what is missing. Nothing is built.
+- **The Readme:** names the engine at 0.1.4 and the new Draft; UI Tweaks XI is listed under Open, where it is.
+- **Model:** Claude Fable 5.2.
+## 2026-12-30: the engine at 0.1.4, its version in About, and `.consensus` in every commit
+
+- **What and where:** work with no plan, asked for in the chat.
+  - The BasicScript engine went from 0.1.1 to 0.1.4 (`package.json`, `package-lock.json`). Nothing else had to change.
+  - About shows the engine's version on each server's line, "version 0.5.2 · BasicScript 0.1.4": `/api/me` answers `EngineVersion`, read from the installed package (`src/Operations.js`, `public/js/roots.js`, `public/index.html`, the guide's API page).
+  - The LLM Instructions say that `.consensus` goes into every commit, since it shows the state of the project at that time (`.guides/build-with-sidecar.md`, `.guides/build-with-consensus.md`). The owner said so, and that the trash is part of it.
+  - `.consensus/sidecar.json`, the Sidecar's window file, is ignored and no longer tracked (`.gitignore`), on the owner's word.
+  - The test "an API connection's Details" (`test/Ui.test.js`) failed now and then: the form focuses its Name box about a tenth of a second after it opens, and under load that landed while the Key was typed. The test now waits for that focus. The page was not changed.
+- **How it was checked:** the eight plugin test files against 0.1.4 (39 tests), `Api` (42), `Operations` (6), `Client` (9), the six files that read the instructions, and `Ui` alone (49 of 49 after the test was steadied). About was not looked at in a window by the agent.
+- **Commits:** 1ad760b, 6925436, 5ac0833, d551442, fd1ed15 and 69e9578, with the owner's 577a107 (the license) and 2ba3336 (the project's tree); pushed, origin/master 69e9578.
+- **Model:** Claude Fable 5.2.
 ## 2026-12-26: the Studio knows what a plugin is handed (Debugging Plugins, step 3)
 
 - **What and where:** the build of step 3 of the plan Debugging Plugins, which holds the detail in its build log. The Studio is told of `Files`, `Programs` and `Web` and of the types `PlanInfo`, `ThreadInfo` and `ProjectInfo`, which a script may now name. New: `src/PluginWorld.js`. Changed: `src/Plugins.js`, `src/PluginDebug.js`, the guide's Plugins and Features pages.
