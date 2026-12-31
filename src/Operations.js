@@ -121,6 +121,15 @@ function Operations( Context )
 		plugins.Listen( model_events, event_names );
 	}
 
+	// A run starts and ends in its own time (Runs.js), so its two after events are told from what the runs say
+	// (plan The Model's Events, Step 3): run_changed, below.
+	let runs_running = {};		// run id -> true, for each run whose start was told
+	let runs_told = Promise.resolve();
+	if ( runs )
+	{
+		runs.OnChange( run_changed );
+	}
+
 
 	// define: one operation into the list, its Action read from the route table over a sample of its path (every
 	// :param an id that matches each pattern, run-x), so the action is the one the API checks.
@@ -290,6 +299,33 @@ function Operations( Context )
 	}
 
 
+	// A folder as a script reads it: Items is how many it holds itself.
+	function plugin_folder( node, project )
+	{
+		return { Id: node.Id || '', Name: node.Name || '', Items: Array.isArray( node.Items ) ? node.Items.length : 0, Project: plugin_project( project ) };
+	}
+
+
+	// A run as a script reads it, from its record or its summary. Task and Llm are the names a person sees; PlanId
+	// and PlanTitle are empty for a run on the project.
+	function plugin_run( run, project )
+	{
+		return {
+			Id: run.Id || '',
+			Status: run.Status || '',
+			Task: run.Task ? ( run.Task.Name || '' ) : '',
+			Llm: run.Llm ? ( run.Llm.Name || '' ) : '',
+			PlanId: run.Plan ? ( run.Plan.Id || '' ) : '',
+			PlanTitle: run.Plan ? ( run.Plan.Title || '' ) : '',
+			By: run.By || '',
+			Started: run.Started || '',
+			Ended: run.Ended || '',
+			Error: run.Error || '',
+			Project: plugin_project( project ),
+		};
+	}
+
+
 	// The id of the folder or plan an item sits in, in a project's tree; null at the root or when it is not there.
 	function parent_of( items, id, holder )
 	{
@@ -422,7 +458,101 @@ function Operations( Context )
 
 	async function plugins_settled()
 	{
+		await runs_told;
 		await model_events.Settled();
+	}
+
+
+	// What the runs say (Runs.OnChange): a run that begins to run is told as Run_Started, one that ends as Run_Ended,
+	// each once and in the order they happened. A run that was queued and stopped ends without having started. The
+	// one who set it going is the one who pressed it.
+	function run_changed( summary )
+	{
+		let name = null;
+		if ( summary.Status === 'running' && !runs_running[ summary.Id ] )
+		{
+			runs_running[ summary.Id ] = true;
+			name = 'Run_Started';
+		}
+		else if ( summary.Status === 'done' || summary.Status === 'failed' || summary.Status === 'stopped' )
+		{
+			delete runs_running[ summary.Id ];
+			name = 'Run_Ended';
+		}
+		if ( !name || !summary.Project )
+		{
+			return;
+		}
+		runs_told = runs_told.then( async function ()
+		{
+			let project = await store.ReadProject( summary.Project.Id );
+			if ( !project )
+			{
+				return;
+			}
+			let presser = { Name: summary.By || '' };
+			let run = plugin_run( summary, project );
+			let values = ( name === 'Run_Started' ) ? [ run, plugin_by( presser ) ] : [ run ];
+			tell( [ [ name, project, values ] ], presser );
+		} ).catch( function ()
+		{
+			// a run's event that could not be told breaks no run
+		} );
+	}
+
+
+	// What a change of a project's settings changes, as the names of its fields: Name and each of Values that is
+	// not what the project has. Nothing, null and false are one; so is an empty list of plugins.
+	function project_changes( project, name, values )
+	{
+		function plain( value, field )
+		{
+			if ( value === undefined || value === null || value === false )
+			{
+				return 'null';
+			}
+			if ( field === 'Plugins' && Array.isArray( value ) && !value.length )
+			{
+				return 'null';
+			}
+			return JSON.stringify( value );
+		}
+		let changes = [];
+		if ( name && name !== project.Name )
+		{
+			changes.push( 'Name' );
+		}
+		for ( let field of Object.keys( values ) )
+		{
+			if ( plain( project[ field ], field ) !== plain( values[ field ], field ) )
+			{
+				changes.push( field );
+			}
+		}
+		return changes;
+	}
+
+
+	// Before a project's settings change: Project_BeforeChange, handed the project as it is and the names of what
+	// changes. A change that changes nothing is not asked about, and neither is one of the list of plugins: no
+	// script keeps itself, or another, switched on.
+	async function asked_change( project, changes, participant )
+	{
+		if ( !changes.length || changes.includes( 'Plugins' ) )
+		{
+			return null;
+		}
+		return await asked( 'Project_BeforeChange', project, [ plugin_project( project ), changes.join( ', ' ), plugin_by( participant ) ], participant );
+	}
+
+
+	// After it: Project_Changed, handed the project as it now is.
+	function tell_change( project, changes, participant )
+	{
+		if ( changes.length )
+		{
+			tell( [ [ 'Project_Changed', project, [ plugin_project( project ), plugin_by( participant ) ] ] ], participant );
+		}
 	}
 
 
@@ -1422,6 +1552,7 @@ function Operations( Context )
 			Interaction: { Type: 'object', Required: true, Description: 'the switches to change, each true or false' },
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
+		Events: [ 'Project_BeforeChange', 'Project_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			let body = object_of( args );
@@ -1435,8 +1566,15 @@ function Operations( Context )
 			{
 				refuse( 400, merged.Problems.join( '; ' ) );
 			}
+			let changes = [];
 			let result = sent( await change_project( project.Id, undefined, async function ( kept )
 			{
+				changes = ( JSON.stringify( kept.Interaction || {} ) === JSON.stringify( merged.Interaction ) ) ? [] : [ 'Interaction' ];
+				let stopped = await asked_change( kept, changes, participant );
+				if ( stopped )
+				{
+					return stopped;
+				}
 				if ( Object.keys( merged.Interaction ).length )
 				{
 					kept.Interaction = merged.Interaction;
@@ -1446,6 +1584,7 @@ function Operations( Context )
 					delete kept.Interaction;
 				}
 			} ) );
+			tell_change( result.Project, changes, participant );
 			return present_interaction( result.Project );
 		},
 	} );
@@ -1740,13 +1879,34 @@ function Operations( Context )
 		Path: '/trash',
 		Description: 'Removes every trashed item of every project for good; the owner\'s.',
 		Parameters: {},
+		Events: [ 'Trash_BeforeEmpty', 'Trash_Emptied' ],
 		Perform: async function ( participant )
 		{
 			if ( participant.Role !== 'owner' )
 			{
 				refuse( 403, 'only the owner empties the trash' );
 			}
+			// The events are raised once for each project that has something in its trash; one refusal and no
+			// project's trash is emptied.
+			let by = plugin_by( participant );
+			let holders = [];
+			for ( let trashed of await store.ListTrash() )
+			{
+				if ( !holders.some( function ( project ) { return project.Id === trashed.Project; } ) )
+				{
+					let project = await store.ReadProject( trashed.Project );
+					if ( project )
+					{
+						holders.push( project );
+					}
+				}
+			}
+			for ( let project of holders )
+			{
+				sent( await asked( 'Trash_BeforeEmpty', project, [ plugin_project( project ), by ], participant ) );
+			}
 			let emptied = await store.EmptyTrash();
+			tell( holders.map( function ( project ) { return [ 'Trash_Emptied', project, [ plugin_project( project ), by ] ]; } ), participant );
 			events.Send( { Kind: 'trash' } );
 			return { Emptied: emptied };
 		},
@@ -2035,6 +2195,7 @@ function Operations( Context )
 			Plugins: { Type: 'array', Description: 'the names of the project\'s plugins, in the order they run (plan Plugins); each a folder of .consensus/plugins' },
 			Version: { Type: 'integer', Description: 'the project version the change was made from; refused when it moved on' },
 		},
+		Events: [ 'Project_BeforeChange', 'Project_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -2048,12 +2209,9 @@ function Operations( Context )
 			{
 				refuse( 400, 'Name is required' );
 			}
+			let changes = [];
 			let result = sent( await change_project( string_of( body.Project ), body.Version, async function ( project )
 			{
-				if ( name )
-				{
-					project.Name = name;
-				}
 				if ( fields.Values.States )
 				{
 					for ( let id of TREE.ItemIds( project.Items ) )
@@ -2064,6 +2222,16 @@ function Operations( Context )
 							return refused( 400, 'the state "' + read.Plan.State + '" is used by the plan "' + read.Plan.Title + '"' );
 						}
 					}
+				}
+				changes = project_changes( project, name, fields.Values );
+				let stopped = await asked_change( project, changes, participant );
+				if ( stopped )
+				{
+					return stopped;
+				}
+				if ( name )
+				{
+					project.Name = name;
 				}
 				Object.assign( project, fields.Values );
 				if ( project.Tasks === null )
@@ -2086,6 +2254,7 @@ function Operations( Context )
 					}
 				}
 			} ) );
+			tell_change( result.Project, changes, participant );
 			return { Project: result.Project };
 		},
 	} );
@@ -2355,6 +2524,7 @@ function Operations( Context )
 			Parent: { Type: 'string', Description: 'a folder\'s id; the root when not given' },
 			Version: { Type: 'integer', Description: 'the project version the change was made from' },
 		},
+		Events: [ 'Folder_BeforeCreate', 'Folder_Created' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -2363,14 +2533,26 @@ function Operations( Context )
 			{
 				refuse( 400, 'Name is required' );
 			}
+			let by = plugin_by( participant );
+			let parent = ( body.Parent === undefined ) ? null : body.Parent;
 			let folder = { Kind: 'folder', Id: new_id( IDS.FOLDER ), Name: name, Items: [] };
-			let result = sent( await change_project( string_of( body.Project ), body.Version, function ( project )
+			let result = sent( await change_project( string_of( body.Project ), body.Version, async function ( project )
 			{
-				if ( !TREE.Insert( project.Items, ( body.Parent === undefined ) ? null : body.Parent, folder, undefined, project.ContextFolder ) )
+				if ( !TREE.CanHold( project.Items, parent, 'folder', project.ContextFolder ) )
+				{
+					return refused( 400, 'Parent is not a folder of the project (the Context folder holds documents only)' );
+				}
+				let stopped = await asked( 'Folder_BeforeCreate', project, [ plugin_project( project ), name, plugin_place( project, parent, '' ), by ], participant );
+				if ( stopped )
+				{
+					return stopped;
+				}
+				if ( !TREE.Insert( project.Items, parent, folder, undefined, project.ContextFolder ) )
 				{
 					return refused( 400, 'Parent is not a folder of the project (the Context folder holds documents only)' );
 				}
 			} ) );
+			tell( [ [ 'Folder_Created', result.Project, [ plugin_folder( folder, result.Project ), by ] ] ], participant );
 			return { Folder: folder, Project: result.Project };
 		},
 	} );
@@ -2387,6 +2569,7 @@ function Operations( Context )
 			Name: { Type: 'string', Required: true },
 			Version: { Type: 'integer', Description: 'the project version the change was made from' },
 		},
+		Events: [ 'Folder_BeforeRename', 'Folder_Renamed' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -2396,7 +2579,9 @@ function Operations( Context )
 				refuse( 400, 'Name is required' );
 			}
 			let folder_id = string_of( body.Folder );
-			let result = sent( await change_project( string_of( body.Project ), body.Version, function ( project )
+			let by = plugin_by( participant );
+			let renamed = null;		// { Node, Old } once the folder has its new name
+			let result = sent( await change_project( string_of( body.Project ), body.Version, async function ( project )
 			{
 				if ( folder_id === project.ContextFolder )
 				{
@@ -2407,8 +2592,22 @@ function Operations( Context )
 				{
 					return refused( 404, 'no such folder' );
 				}
+				// The name it has raises nothing.
+				if ( found.Node.Name !== name )
+				{
+					let stopped = await asked( 'Folder_BeforeRename', project, [ plugin_folder( found.Node, project ), name, by ], participant );
+					if ( stopped )
+					{
+						return stopped;
+					}
+					renamed = { Node: found.Node, Old: found.Node.Name };
+				}
 				found.Node.Name = name;
 			} ) );
+			if ( renamed )
+			{
+				tell( [ [ 'Folder_Renamed', result.Project, [ plugin_folder( renamed.Node, result.Project ), renamed.Old, by ] ] ], participant );
+			}
 			return { Project: result.Project };
 		},
 	} );
@@ -2424,10 +2623,13 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 			Folder: { Type: 'string', Required: true, Description: 'the folder\'s id' },
 		},
+		Events: [ 'Folder_BeforeDelete', 'Folder_Deleted' ],
 		Perform: async function ( participant, args )
 		{
 			let folder_id = string_of( args.Folder );
-			let result = sent( await change_project( string_of( args.Project ), null, function ( project )
+			let by = plugin_by( participant );
+			let deleted = null;
+			let result = sent( await change_project( string_of( args.Project ), null, async function ( project )
 			{
 				if ( folder_id === project.ContextFolder )
 				{
@@ -2442,8 +2644,15 @@ function Operations( Context )
 				{
 					return refused( 409, 'only an empty folder is deleted: move or delete what it holds first' );
 				}
+				let stopped = await asked( 'Folder_BeforeDelete', project, [ plugin_folder( found.Node, project ), by ], participant );
+				if ( stopped )
+				{
+					return stopped;
+				}
+				deleted = found.Node;
 				TREE.Remove( project.Items, found.Node.Id );
 			} ) );
+			tell( [ [ 'Folder_Deleted', result.Project, [ plugin_folder( deleted, result.Project ), by ] ] ], participant );
 			return { Project: result.Project };
 		},
 	} );
@@ -2518,7 +2727,7 @@ function Operations( Context )
 			Parent: { Type: 'string', Description: 'a folder\'s id (or a plan\'s, for a Subplan); the root when not given' },
 			Before: { Type: 'string', Description: 'the id of the child it goes just before; the end when not given' },
 		},
-		Events: [ 'Plan_BeforeMove', 'Plan_Moved' ],
+		Events: [ 'Plan_BeforeMove', 'Plan_Moved', 'Folder_BeforeMove', 'Folder_Moved' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -2538,15 +2747,17 @@ function Operations( Context )
 			}
 			let kind = kind_in( source, id );
 			sent( await check_target( where, kind ) );
-			// The events of a plan or a document that moves; a folder raises none yet.
+			// The events of what moves: a plan's or a document's are the plan's, a folder's the folder's. They are of the
+			// item named; what it holds raises none of its own.
 			let by = plugin_by( participant );
 			let moving = null;
 			let read = ( kind === 'plan' || kind === 'document' ) ? await store.ReadPlan( id ) : null;
-			if ( read )
+			if ( read || kind === 'folder' )
 			{
 				let target = ( source.Id === where.Project ) ? source : await store.ReadProject( where.Project );
 				let parent = parent_of( source.Items, id );
-				moving = { Plan: plugin_plan( read.Plan, read.Threads, source ), Place: await place_at( target, where.Parent ), From: await place_at( source, parent || null ), Target: target };
+				let item = read ? plugin_plan( read.Plan, read.Threads, source ) : plugin_folder( TREE.Find( source.Items, id ).Node, source );
+				moving = { Object: read ? 'Plan' : 'Folder', Item: item, Place: await place_at( target, where.Parent ), From: await place_at( source, parent || null ), Target: target };
 			}
 			let result = null;
 			if ( source.Id === where.Project )
@@ -2566,7 +2777,7 @@ function Operations( Context )
 					{
 						return refused( 400, PARENT_REFUSED );
 					}
-					let stopped = moving ? await asked( 'Plan_BeforeMove', source, [ moving.Plan, moving.Place, by ], participant ) : null;
+					let stopped = moving ? await asked( moving.Object + '_BeforeMove', source, [ moving.Item, moving.Place, by ], participant ) : null;
 					if ( stopped )
 					{
 						return stopped;
@@ -2585,7 +2796,7 @@ function Operations( Context )
 					{
 						return refused( 404, 'no such item in the project' );
 					}
-					let stopped = moving ? await asked( 'Plan_BeforeMove', source, [ moving.Plan, moving.Place, by ], participant ) : null;
+					let stopped = moving ? await asked( moving.Object + '_BeforeMove', source, [ moving.Item, moving.Place, by ], participant ) : null;
 					if ( stopped )
 					{
 						return stopped;
@@ -2618,9 +2829,9 @@ function Operations( Context )
 			sent( result );
 			if ( moving )
 			{
-				// The plan as it is after: in the project it went into.
-				let plan = Object.assign( {}, moving.Plan, { Project: plugin_project( moving.Target ) } );
-				tell( [ [ 'Plan_Moved', moving.Target, [ plan, moving.From, by ] ] ], participant );
+				// The item as it is after: in the project it went into.
+				let item = Object.assign( {}, moving.Item, { Project: plugin_project( moving.Target ) } );
+				tell( [ [ moving.Object + '_Moved', moving.Target, [ item, moving.From, by ] ] ], participant );
 			}
 			return { Project: result.Project };
 		},
@@ -2641,7 +2852,7 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project the copy goes into' },
 			Parent: { Type: 'string', Description: 'a folder\'s id; the root when not given' },
 		},
-		Events: [ 'Plan_BeforeCopy', 'Plan_Copied' ],
+		Events: [ 'Plan_BeforeCopy', 'Plan_Copied', 'Folder_BeforeCopy', 'Folder_Copied' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -2657,15 +2868,21 @@ function Operations( Context )
 				refuse( 409, CONTEXT_KEPT );
 			}
 			sent( await check_target( where, found.Node.Kind ) );
-			// The events of a plan or a document that is copied; a folder raises none yet. They are of the item named:
-			// the Subplans copied with it raise none of their own.
+			// The events of what is copied: a plan's or a document's are the plan's, a folder's the folder's. They are of
+			// the item named: what is copied with it raises none of its own.
 			let by = plugin_by( participant );
 			let read = ( found.Node.Kind === 'plan' || found.Node.Kind === 'document' ) ? await store.ReadPlan( id ) : null;
-			let target = read ? await store.ReadProject( where.Project ) : null;
+			let is_folder = ( found.Node.Kind === 'folder' );
+			let target = ( read || is_folder ) ? await store.ReadProject( where.Project ) : null;
 			let original = read ? plugin_plan( read.Plan, read.Threads, source ) : null;
 			if ( read )
 			{
 				sent( await asked( 'Plan_BeforeCopy', source, [ original, await place_at( target, where.Parent ), by ], participant ) );
+			}
+			if ( is_folder )
+			{
+				original = plugin_folder( found.Node, source );
+				sent( await asked( 'Folder_BeforeCopy', source, [ original, await place_at( target, where.Parent ), by ], participant ) );
 			}
 			let copy = sent( await copy_node( found.Node, where.Project ) );
 			let result = sent( await change_project( where.Project, null, function ( project )
@@ -2679,6 +2896,10 @@ function Operations( Context )
 			if ( copied )
 			{
 				tell( [ [ 'Plan_Copied', target, [ original, plugin_plan( copied.Plan, copied.Threads, target ), by ] ] ], participant );
+			}
+			if ( is_folder )
+			{
+				tell( [ [ 'Folder_Copied', target, [ original, plugin_folder( copy, target ), by ] ] ], participant );
 			}
 			return { Node: copy, Project: result.Project };
 		},
@@ -3827,6 +4048,7 @@ function Operations( Context )
 			Plan: { Type: 'string' },
 			Text: { Type: 'string', Description: 'the instructions for a task with a box' },
 		},
+		Events: [ 'Run_BeforeStart', 'Run_Started', 'Run_Ended' ],
 		Perform: async function ( participant, args )
 		{
 			may_run();
@@ -3838,7 +4060,16 @@ function Operations( Context )
 					refuse( 403, ROLES.Reason( participant.ProjectRole, 'press' ) );
 				}
 			}
-			let started = await runner.Start( object_of( args ), participant );
+			// Run_BeforeStart is asked by the runner once the run is packaged, so once the request is known to be good,
+			// and before anything is pulled or begun. Run_Started and Run_Ended follow in the run's own time (run_changed).
+			let by = plugin_by( participant );
+			let started = sent( await runner.Start( object_of( args ), participant, async function ( made )
+			{
+				let project = await store.ReadProject( made.Project.Id );
+				let read = made.Plan ? await store.ReadPlan( made.Plan.Id ) : null;
+				let plan = read ? plugin_plan( read.Plan, read.Threads, project ) : plugin_plan( { Id: '', Title: '', Kind: 'plan' }, [], project );
+				return await asked( 'Run_BeforeStart', project, [ plan, made.Task.Name, made.Llm.Name, by ], participant );
+			} ) );
 			if ( started.Error )
 			{
 				refuse( started.Status || 400, started.Error );
@@ -3903,6 +4134,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the run\'s id' },
 		},
+		Events: [ 'Run_Ended' ],
 		Perform: async function ( participant, args )
 		{
 			may_run();
@@ -3926,6 +4158,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the run\'s id' },
 		},
+		Events: [ 'Run_BeforeDelete', 'Run_Deleted' ],
 		Perform: async function ( participant, args )
 		{
 			may_run();
@@ -3935,6 +4168,17 @@ function Operations( Context )
 				refuse( 404, 'no run with the id ' + id );
 			}
 			own_run( participant, id );
+			// The events of a record that can be removed: one that is there, of a project that is, and neither running
+			// nor queued (that one is refused below, and no plugin is asked about it).
+			let by = plugin_by( participant );
+			let record = runs.Read( id );
+			let over = !!record && record.Status !== 'running' && record.Status !== 'queued';
+			let project = ( over && record.Project ) ? await store.ReadProject( record.Project.Id ) : null;
+			let run = project ? plugin_run( record, project ) : null;
+			if ( run )
+			{
+				sent( await asked( 'Run_BeforeDelete', project, [ run, by ], participant ) );
+			}
 			try
 			{
 				if ( !runs.Delete( id ) )
@@ -3949,6 +4193,10 @@ function Operations( Context )
 					throw error;
 				}
 				refuse( 409, error.message );
+			}
+			if ( run )
+			{
+				tell( [ [ 'Run_Deleted', project, [ run, by ] ] ], participant );
 			}
 			return { Deleted: id };
 		},
@@ -4283,6 +4531,7 @@ function Operations( Context )
 			Watchers: { Type: 'array' },
 			Version: { Type: 'integer', Description: 'the project version the change was made from' },
 		},
+		Events: [ 'Project_BeforeChange', 'Project_Changed' ],
 		Perform: async function ( participant, args )
 		{
 			needs_users();
@@ -4307,10 +4556,18 @@ function Operations( Context )
 					}
 				}
 			}
+			let changes = [];
 			let result = sent( await change_project( string_of( body.Project ), body.Version, async function ( project )
 			{
+				changes = ( JSON.stringify( ROLES.Clean( project.Roles || {} ) ) === JSON.stringify( roles ) ) ? [] : [ 'Roles' ];
+				let stopped = await asked_change( project, changes, participant );
+				if ( stopped )
+				{
+					return stopped;
+				}
 				project.Roles = roles;
 			} ) );
+			tell_change( result.Project, changes, participant );
 			return { Project: result.Project };
 		},
 	} );

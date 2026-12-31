@@ -7,7 +7,7 @@
 // (plugin_plan and plugin_thread of Operations.js); the members listed here are theirs, and a test holds the two
 // together.
 //
-//   Types() -> { PlanInfo, ThreadInfo, ProjectInfo, PlaceInfo, ReplyInfo, PersonalityInfo }: for each type a test of a value, as the engine's Runtime
+//   Types() -> { PlanInfo, ThreadInfo, ProjectInfo, PlaceInfo, ReplyInfo, PersonalityInfo, FolderInfo, RunInfo }: for each type a test of a value, as the engine's Runtime
 //              takes them (its option types)
 //   World( { Reach } ) -> { globals, types }: the definitions as the engine's Studio takes them. Reach: whether the
 //              scripts are handed Files, Programs and Web; without it the three are left out.
@@ -71,6 +71,27 @@ const REPLY_MEMBERS = [
 const PERSONALITY_MEMBERS = [
 	text( 'Discretion', 'assistant, partner or autonomous.' ),
 	text( 'Pushback', 'none, disagreement, haste or debate.' ),
+];
+
+const FOLDER_MEMBERS = [
+	text( 'Id', 'The folder\'s id.' ),
+	text( 'Name', 'The folder\'s name.' ),
+	count( 'Items', 'How many folders, plans and documents the folder holds itself.' ),
+	{ name: 'Project', kind: 'property', type: 'ProjectInfo', readOnly: true, description: 'The folder\'s project.' },
+];
+
+const RUN_MEMBERS = [
+	text( 'Id', 'The run\'s id.' ),
+	text( 'Status', 'queued, running, done, failed or stopped.' ),
+	text( 'Task', 'The name of the task that was pressed.' ),
+	text( 'Llm', 'The name of the LLM connection the run goes through.' ),
+	text( 'PlanId', 'The id of the plan the run is on; empty for a run on the project.' ),
+	text( 'PlanTitle', 'The title of that plan; empty for a run on the project.' ),
+	text( 'By', 'Who pressed it.' ),
+	text( 'Started', 'When it began to run; empty for a run that never did.' ),
+	text( 'Ended', 'When it ended; empty while it runs.' ),
+	text( 'Error', 'Why it failed or was stopped; empty otherwise.' ),
+	{ name: 'Project', kind: 'property', type: 'ProjectInfo', readOnly: true, description: 'The run\'s project.' },
 ];
 
 const THREAD_MEMBERS = [
@@ -145,10 +166,12 @@ function Types()
 	return {
 		PlanInfo: function ( Value ) { return has_members( Value, PLAN_MEMBERS ); },
 		ThreadInfo: function ( Value ) { return has_members( Value, THREAD_MEMBERS ); },
-		ProjectInfo: function ( Value ) { return has_members( Value, PROJECT_MEMBERS ) && !( 'State' in Value ) && !( 'Status' in Value ) && !( 'Kind' in Value ); },
+		ProjectInfo: function ( Value ) { return has_members( Value, PROJECT_MEMBERS ) && !( 'State' in Value ) && !( 'Status' in Value ) && !( 'Kind' in Value ) && !( 'Items' in Value ); },
 		PlaceInfo: function ( Value ) { return has_members( Value, PLACE_MEMBERS ) && !( 'Title' in Value ); },
 		ReplyInfo: function ( Value ) { return has_members( Value, REPLY_MEMBERS ) && !( 'Status' in Value ); },
 		PersonalityInfo: function ( Value ) { return has_members( Value, PERSONALITY_MEMBERS ) && !( 'Id' in Value ); },
+		FolderInfo: function ( Value ) { return has_members( Value, FOLDER_MEMBERS ) && !( 'Title' in Value ); },
+		RunInfo: function ( Value ) { return has_members( Value, RUN_MEMBERS ); },
 	};
 }
 
@@ -163,6 +186,8 @@ function World( Options )
 		{ name: 'PlaceInfo', description: 'A place in a project\'s tree: a folder, a plan that holds Subplans, or the project for its root.', members: PLACE_MEMBERS },
 		{ name: 'ReplyInfo', description: 'A reply on a thread, as a plugin\'s procedure is handed it.', members: REPLY_MEMBERS },
 		{ name: 'PersonalityInfo', description: 'A plan\'s Personality as it is about to be.', members: PERSONALITY_MEMBERS },
+		{ name: 'FolderInfo', description: 'A folder of a project\'s tree, as a plugin\'s procedure is handed it.', members: FOLDER_MEMBERS },
+		{ name: 'RunInfo', description: 'A run of an LLM connection, as a plugin\'s procedure is handed it.', members: RUN_MEMBERS },
 	];
 	let world = { globals: [], types: types };
 	if ( reach )

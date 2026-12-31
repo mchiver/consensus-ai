@@ -23,13 +23,13 @@ Step 2 of Consensus Object Model: every change in Consensus raises the model's e
 - `Gather( Name, Handed )`: runs the requested listeners and answers what each returned.
 - A listener that fails is told of and never breaks the act. A before listener that fails refuses, as a plugin's fault does today.
 
-**Every changing operation raises its events,** from inside itself: after it has checked the request and before it writes, and again once it has written. The names and what is handed are the tables of Consensus Object Model, The events and What each event is handed. An operation that only reads raises nothing, and neither does a change that changes nothing: the title a plan has, the state it is in. An act on a plan that takes its Subplans with it raises the events of the plan named, and none for the Subplans.
+**Every changing operation raises its events,** from inside itself: after it has checked the request and before it writes, and again once it has written. A run is the one exception: it starts and ends in its own time, so `Run_Started` and `Run_Ended` are told from what the runs say, and a run that waited and was stopped ends without having started. The names and what is handed are the tables of Consensus Object Model, The events and What each event is handed. An operation that only reads raises nothing, and neither does a change that changes nothing: the title a plan has, the state it is in, the name a folder has, the settings a project has, a trash with nothing in it. An act on a plan or a folder that takes what it holds with it raises the events of the item named, and none for what it holds.
 
 **Each operation says which events it raises,** as a field of its definition beside its Name and its Parameters. So the list of events is read from the definition, as the API page and the MCP tools are.
 
-**The plugins become a listener.** `src/Plugins.js` listens to the model's events and calls a plugin's procedure of that name. A project's plugins hear the events of their project; the machine's plugins hear those and the events of what belongs to no project. A refusal answers as today, with the plugin's sentence. A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else.
+**The plugins become a listener.** `src/Plugins.js` listens to the model's events and calls a plugin's procedure of that name. A project's plugins hear the events of their project; the machine's plugins hear those and the events of what belongs to no project. A refusal answers as today, with the plugin's sentence. A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else. A change of a project's list of plugins is not asked about, though it is told of: no script keeps itself, or another, switched on.
 
-**What is handed** is what the tables say, to read and never to change: the plan and the thread as plugins have them today, the plan with its Kind, Discretion and Pushback added. A Place is its Kind (folder, plan or project), Id and Name; a Reply its Id, By, At, Text and Objection; a NewPersonality its Discretion and Pushback. Members that act are not part of this step.
+**What is handed** is what the tables say, to read and never to change: the plan and the thread as plugins have them today, the plan with its Kind, Discretion and Pushback added. A Place is its Kind (folder, plan or project), Id and Name; a Reply its Id, By, At, Text and Objection; a NewPersonality its Discretion and Pushback. A Folder is its Id, Name, the count of its Items and its Project; a Run its Id, Status, Task, Llm, PlanId, PlanTitle, By, Started, Ended, Error and Project. Changes is text, the names of the settings that change. A run on the project hands `Run_BeforeStart` a plan with no Id. Members that act are not part of this step.
 
 **`Instructions_Requested`.** When the LLM Instructions are made for a project, the text each plugin returns is added under a heading that names the plugin.
 
@@ -37,7 +37,7 @@ Step 2 of Consensus Object Model: every change in Consensus raises the model's e
 
 1. **The component, and the three moments moved onto it.** Nothing changes for a plugin or a person: the plugin tests there are pass as they are.
 2. **The events of a thread and of a plan:** opened, replied, applied, moved, deleted; made, renamed, text changed, personality changed, archived, restored, trashed, moved, copied.
-3. **The events of a folder, a run, a project and the trash.**
+3. **The events of a folder, a run, a project and the trash.** The trash is emptied for every project at once: its events are raised once for each project that has something in its trash, and one refusal leaves every trash as it was.
 4. **The events of what belongs to no project,** heard by the machine's plugins: projects made, deleted, imported, shown and ordered; accounts, tokens, LLM connections, settings; the answers given to plugins.
 5. **`Instructions_Requested`.**
 6. **The guides:** the plugin author's guide lists every event with what it is handed; the user's guide and the features page say what a plugin can now hear.

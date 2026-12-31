@@ -15,14 +15,14 @@
 // identity is a secret that could leave the Server. The run's record and its posts name the run ("Answer run") as
 // their Token, which ties a build log to its run. A connection with no Model is refused a run.
 //
-//   Runner( { Store, Settings, Runs, Users?, Git? } ) -> { Lists( Request ), Package( Request, By? ), Start( Request, By ), Attach( Perform ), Performer( Account ) }
+//   Runner( { Store, Settings, Runs, Users?, Git? } ) -> { Lists( Request ), Package( Request, By? ), Start( Request, By, Before? ), Attach( Perform ), Performer( Account ) }
 //   Attach( Perform ): Perform( Account, Name, Arguments ), the API's check and the operation (Api.js), which a run's tools call.
 //   Lists( { Project, Plan?, Llm? } ) -> { Documents, Threads, Speaker } | { Error }
 //   Package( { Llm, Task, Project, Plan?, Text?, Overrides? }, By? ) -> { Prompt, Llm, Task, Writes, Text, Project, Plan, Folder, Speaker } | { Error }
 //     By (plan User Management, Step 3): the presser's account, named in the package in place of the owner;
 //     Task: the task's id; Text: the person's instructions, read when the task has a Box (Step 2); a task with the
 //     Project switch (Step 4) packages the project's shape, every plan and document with its state and tally, and the last runs.
-//   Start( Request, By ) -> { Run } | { Error, Status }
+//   Start( Request, By, Before? ) -> { Run } | { Error, Status } | what Before( made ) answered
 //     By: the presser's account (Participants.js), or a name; the run acts as that account with its role (Step 3).
 
 const FS = require( 'fs' );
@@ -320,9 +320,11 @@ function Runner( Options )
 
 	//-----------------------------------------------------------------
 	// Start: the run's account (named after the task, carrying its Writes), the package, the pull when the task writes
-	// files and the project syncs (Step 3), the run begun, By the presser's account name.
+	// files and the project syncs (Step 3), the run begun, By the presser's account name. Before( made ), when given,
+	// is asked once the run is packaged and before anything is pulled or begun (plan The Model's Events, Step 3): what
+	// it answers, when it answers anything, is answered in place of a run.
 
-	async function Start( Request, By )
+	async function Start( Request, By, Before )
 	{
 		let request = Request || {};
 		let by = ( By && typeof By === 'object' ) ? By : { Name: By || null, Role: 'owner' };
@@ -339,6 +341,14 @@ function Runner( Options )
 		if ( made.Error )
 		{
 			return { Error: made.Error, Status: 400 };
+		}
+		if ( Before )
+		{
+			let stopped = await Before( made );
+			if ( stopped )
+			{
+				return stopped;
+			}
 		}
 		// A press that must wait for its connection or its plan (plan Multiuser, Step 3) is packaged and pulled again
 		// when its turn comes, since the plan may have changed; the pull now is for a run that starts now.

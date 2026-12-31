@@ -255,5 +255,204 @@
 				"Text": "**Departure: what a plugin that cannot be loaded refuses.** You decided this in the chat on 2026-12-31; it is here so the plan says it.\n\n- **The plan says:** a refusal answers as today, with the plugin's sentence.\n- **What was built:** a named plugin that cannot be loaded (no folder, no plugin.json, a script that does not compile) refuses a state change and a resolve, as today, and nothing else.\n- **Why:** today's rule is that it refuses every moment it could have refused. With every change of a plan and a thread asking first, that rule would let one script with a typo stop every reply and every edit in its project. The plugin list shows its problem either way.\n\n**The passage should read:** \"A refusal answers as today, with the plugin's sentence. A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else.\""
 			}
 		]
+	},
+	{
+		"Id": "thr-ubj-at2-00i",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T19:06:42.061Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T19:07:28.974Z",
+			"Revision": 12,
+			"RevisionId": "rev-ncq-pnn-7xr",
+			"Outcome": "Step 3 accepted: the events of a folder, a run, a project and the trash; 26 operations name events, 52 events in all. Steps 4 to 6 remain; the plan stays Working."
+		},
+		"Created": "2026-12-31T10:57:44.021Z",
+		"Replies": [
+			{
+				"Id": "rep-lvz-18x-0nv",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T10:57:44.021Z",
+				"Text": "**Build log: Step 3, the events of a folder, a run, a project and the trash.**\n\nSteps 4 to 6 are not built. This log is for Step 3 alone; the plan stays Working after it.\n\n**What was built**\n\n- **A folder,** `src/Operations.js`: made, renamed, deleted, moved and copied, each with its before and its after. A move and a copy raise the folder's events for a folder and the plan's for a plan or a document, from the same two operations.\n- **A project:** `update_project`, `set_roles` and `write_interaction` raise `Project_BeforeChange` and `Project_Changed`. `Changes` is the names of what changes.\n- **The trash:** `empty_trash` raises `Trash_BeforeEmpty` and `Trash_Emptied`.\n- **A run:** `Run_BeforeStart` is asked once the run is packaged and before anything is pulled or begun; `src/Runner.js` takes a function to ask at that point. `Run_Started` and `Run_Ended` are told when the run begins and ends. `Run_BeforeDelete` and `Run_Deleted` are of a record that can be removed.\n- **What is handed,** `src/PluginWorld.js`: two new types a script may name, `FolderInfo` and `RunInfo`.\n- **The count now:** 26 operations name events, 52 events in all; 19 of them are new.\n- **The guide's pages** were rendered again (`docs/guide`), for the API reference.\n\n**Where it is not plain**\n\n- `package_run` makes the prompt a run would get and changes nothing. It left the list of those still to come for the list of those that change nothing.\n- `stop_run` has no before in the tables and asks nothing. The run it stops is told of as `Run_Ended`.\n- A press that must wait is asked about when it is pressed, not when its turn comes.\n- A run that is still running or queued cannot be deleted, and no plugin is asked about that delete.\n- A run's events go to the plugins of its project. A run whose project is gone raises none.\n\n**How it was checked**\n\n- `test/FolderRunProjectEvents.test.js`, new, 3 tests through the API with BASIC plugins and a stand-in model: every after event with what it is handed; every before event refused with its sentence, and the project, the trash and the run records then compared with what they were; a request that is wrong refused for what is wrong with no plugin asked; a plugin that refuses every change of the project switched off all the same; a run stopped while it runs, and one stopped while it waits.\n- `test/PlanThreadEvents.test.js`: the list of operations still to come is down from 29 to 18, all of Step 4.\n- Every test file that needs no browser: 307 of 307. One expectation changed, in `test/PluginDebug.test.js`, for the two new types.\n- In a browser: the three plugin page tests pass, 9 of 9. The full `Ui` file: 49 of 49.\n- Not run: the desktop tests and the smoke.\n\n**Departures**\n\n- At \"after it has checked the request and before it writes, and again once it has written\": a run's start and end are told from what the runs say.\n- At \"a NewPersonality its Discretion and Pushback\": what a Folder, a Run and Changes look like.\n- At \"A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else\": the list of plugins is not asked about.\n- At \"An act on a plan that takes its Subplans with it raises the events of the plan named\": the two rules of Step 2, carried to folders, projects and the trash.\n- At \"The events of a folder, a run, a project and the trash\": the trash is of every project at once.\n\n**Structure**\n\n- `src/Operations.js`: 4,389 to 4,646 lines, the most of any file. `src/PluginWorld.js`: 181 to 206. `src/Runner.js`: 446 to 456. `test/FolderRunProjectEvents.test.js`: 337, new.\n- Written more than once: the two event test files each have their own `call`, `done`, `refused` and `Told`; they could be one file of `test/support`. The five folder operations each repeat find, ask, change, tell.\n- Could be cut out: `Operations.js` now holds one thing that is no operation, the listener that turns what the runs say into events (`run_changed`). It and what a script is handed (`plugin_folder`, `plugin_run` and the four of Step 2) belong in `src/model/`.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- Project settings, the plugin list: a plugin with procedures for the new events shows them by their names.\n- With a project plugin of yours named: making a folder, renaming the project and pressing a task behave as before when the plugin has no procedure for them."
+			}
+		]
+	},
+	{
+		"Id": "thr-6x7-p04-dnx",
+		"Anchor": {
+			"Text": "after it has checked the request and before it writes, and again once it has written",
+			"Prefix": "its events, from inside itself: ",
+			"Suffix": ". The names and what is handed a"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T19:04:50.976Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T19:07:28.866Z",
+			"Revision": 8,
+			"RevisionId": "rev-72q-rol-v5t",
+			"Outcome": "A run starts and ends in its own time: Run_Started and Run_Ended are told from what the runs say."
+		},
+		"Created": "2026-12-31T10:57:44.055Z",
+		"Replies": [
+			{
+				"Id": "rep-fcu-5gx-w9s",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T10:57:44.055Z",
+				"Text": "**Departure: a run's start and end are told from what the runs say.**\n\n- **The plan says:** every changing operation raises its events from inside itself, after it has checked the request and before it writes, and again once it has written.\n- **What was built:** that, for all but two events. A run starts and ends in its own time, long after `start_run` has answered, so `Run_Started` and `Run_Ended` are told by a listener of the runs. `start_run` and `stop_run` name them in their `Events`. A run that waited and was stopped ends without having started: `Run_Ended` alone.\n- **Why:** `start_run` answers at once with the record, while the run goes on or waits its turn. No operation is running when it ends.\n- **Also:** `Run_BeforeStart` is asked inside the runner, once the run is packaged. Asked earlier, a plugin would be asked about a run that is then refused for a task the project does not have.\n\n**The passage should read:** \"after it has checked the request and before it writes, and again once it has written. A run is the one exception: it starts and ends in its own time, so `Run_Started` and `Run_Ended` are told from what the runs say, and a run that waited and was stopped ends without having started.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-snh-fhr-3w1",
+		"Anchor": {
+			"Text": "a NewPersonality its Discretion and Pushback",
+			"Prefix": "Id, By, At, Text and Objection; ",
+			"Suffix": ". Members that act are not part "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T19:06:18.190Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T19:07:28.886Z",
+			"Revision": 9,
+			"RevisionId": "rev-71h-cn6-cql",
+			"Outcome": "The text says what a Folder, a Run and Changes are."
+		},
+		"Created": "2026-12-31T10:57:44.064Z",
+		"Replies": [
+			{
+				"Id": "rep-3i0-i4m-utj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T10:57:44.064Z",
+				"Text": "**Departure: what a Folder, a Run and Changes look like.**\n\n- **The plan says:** what is handed is what the tables say. The tables name a Folder, a Run and Changes and give them no shape.\n- **What was built:** plain values to read.\n  - A Folder (`FolderInfo`) is `Id`, `Name`, `Items` (how many it holds itself) and `Project`.\n  - A Run (`RunInfo`) is `Id`, `Status`, `Task`, `Llm`, `PlanId`, `PlanTitle`, `By`, `Started`, `Ended`, `Error` and `Project`. `Task` and `Llm` are the names a person sees.\n  - `Changes` is text: the names of the settings that change, as in \"Name, States\". It does not carry the new values.\n  - `Task` and `Llm` of `Run_BeforeStart` are those two names as text.\n  - A run on the project, with no plan, hands `Run_BeforeStart` a plan with no Id and no Title, whose `Project` is the project.\n- **Why:** the least that says what the table's word means. The objects of the next step replace them with the model's own.\n- **What it costs:** a procedure cannot refuse a change of the project by its new value, only by which setting changes.\n\n**The passage should read:** \"a NewPersonality its Discretion and Pushback. A Folder is its Id, Name, the count of its Items and its Project; a Run its Id, Status, Task, Llm, PlanId, PlanTitle, By, Started, Ended, Error and Project. Changes is text, the names of the settings that change. A run on the project hands `Run_BeforeStart` a plan with no Id.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-i38-d58-0cg",
+		"Anchor": {
+			"Text": "A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else",
+			"Prefix": "ay, with the plugin's sentence. ",
+			"Suffix": ". What is handed is what the tab"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T19:05:25.721Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T19:07:28.907Z",
+			"Revision": 10,
+			"RevisionId": "rev-qcq-bae-h7o",
+			"Outcome": "A change of a project's list of plugins is not asked about, though it is told of."
+		},
+		"Created": "2026-12-31T10:57:44.074Z",
+		"Replies": [
+			{
+				"Id": "rep-ywl-ai9-jjz",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T10:57:44.074Z",
+				"Text": "**Departure: the list of plugins is not asked about.**\n\n- **The plan says:** nothing of it. `Project_BeforeChange` is asked for every change of a project's settings.\n- **What was built:** a change that changes the project's list of plugins is not asked about. It is told of after, as `Project_Changed`, to the plugins the new list names.\n- **Why:** a plugin whose `Project_BeforeChange` refuses everything could otherwise never be switched off in the window: the switch is that same change. The way out would be to edit `project.json` by hand.\n- **What it costs:** a plugin cannot keep the list of plugins as it is. A change that carries the list and other settings together is not asked about either.\n\n**The passage should read:** \"A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else. A change of a project's list of plugins is not asked about, though it is told of: no script keeps itself, or another, switched on.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-ww4-2s0-urb",
+		"Anchor": {
+			"Text": "An act on a plan or a folder that takes what it holds with it raises the events of the item named",
+			"Prefix": "as, a trash with nothing in it. ",
+			"Suffix": ", and none for what it holds. Ea"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T19:05:01.826Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T19:07:28.931Z",
+			"Revision": 11,
+			"RevisionId": "rev-utl-umv-b03",
+			"Outcome": "The two rules hold for folders, projects and the trash as for plans."
+		},
+		"Created": "2026-12-31T10:57:44.104Z",
+		"Replies": [
+			{
+				"Id": "rep-cit-q0e-iob",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T10:57:44.104Z",
+				"Text": "**Departure: the two rules of Step 2, carried to folders, projects and the trash.**\n\n- **The plan says:** a change that changes nothing raises nothing: the title a plan has, the state it is in. An act on a plan that takes its Subplans with it raises the events of the plan named.\n- **What was built:** the same two rules for what Step 3 adds.\n  - A folder that is moved or copied raises the folder's events, and none for the folders, plans and documents in it.\n  - A rename to the name a folder has, settings set to what the project has, and emptying a trash with nothing in it raise nothing.\n- **Why:** they are the rules you accepted for a plan; a folder and a project have the same cases.\n\n**The passage should read:** \"An operation that only reads raises nothing, and neither does a change that changes nothing: the title a plan has, the state it is in, the name a folder has, the settings a project has, a trash with nothing in it. An act on a plan or a folder that takes what it holds with it raises the events of the item named, and none for what it holds.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-g7n-3d2-hz9",
+		"Anchor": {
+			"Text": "The events of a folder, a run, a project and the trash",
+			"Prefix": "stored, trashed, moved, copied. ",
+			"Suffix": ". The events of what belongs to "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T19:06:38.436Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T19:07:28.958Z",
+			"Revision": 12,
+			"RevisionId": "rev-ncq-pnn-7xr",
+			"Outcome": "The trash is emptied for every project at once: its events once for each project with something in it, and one refusal empties nothing."
+		},
+		"Created": "2026-12-31T10:57:44.116Z",
+		"Replies": [
+			{
+				"Id": "rep-wok-end-vx0",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T10:57:44.116Z",
+				"Text": "**Departure: the trash is of every project at once.**\n\n- **The plan says:** `Trash_BeforeEmpty(Project, By)` and `Trash_Emptied(Project, By)`, one project each.\n- **What was built:** `empty_trash` empties the trash of every project in one act, as today. Its events are raised once for each project that has something in its trash, to that project's plugins. One refusal, and no project's trash is emptied.\n- **Why:** the operation has no project of its own, and the event has one. Emptying the others while one refuses would leave the person with half of what they pressed.\n- **What it costs:** on a Server with many projects, a plugin of one project stops the emptying of all.\n\n**The passage should read:** \"**The events of a folder, a run, a project and the trash.** The trash is emptied for every project at once: its events are raised once for each project that has something in its trash, and one refusal leaves every trash as it was.\""
+			}
+		]
 	}
 ]

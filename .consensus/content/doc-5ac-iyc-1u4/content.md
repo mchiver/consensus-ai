@@ -4,6 +4,12 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Events, Step 3: the events of a folder, a run, a project and the trash
+
+- **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 2 was accepted: its build log and four departures applied to the plan's text, and committed (8756d1e). Step 3 is built: a folder made, renamed, deleted, moved and copied, a project's settings, roles and switches of interaction, the trash emptied, and a run started, ended and deleted raise their events (`src/Operations.js`, `src/Runner.js`, `src/PluginWorld.js`); 26 operations now name events, 52 events in all. The guide's pages were rendered again. The build log and five departures wait on the owner in the plan; Step 3 is not committed.
+- **How it was checked:** `test/FolderRunProjectEvents.test.js` (3, through the API with BASIC plugins and a stand-in model); every test file that needs no browser, 307 of 307; the plugin pages and the full `Ui` file in a browser.
+- **Model:** Claude Fable 5.2.
+
 ## 2026-12-31: The Model's Events, Step 2: the events of a thread and of a plan
 
 - **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Every change of a plan and of a thread raises its events from inside its operation (`src/Operations.js`: sixteen operations, thirty-three events), each operation names them in a new field `Events`, and the plugins answer any event by a procedure of its name (`src/Plugins.js`, `src/PluginWorld.js`). The after events are told in the order they were raised (`src/model/Events.js`). A plugin that cannot be loaded refuses a state change and a resolve and nothing else, the owner's decision in the chat. The guide's pages were rendered again. The build log and four departures wait on the owner in the plan; Step 2 is not committed. Step 1 was accepted and committed (763d4b7).

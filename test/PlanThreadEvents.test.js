@@ -145,9 +145,6 @@ const TEXT_KEEPER = [
 // The operations that change something and raise no event yet, with the step of the plan that gives them theirs.
 // The list only shrinks: an operation in it that names events fails the test, as does one outside it that names none.
 const STILL_TO_COME = {
-	// Step 3: a folder, a run, a project and the trash
-	create_folder: 3, rename_folder: 3, delete_folder: 3, start_run: 3, stop_run: 3, delete_run: 3, package_run: 3,
-	update_project: 3, set_roles: 3, write_interaction: 3, empty_trash: 3,
 	// Step 4: what belongs to no project
 	create_project: 4, delete_project: 4, import_project: 4, mount_project: 4, move_project: 4,
 	create_user: 4, update_user: 4, delete_user: 4, mint_token: 4, instructions_token: 4, revoke_token: 4,
@@ -156,7 +153,7 @@ const STILL_TO_COME = {
 };
 
 // The operations that are no GET and change nothing a listener is told of: they ask a service, or are the application's.
-const CHANGES_NOTHING = [ 'check_llm', 'check_saved_llm', 'debug_plugin', 'stop_plugin_debug' ];
+const CHANGES_NOTHING = [ 'check_llm', 'check_saved_llm', 'package_run', 'debug_plugin', 'stop_plugin_debug' ];
 
 
 async function call( server, method, path, body, as_llm )
@@ -326,7 +323,7 @@ TEST( 'every change of a plan and of a thread is told after it, with what the ta
 	await done( made, 'DELETE', '/api/plans/' + copy.Id );
 	await heard( [ 'trashed Beta (copy)' ] );
 
-	// A document is a plan of another Kind: its events are the plan's. A folder that moves raises none yet.
+	// A document is a plan of another Kind: its events are the plan's. A folder that moves raises its own (FolderRunProjectEvents.test.js).
 	let document = ( await done( made, 'POST', '/api/plans', { Title: 'Notes', Text: 'Words.\n', Kind: 'document', Project: made.Project.Id } ) ).Plan;
 	await heard( [ 'created Notes a document in ' + project_name + ' state ' ] );
 	await done( made, 'PUT', '/api/plans/' + document.Id + '/text', { Text: 'Other words.\n', Revision: 1 } );
@@ -450,7 +447,8 @@ TEST( 'GET /api/plugins names every event, and shows the procedures a plugin has
 	ASSERT.equal( listed.Plugins[ 0 ].Problem, null );
 	ASSERT.equal( listed.Plugins[ 1 ].Problem, null );
 	let had = listed.Plugins[ 0 ].Procedures.concat( listed.Plugins[ 1 ].Procedures ).sort();
-	ASSERT.deepEqual( had, names.filter( function ( name ) { return name !== 'Thread_WaitingOnPerson'; } ).sort(), 'the two plugins have a procedure for every event but one' );
+	let theirs = names.filter( function ( name ) { return ( name.startsWith( 'Plan_' ) || name.startsWith( 'Thread_' ) ) && name !== 'Thread_WaitingOnPerson'; } );
+	ASSERT.deepEqual( had, theirs.sort(), 'the two plugins have a procedure for every event of a plan and of a thread but one' );
 } );
 
 
