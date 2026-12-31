@@ -92,6 +92,23 @@ TEST( 'an after is not waited for, and Settled says when the listeners are done'
 } );
 
 
+TEST( 'the events are told one after another, in the order they were raised: a slow listener of the first holds the second', async function ()
+{
+	let events = MODEL_EVENTS.Events();
+	let held = gate();
+	let heard = [];
+	events.On( 'Thread_Opened', async function () { heard.push( 'opened begins' ); await held.Waiting; heard.push( 'opened ends' ); } );
+	events.On( 'Thread_Resolved', function () { heard.push( 'resolved' ); } );
+	events.Tell( 'Thread_Opened', {} );
+	events.Tell( 'Thread_Resolved', {} );
+	await new Promise( function ( resolve ) { setImmediate( resolve ); } );
+	ASSERT.deepEqual( heard, [ 'opened begins' ] );
+	held.Open();
+	await events.Settled();
+	ASSERT.deepEqual( heard, [ 'opened begins', 'opened ends', 'resolved' ] );
+} );
+
+
 TEST( 'a before listener that fails refuses; an after and a requested one that fail are told of and break nothing', async function ()
 {
 	let faults = [];

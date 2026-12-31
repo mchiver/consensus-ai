@@ -93,5 +93,167 @@
 				"Text": "**Departure: `Settled`.**\n\n- **The plan says:** `Tell( Name, Handed )` runs the after listeners, and does not wait for them.\n- **What was built:** that, and `Settled()`, which answers once every listener that was told has run.\n- **Why:** nothing waits for an after, so a test that looks at what a plugin did after an event needs a way to know the plugin is done. The operations had this for the plugins (`PluginsSettled`); it now belongs to the component.\n\n**The passage should read:** \"`Tell( Name, Handed )`: runs the after listeners, and does not wait for them. `Settled()` says when all that were told have run; the tests wait on it.\""
 			}
 		]
+	},
+	{
+		"Id": "thr-wkh-fr7-yiu",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T10:46:31.048Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T10:47:26.468Z",
+			"Revision": 7,
+			"RevisionId": "rev-sy9-70f-8ln",
+			"Outcome": "Step 2 accepted: the events of a thread and of a plan, sixteen operations and thirty-three events. Steps 3 to 6 remain; the plan stays Working."
+		},
+		"Created": "2026-12-31T06:42:12.708Z",
+		"Replies": [
+			{
+				"Id": "rep-26y-zev-hoj",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T06:42:12.708Z",
+				"Text": "**Build log: Step 2, the events of a thread and of a plan.**\n\nSteps 3 to 6 are not built. This log is for Step 2 alone; the plan stays Working after it.\n\n**What was built**\n\n- **Every change of a plan and of a thread raises its events,** `src/Operations.js`: sixteen operations, thirty-three events, the names and what is handed as the tables of Consensus Object Model say. Each raises from inside itself: the before once the request is checked and before anything is written, the afters once it is written.\n- **Each operation names its events,** a new field `Events` of its definition. An event raised that no operation names is an error. `GET /api/plugins` answers the list as `Events`.\n- **The plugins answer any event** by a procedure of its name, `src/Plugins.js`; the table of three moments is no longer how they are reached. The plugin list shows the procedures a plugin has of all the events.\n- **What is handed,** `src/PluginWorld.js`: three new types a script may name, and three more properties of a plan (the departure on the values says which).\n- **The component,** `src/model/Events.js`: the after events are told in the order they were raised.\n- **The guide's pages** were rendered again (`docs/guide`), since the API reference is made from the definition and one description changed. The plugin author's guide itself is Step 6.\n\n**Where two events meet**\n\n- A thread posted resolved asks `Thread_BeforeOpen`, then `Thread_BeforeResolve`; a reply that resolves asks `Thread_BeforeReply`, then `Thread_BeforeResolve`.\n- An apply that changes the text asks `Thread_BeforeApply`, then `Plan_BeforeTextChange`. A refusal of either refuses the apply.\n- A document's events are the plan's, the Readme's and this project's Changes included.\n- A folder that moves or is copied raises nothing yet: Step 3.\n\n**How it was checked**\n\n- `test/PlanThreadEvents.test.js`, new, 6 tests through the API with BASIC plugins: every after event with what it is handed, in order; every before event refused with its sentence, and the plans, threads and tree then compared with what they were; the apply that is two things; a plugin that cannot be loaded; the list of events; and the walk of the definition.\n- The walk: an operation that changes something names its events or stands in a list of the 29 still to come, each with its step. An operation in the list that names events fails the test too, so the list can only shrink.\n- `test/ModelEvents.test.js`: one test more, for the order of after events (9).\n- Every test file that needs no browser: 304 of 304. One expectation changed, in `test/PluginDebug.test.js`: the list of types the Studio is told now has the three new ones.\n- In a browser: the three plugin page tests pass, 9 of 9. The full `Ui` file: 49 of 49. A first run of it had not ended after 27 minutes and I stopped it; the second ran through in under nine. I do not know why the first hung.\n- Not run: the desktop tests and the smoke.\n\n**Departures**\n\n- At \"runs the after listeners, and does not wait for them\": the order of after events.\n- At \"What is handed\": what the new values look like.\n- At \"An operation that only reads raises nothing\": Subplans, and a change that changes nothing.\n- At \"A refusal answers as today\": what a plugin that cannot be loaded refuses, as you decided in the chat.\n\n**Structure**\n\n- `src/Operations.js`: 4,112 to 4,389 lines, the most of any file. `src/Plugins.js`: 664 to 714. `src/PluginWorld.js`: 153 to 181. `test/PlanThreadEvents.test.js`: 500, new.\n- Written more than once: the same five lines stand in every changing operation (find the project, name who did it, ask, write, keep the after for later). The four that go through the project's tree (move, copy, archive, restore) each read the plan and build its place in their own way.\n- Could be cut out: what a script is handed (`plugin_plan`, `plugin_thread`, `plugin_place`, `plugin_reply`) is made in `Operations.js` and described in `PluginWorld.js`, two files a test holds together; it is the beginning of the model's objects and could be one file of `src/model/`.\n- The three moments' table (`MOMENTS` in `Plugins.js`) is still there for two things: the faults of those three are recorded under the moment's name, and `GET /api/plugins` answers it as `Moments`. Nothing else uses it.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- Project settings, the plugin list: a plugin with procedures for the new events shows them by their names; the three old ones still show in words.\n- With a project plugin of yours named: a reply, an edit and a new plan behave as before when the plugin has no procedure for them."
+			}
+		]
+	},
+	{
+		"Id": "thr-79z-hrd-a6u",
+		"Anchor": {
+			"Text": "runs the after listeners, and does not wait for them",
+			"Prefix": " nothing. Tell( Name, Handed ): ",
+			"Suffix": ". Settled() says when all that w"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T10:44:02.221Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T10:47:26.378Z",
+			"Revision": 4,
+			"RevisionId": "rev-lat-7zy-i57",
+			"Outcome": "The after events are told one after another, in the order they were raised."
+		},
+		"Created": "2026-12-31T06:42:12.781Z",
+		"Replies": [
+			{
+				"Id": "rep-6zm-y9l-898",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T06:42:12.781Z",
+				"Text": "**Departure: the after events are told in the order they were raised.**\n\n- **The plan says:** `Tell` runs the after listeners, and does not wait for them.\n- **What was built:** that, and the events are told one after another: the listeners of one event have all run before the next event is told. Step 1 started each telling by itself, so two events could overlap.\n- **Why:** one act now raises several events (a thread posted resolved: opened, resolved, waiting on a person), and a plugin should hear them in the order they happened. It also keeps two procedures of one plugin from running inside each other.\n- **What it costs:** the line is one for the whole server. A procedure that runs to its limit of ten seconds holds every later after event that long, in other projects too. Nothing waits for an after, so no request is slowed; a plugin only hears later.\n\n**The passage should read:** \"`Tell( Name, Handed )`: runs the after listeners, and does not wait for them. The events are told one after another, in the order they were raised: the listeners of one have all run before the next is told. `Settled()` says when all that were told have run; the tests wait on it.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-n23-b1l-vjn",
+		"Anchor": {
+			"Text": "What is handed",
+			"Prefix": "ay, with the plugin's sentence. ",
+			"Suffix": " is what the tables say, to read"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T10:46:26.930Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T10:47:26.397Z",
+			"Revision": 5,
+			"RevisionId": "rev-dj3-i7l-7xt",
+			"Outcome": "The text says what a plan gains and what a Place, a Reply and a NewPersonality are."
+		},
+		"Created": "2026-12-31T06:42:12.802Z",
+		"Replies": [
+			{
+				"Id": "rep-rlt-bga-4q5",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T06:42:12.802Z",
+				"Text": "**Departure: what the new values look like.**\n\n- **The plan says:** what is handed is the plan and the thread as plugins have them today, with the properties the model's tables add.\n- **What was built:** the tables name values the plan gave no shape to. They are plain values to read, each with a type a script may name:\n  - a plan gains `Kind` (plan or document), `Discretion` and `Pushback`;\n  - a Place (`PlaceInfo`) is `Kind` (folder, plan or project), `Id` and `Name`: the project stands for its root, and a plan's Name is its title;\n  - a Reply (`ReplyInfo`) is `Id`, `By`, `At`, `Text` and `Objection`;\n  - a NewPersonality (`PersonalityInfo`) is `Discretion` and `Pushback`, as they would be;\n  - `Passage` and `NewText` are text; `NewText` is empty when an apply leaves the text as it is.\n- **Why:** a procedure has to be handed something, and these are the least that says what the table's word means. The objects of the next step replace them with the model's own.\n\n**The passage should read:** \"**What is handed** is what the tables say, to read and never to change: the plan and the thread as plugins have them today, the plan with its Kind, Discretion and Pushback added. A Place is its Kind (folder, plan or project), Id and Name; a Reply its Id, By, At, Text and Objection; a NewPersonality its Discretion and Pushback. Members that act are not part of this step.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-jli-af4-8mf",
+		"Anchor": {
+			"Text": "An operation that only reads raises nothing",
+			"Prefix": " and What each event is handed. ",
+			"Suffix": ". Each operation says which even"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T10:44:55.341Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T10:47:26.424Z",
+			"Revision": 6,
+			"RevisionId": "rev-bnj-m0e-m7e",
+			"Outcome": "A change that changes nothing raises nothing; an act that takes Subplans with it raises the events of the plan named only."
+		},
+		"Created": "2026-12-31T06:42:12.819Z",
+		"Replies": [
+			{
+				"Id": "rep-lu4-yy5-bln",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T06:42:12.819Z",
+				"Text": "**Departure: Subplans, and a change that changes nothing.**\n\n- **The plan says:** every changing operation raises its events. An operation that only reads raises nothing.\n- **What was built:** two rules the plan is silent on.\n  - An act on a plan that takes its Subplans with it (trash, archive, restore, copy) raises the events of the plan named, and none for the Subplans.\n  - A rename to the title a plan has, and a state set to the state it is in, raise nothing, as a state change does today.\n- **Why:** the person did one thing to one plan, and a procedure that guards it is asked once. A procedure asked about a rename from Alpha to Alpha has nothing to decide.\n\n**The passage should read:** \"An operation that only reads raises nothing, and neither does a change that changes nothing: the title a plan has, the state it is in. An act on a plan that takes its Subplans with it raises the events of the plan named, and none for the Subplans.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-hol-1zv-5a8",
+		"Anchor": {
+			"Text": "A refusal answers as today",
+			"Prefix": " of what belongs to no project. ",
+			"Suffix": ", with the plugin's sentence. Wh"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T10:45:33.697Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T10:47:26.447Z",
+			"Revision": 7,
+			"RevisionId": "rev-sy9-70f-8ln",
+			"Outcome": "A plugin that cannot be loaded refuses a state change and a resolve, and nothing else."
+		},
+		"Created": "2026-12-31T06:42:12.838Z",
+		"Replies": [
+			{
+				"Id": "rep-ltq-r3v-cjf",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T06:42:12.838Z",
+				"Text": "**Departure: what a plugin that cannot be loaded refuses.** You decided this in the chat on 2026-12-31; it is here so the plan says it.\n\n- **The plan says:** a refusal answers as today, with the plugin's sentence.\n- **What was built:** a named plugin that cannot be loaded (no folder, no plugin.json, a script that does not compile) refuses a state change and a resolve, as today, and nothing else.\n- **Why:** today's rule is that it refuses every moment it could have refused. With every change of a plan and a thread asking first, that rule would let one script with a typo stop every reply and every edit in its project. The plugin list shows its problem either way.\n\n**The passage should read:** \"A refusal answers as today, with the plugin's sentence. A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else.\""
+			}
+		]
 	}
 ]

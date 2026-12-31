@@ -7,7 +7,7 @@
 // (plugin_plan and plugin_thread of Operations.js); the members listed here are theirs, and a test holds the two
 // together.
 //
-//   Types() -> { PlanInfo, ThreadInfo, ProjectInfo }: for each type a test of a value, as the engine's Runtime
+//   Types() -> { PlanInfo, ThreadInfo, ProjectInfo, PlaceInfo, ReplyInfo, PersonalityInfo }: for each type a test of a value, as the engine's Runtime
 //              takes them (its option types)
 //   World( { Reach } ) -> { globals, types }: the definitions as the engine's Studio takes them. Reach: whether the
 //              scripts are handed Files, Programs and Web; without it the three are left out.
@@ -48,7 +48,29 @@ const PLAN_MEMBERS = [
 	count( 'Resolved', 'How many of its threads are resolved and still to be applied.' ),
 	count( 'Applied', 'How many of its threads are applied.' ),
 	count( 'Detached', 'How many of its threads have lost their passage.' ),
+	text( 'Kind', 'plan or document.' ),
+	text( 'Discretion', 'The plan\'s Discretion: assistant, partner or autonomous.' ),
+	text( 'Pushback', 'The plan\'s Pushback: none, disagreement, haste or debate.' ),
 	{ name: 'Project', kind: 'property', type: 'ProjectInfo', readOnly: true, description: 'The plan\'s project.' },
+];
+
+const PLACE_MEMBERS = [
+	text( 'Kind', 'folder, plan or project: what the place is. A project is its root.' ),
+	text( 'Id', 'The id of the folder, the plan or the project.' ),
+	text( 'Name', 'The folder\'s name, the plan\'s title or the project\'s name.' ),
+];
+
+const REPLY_MEMBERS = [
+	text( 'Id', 'The reply\'s id.' ),
+	text( 'By', 'Who wrote the reply.' ),
+	text( 'At', 'When it was written.' ),
+	text( 'Text', 'The words of the reply.' ),
+	flag( 'Objection', 'Whether the reply is an objection to a resolved thread.' ),
+];
+
+const PERSONALITY_MEMBERS = [
+	text( 'Discretion', 'assistant, partner or autonomous.' ),
+	text( 'Pushback', 'none, disagreement, haste or debate.' ),
 ];
 
 const THREAD_MEMBERS = [
@@ -123,7 +145,10 @@ function Types()
 	return {
 		PlanInfo: function ( Value ) { return has_members( Value, PLAN_MEMBERS ); },
 		ThreadInfo: function ( Value ) { return has_members( Value, THREAD_MEMBERS ); },
-		ProjectInfo: function ( Value ) { return has_members( Value, PROJECT_MEMBERS ) && !( 'State' in Value ) && !( 'Status' in Value ); },
+		ProjectInfo: function ( Value ) { return has_members( Value, PROJECT_MEMBERS ) && !( 'State' in Value ) && !( 'Status' in Value ) && !( 'Kind' in Value ); },
+		PlaceInfo: function ( Value ) { return has_members( Value, PLACE_MEMBERS ) && !( 'Title' in Value ); },
+		ReplyInfo: function ( Value ) { return has_members( Value, REPLY_MEMBERS ) && !( 'Status' in Value ); },
+		PersonalityInfo: function ( Value ) { return has_members( Value, PERSONALITY_MEMBERS ) && !( 'Id' in Value ); },
 	};
 }
 
@@ -135,6 +160,9 @@ function World( Options )
 		{ name: 'PlanInfo', description: 'A plan, as a plugin\'s procedure is handed it. Nothing of it can be changed.', members: PLAN_MEMBERS },
 		{ name: 'ThreadInfo', description: 'A thread, as a plugin\'s procedure is handed it. Nothing of it can be changed.', members: THREAD_MEMBERS },
 		{ name: 'ProjectInfo', description: 'The project of a plan.', members: PROJECT_MEMBERS },
+		{ name: 'PlaceInfo', description: 'A place in a project\'s tree: a folder, a plan that holds Subplans, or the project for its root.', members: PLACE_MEMBERS },
+		{ name: 'ReplyInfo', description: 'A reply on a thread, as a plugin\'s procedure is handed it.', members: REPLY_MEMBERS },
+		{ name: 'PersonalityInfo', description: 'A plan\'s Personality as it is about to be.', members: PERSONALITY_MEMBERS },
 	];
 	let world = { globals: [], types: types };
 	if ( reach )

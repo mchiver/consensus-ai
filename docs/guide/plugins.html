@@ -193,6 +193,10 @@ End Function
 </tr>
 </tbody></table>
 <p>All of it is read-only: a script that assigns to a member gets error 440.</p>
+<p>A procedure may say what it is handed. The plan is a <code>PlanInfo</code>, the thread a <code>ThreadInfo</code>, a plan&#39;s project a <code>ProjectInfo</code>, and the rest is text:</p>
+<pre><code class="language-vb">Function Thread_BeforeResolve(Plan As PlanInfo, Thread As ThreadInfo, By As String)
+</code></pre>
+<p>Nothing runs differently for it. The Studio then knows the members: it offers them after the dot and marks a misspelled one. A procedure that says nothing, as in the example above, runs as well, and the Studio offers nothing after its <code>Plan.</code></p>
 <h2 id="the-scripts">The scripts</h2>
 <ul>
 <li>Every <code>.bas</code> file in the plugin&#39;s folder, and in the folders under it, is loaded into <strong>one program</strong>: a procedure, a class or a public variable of one file is seen by the others. The files are loaded in the order of their names, which matters only for code outside any procedure.</li>
@@ -289,10 +293,37 @@ End Sub
 <li><strong>A named plugin that cannot be loaded</strong> (its folder is not there, it has no <code>plugin.json</code>, a script does not compile) refuses every state change and every resolve until it can, and says why. A guard that is broken does not let everything through.</li>
 <li><strong>Limits.</strong> Each procedure may run a million statements and ten seconds. A script cannot catch either limit.</li>
 </ul>
-<p>To turn a plugin off, take its name out of the list that names it.</p>
-<h2 id="seeing-them">Seeing them</h2>
+<p>To turn a plugin off, take its name out of the list that names it. For a project&#39;s plugin, the switch in <strong>Project settings</strong> does that.</p>
+<h2 id="debugging-a-plugin">Debugging a plugin</h2>
+<p>A plugin&#39;s script can be held at a line, stepped through and looked into while Consensus runs. It is done in the <strong>Studio</strong>, the editor and debugger of the BasicScript engine, in a Sidecar.</p>
+<ol>
+<li>In <strong>Project settings</strong>, press <strong>Debug</strong> on a plugin that is on. Consensus starts the Studio, which opens the plugin&#39;s folder.</li>
+<li>Set a breakpoint in the Studio.</li>
+<li>Cause a moment in Consensus: change a plan&#39;s state, or resolve a thread. The procedure is held at the line, and the Studio shows where it is, how it came there, and the plan and the thread it was handed.</li>
+<li>Step, or let it go on. The moment then ends as the procedure says.</li>
+</ol>
+<ul>
+<li><strong>A moment waits while its procedure is held.</strong> A state change or a resolve is not answered until the script goes on, whoever asked for it: you in the window, or an agent. The plugin&#39;s row says that it is being debugged, and so does a mark in the title bar. No limit of time runs while a script is held.</li>
+<li><strong>A file saved in the Studio</strong> is a changed script like any other. The plugin is built again at the next moment and the debugging follows it. The answers kept for the plugin end, as they do whenever its scripts change.</li>
+<li><strong>Debugging ends</strong> when you close the Studio or press <strong>Stop debugging</strong>. A script that is held then is stopped; a procedure run before a moment that is stopped refuses the moment.</li>
+<li><strong>One plugin at a time,</strong> the project&#39;s or the machine&#39;s, started and stopped by a person only. An agent is refused.</li>
+<li><strong>The Studio knows what a plugin is handed.</strong> <code>Files</code>, <code>Programs</code> and <code>Web</code> are offered with their calls, and a plan and a thread with their members where the procedure says what they are (see <a href="#what-a-procedure-is-handed">What a procedure is handed</a>).</li>
+<li><strong>A Server</strong> offers no debugging: the Studio is a window on the same machine as the project&#39;s files.</li>
+<li><strong>Running the text in the Studio&#39;s window</strong> that is not saved is declined: a plugin&#39;s script runs at a moment, with a plan and a thread.</li>
+</ul>
+<h3 id="naming-the-studio">Naming the Studio</h3>
+<p>The Studio has no installer. It is in the engine&#39;s repository, <a href="https://github.com/mchiver/basic-script">mchiver/basic-script</a>. Get a copy of the repository, run <code>npm install</code> and <code>npm run build</code> in its <code>editor</code> folder, and name the copy&#39;s folder as <code>Studio</code> in the machine&#39;s <code>plugins.json</code>. Where npm is set not to run install scripts, <code>npm install</code> leaves out Electron&#39;s program: run <code>node install.js</code> in <code>editor/node_modules/electron</code> as well. The Debug button says which of these is missing.</p>
+<pre><code class="language-json">{
+	&quot;Plugins&quot;: [],
+	&quot;Studio&quot;: &quot;C:/tools/basic-script&quot;
+}
+</code></pre>
+<p>Where none is named, the Debug button starts nothing and says where to name one.</p>
+<h2 id="seeing-them-and-turning-them-on-and-off">Seeing them, and turning them on and off</h2>
 <p><strong>Project settings</strong> lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins&#39; questions, each with its <strong>Take back</strong>.</p>
-<p>The same is served by <a href="api.html">the API</a>: <code>GET /api/plugins</code>, the open questions as <code>GET /api/plugins/questions</code> and the kept answers as <code>GET /api/plugins/answers</code>. A project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
+<p>After the plugins that run come the project&#39;s plugin folders that are off: those under <code>.consensus/plugins</code> that the project&#39;s list does not name. A plugin that is off is shown by what its <code>plugin.json</code> says, and none of its scripts is read or run.</p>
+<p>Each of the project&#39;s plugins has a switch. The switch changes <code>Plugins</code> in the project&#39;s <code>project.json</code>, so it holds for everyone who works on the project once that file is shared. Turned on, a plugin goes to the end of the list and runs last; turned off, its name is taken out. A machine&#39;s plugin has no switch: it is named in the machine&#39;s <code>plugins.json</code>.</p>
+<p>The same is served by <a href="api.html">the API</a>: <code>GET /api/plugins</code>, the open questions as <code>GET /api/plugins/questions</code> and the kept answers as <code>GET /api/plugins/answers</code>. Debugging is <code>GET</code>, <code>POST</code> and <code>DELETE /api/plugins/debug</code>. A project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
 <h2 id="what-a-plugin-cannot-do-yet">What a plugin cannot do yet</h2>
 <ul>
 <li><strong>Add anything to the page,</strong> or an operation to the API.</li>

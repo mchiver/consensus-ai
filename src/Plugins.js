@@ -37,6 +37,10 @@
 //                           names: each as its plugin.json describes it, with no Procedures; nothing of them is run
 //     Before( Moment, Project, Arguments, Cause? ) -> null | { Plugin, Place, Sentence, Fault } (async): the first refusal
 //     After( Moment, Project, Arguments, Cause? ) -> (async) when every procedure has run; never throws
+//     Listen( Events, Names? ): the plugins listen to the model's events (plan The Model's Events; model/Events.js):
+//                           every event is answered by the procedure of its name, a before event as Before answers
+//                           and an after event as After does. This is how Consensus reaches the plugins; Before and
+//                           After by a moment's name stay for the three moments
 //     Faults() -> [ fault ]: the newest first }
 //   MachineFolder: the folder of the machine's plugins and their list; null for none
 //   OnBuilt( { Name, Place, Folder, Project, Runtime, World } ): a plugin's program was built, when it is new and when
@@ -176,6 +180,7 @@ function Plugins( Options )
 	let access = gate ? ( options.Access || require( '@mchiver/basic-script-access' )( engine ) ) : null;
 	let calls = new ASYNC_HOOKS.AsyncLocalStorage();	// the call a script's act came from: { Project, Plan, Side, By, Agent, Opened }
 	let loaded = new Map();		// folder and project -> { Signature, Plugin }
+	let event_names = [];		// the names of the model's events, once the plugins listen to them (Listen)
 	let faults = [];
 
 
@@ -410,15 +415,37 @@ function Plugins( Options )
 		{
 			return names;
 		}
+		for ( let name of procedure_names() )
+		{
+			if ( plugin.Runtime.has( name ) )
+			{
+				names.push( name );
+			}
+		}
+		return names;
+	}
+
+
+	// The names a procedure of a plugin may have: the ones of the three moments first, in their order, then the
+	// events the plugins were given when they began to listen (Listen), in theirs.
+	function procedure_names()
+	{
+		let names = [];
 		for ( let moment of Object.keys( MOMENTS ) )
 		{
 			for ( let side of [ 'Before', 'After' ] )
 			{
-				let name = MOMENTS[ moment ][ side ];
-				if ( name && plugin.Runtime.has( name ) )
+				if ( MOMENTS[ moment ][ side ] )
 				{
-					names.push( name );
+					names.push( MOMENTS[ moment ][ side ] );
 				}
+			}
+		}
+		for ( let name of event_names )
+		{
+			if ( !names.includes( name ) )
+			{
+				names.push( name );
 			}
 		}
 		return names;
@@ -510,11 +537,31 @@ function Plugins( Options )
 		{
 			return null;
 		}
+		return await run_before( procedure, Moment, Project, Arguments, Cause );
+	}
+
+
+	// Whether a plugin that cannot be loaded refuses what a procedure is asked: the before of one of the three moments.
+	function refused_unloaded( procedure )
+	{
+		return Object.keys( MOMENTS ).some( function ( moment ) { return MOMENTS[ moment ].Before === procedure; } );
+	}
+
+
+	// The procedure of a name in every plugin, in order, until one refuses. Moment is what a fault is recorded under.
+	async function run_before( procedure, Moment, Project, Arguments, Cause )
+	{
 		for ( let place of places( Project ) )
 		{
 			let plugin = await load( place );
 			if ( !plugin.Runtime )
 			{
+				// A plugin that cannot be loaded refuses a state change and a resolve, the two it could always refuse,
+				// and nothing else (the owner's decision, 2026-12-31): a script being written does not stop the project.
+				if ( !refused_unloaded( procedure ) )
+				{
+					continue;
+				}
 				return { Plugin: place.Name, Place: place.Place, Fault: true, Sentence: 'The plugin "' + place.Name + '" could not be loaded (' + plugin.Problem + '), so it refuses this. ' + turn_off( place ) };
 			}
 			if ( !plugin.Runtime.has( procedure ) )
@@ -560,6 +607,13 @@ function Plugins( Options )
 		{
 			return;
 		}
+		await run_after( procedure, Moment, Project, Arguments, Cause );
+	}
+
+
+	// The procedure of a name in every plugin, in order. Moment is what a fault is recorded under.
+	async function run_after( procedure, Moment, Project, Arguments, Cause )
+	{
 		try
 		{
 			for ( let place of places( Project ) )
@@ -588,49 +642,45 @@ function Plugins( Options )
 	}
 
 
-	// The moment an event of the model belongs to, and its side: an event has the name of the procedure that answers
-	// it. Null for an event no procedure answers yet.
+	// What a fault of an event's procedure is recorded under: the moment for the events of the three moments, as
+	// before; the event's own name for the others.
 	function moment_of( Name )
 	{
 		for ( let moment of Object.keys( MOMENTS ) )
 		{
-			if ( MOMENTS[ moment ].Before === Name )
+			if ( MOMENTS[ moment ].Before === Name || MOMENTS[ moment ].After === Name )
 			{
-				return { Moment: moment, Side: 'Before' };
-			}
-			if ( MOMENTS[ moment ].After === Name )
-			{
-				return { Moment: moment, Side: 'After' };
+				return moment;
 			}
 		}
-		return null;
+		return Name;
 	}
 
 
-	// Listen( Events ): the plugins become a listener of the model's events (plan The Model's Events, Step 1;
-	// model/Events.js). Each event is handed { Project, Values, Cause }: the project it happened in, the values the
-	// procedure of the event's name is called with, and who set it going. A before event answers the first refusal
-	// of a plugin, as Before does; an after event runs the plugins, as After does. An event with no project is not
-	// heard yet.
-	function Listen( Events )
+	// Listen( Events, Names? ): the plugins become a listener of the model's events (plan The Model's Events;
+	// model/Events.js). An event is answered by the procedure of its name, in every plugin that has one. Each event
+	// is handed { Project, Values, Cause }: the project it happened in, the values the procedure is called with, and
+	// who set it going. A before event answers the first refusal of a plugin; an after event runs the plugins. An
+	// event with no project is not heard yet. Names is the list of the events' names, which may still fill after
+	// this call: List shows the procedures a plugin has of them.
+	function Listen( Events, Names )
 	{
+		event_names = Array.isArray( Names ) ? Names : [];
 		Events.Before( '*', async function ( Handed, Name )
 		{
-			let found = moment_of( Name );
-			if ( !found || found.Side !== 'Before' || !Handed || !Handed.Project )
+			if ( !Handed || !Handed.Project )
 			{
 				return null;
 			}
-			return await Before( found.Moment, Handed.Project, Handed.Values, Handed.Cause );
+			return await run_before( Name, moment_of( Name ), Handed.Project, Handed.Values, Handed.Cause );
 		} );
 		Events.On( '*', async function ( Handed, Name )
 		{
-			let found = moment_of( Name );
-			if ( !found || found.Side !== 'After' || !Handed || !Handed.Project )
+			if ( !Handed || !Handed.Project )
 			{
 				return;
 			}
-			await After( found.Moment, Handed.Project, Handed.Values, Handed.Cause );
+			await run_after( Name, moment_of( Name ), Handed.Project, Handed.Values, Handed.Cause );
 		} );
 	}
 

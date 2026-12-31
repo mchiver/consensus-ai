@@ -10,7 +10,8 @@
 //   On( Name, Listener )          a listener that is told once it is done
 //   Requested( Name, Listener )   a listener whose answer is added to something that is being made
 //   Ask( Name, Handed )           runs the before listeners in their order; answers the first refusal, or null
-//   Tell( Name, Handed )          runs the after listeners in their order; nothing waits for them
+//   Tell( Name, Handed )          runs the after listeners in their order; nothing waits for them, and the events
+//                                 are told one after another, in the order they were raised
 //   Gather( Name, Handed )        runs the requested listeners in their order; answers what each returned
 //
 //   Events( { OnFault? } ) -> { Before, On, Requested, Ask (async), Tell, Gather (async), Settled (async) }
@@ -36,7 +37,8 @@ function Events( Options )
 	let before_listeners = [];		// each { Name, Listener }, in the order they were added
 	let after_listeners = [];
 	let requested_listeners = [];
-	let pending = new Set();		// the tellings that still run
+	let pending = new Set();		// the tellings that still run or wait their turn
+	let last_told = Promise.resolve();	// the telling the next one waits for
 
 
 	function add( listeners, Name, Listener )
@@ -147,11 +149,14 @@ function Events( Options )
 	}
 
 
-	// Once something is done: the after listeners are told, and nothing waits for them.
+	// Once something is done: the after listeners are told, and nothing waits for them. The events are told one
+	// after another, in the order they were raised: the listeners of one have all run before the next is told.
 	function Tell( Name, Handed )
 	{
-		let running = tell( Name, Handed ).then( function () { pending.delete( running ); } );
+		let running = last_told.then( function () { return tell( Name, Handed ); } );
+		last_told = running;
 		pending.add( running );
+		running.then( function () { pending.delete( running ); } );
 	}
 
 

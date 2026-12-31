@@ -372,7 +372,7 @@ TEST( 'the Studio is told what a plugin is handed: the three objects for outside
 	let front = await front_end( t, made.Launched[ 0 ].Pipe );
 	let world = ( await front.Next( 'welcome' ) ).world;
 	ASSERT.deepEqual( world.globals.map( function ( entry ) { return [ entry.name, entry.type ]; } ), [ [ 'Files', 'FilesAccess' ], [ 'Programs', 'ProgramsAccess' ], [ 'Web', 'WebAccess' ] ] );
-	ASSERT.deepEqual( world.types.map( function ( entry ) { return entry.name; } ), [ 'PlanInfo', 'ThreadInfo', 'ProjectInfo', 'FilesAccess', 'ProgramsAccess', 'WebAccess' ] );
+	ASSERT.deepEqual( world.types.map( function ( entry ) { return entry.name; } ), [ 'PlanInfo', 'ThreadInfo', 'ProjectInfo', 'PlaceInfo', 'ReplyInfo', 'PersonalityInfo', 'FilesAccess', 'ProgramsAccess', 'WebAccess' ] );
 	ASSERT.deepEqual( members_told( world, 'FilesAccess' ), [ 'Read', 'Write' ] );
 	ASSERT.deepEqual( members_told( world, 'ProgramsAccess' ), [ 'Run' ] );
 	ASSERT.deepEqual( members_told( world, 'WebAccess' ), [ 'Get', 'Post' ] );

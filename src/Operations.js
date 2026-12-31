@@ -110,13 +110,15 @@ function Operations( Context )
 	let model_events = MODEL_EVENTS.Events();	// plan The Model's Events, Step 1 (model/Events.js)
 	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
 	let plugin_debug = Context.PluginDebug || null;	// plan Debugging Plugins, Step 2 (PluginDebug.js): a Sidecar's alone
+	let event_names = [];		// every event an operation says it raises (its Events), each once, in the order defined
 	let list = [];
 	let by_name = {};
 
-	// The plugins are a listener of the model's events, and the only one so far.
+	// The plugins are a listener of the model's events, and the only one so far. They are given the names of the
+	// events too, which fill as the operations are defined: a plugin's procedures are found by them.
 	if ( plugins )
 	{
-		plugins.Listen( model_events );
+		plugins.Listen( model_events, event_names );
 	}
 
 
@@ -132,6 +134,14 @@ function Operations( Context )
 		operation.Action = ROLES.Rule( operation.Method, sample ).Action;
 		operation.Status = operation.Status || 200;
 		operation.Parameters = operation.Parameters || {};
+		operation.Events = operation.Events || [];
+		for ( let name of operation.Events )
+		{
+			if ( !event_names.includes( name ) )
+			{
+				event_names.push( name );
+			}
+		}
 		list.push( operation );
 		by_name[ operation.Name ] = operation;
 	}
@@ -225,16 +235,20 @@ function Operations( Context )
 
 
 	//-----------------------------------------------------------------
-	// The model's events (plan The Model's Events, Step 1; model/Events.js). Three moments raise them so far: a plan's
-	// state changes, a thread is resolved, a thread comes to wait on a person. Before a moment its before event is
-	// asked, and a listener may refuse it (the operation answers 409 with the listener's sentence); after it the after
-	// event is told, and the operation does not wait for the listeners. The plugins (plan Plugins, Step 1; Plugins.js)
-	// are a listener: an event has the name of the procedure a plugin answers it with.
+	// The model's events (plan The Model's Events; model/Events.js). An operation that changes something raises them
+	// from inside itself, and names them in its Events: once the request is checked and before anything is written
+	// its before event is asked, and a listener may refuse it (the operation answers 409 with the listener's
+	// sentence); once it is written its after events are told, and the operation does not wait for the listeners.
+	// Step 2: every change of a plan and of a thread raises its events; folders, runs, projects and what belongs to no
+	// project raise none yet. The plugins (plan Plugins, Step 1; Plugins.js) are a listener: an event has the name of
+	// the procedure a plugin answers it with, and is handed the values that procedure is called with, last the one
+	// who did it.
 
 	// A plan as a script reads it: what it is, its count of threads by status, and its project.
 	function plugin_plan( plan, threads, project )
 	{
 		let tally = RULES.Tally( plan, threads || [], [] );
+		let personality = INTERACTION.FilledPersonality( plan.Personality );
 		return {
 			Id: plan.Id,
 			Title: plan.Title,
@@ -248,8 +262,60 @@ function Operations( Context )
 			Resolved: tally.Resolved,
 			Applied: tally.Applied,
 			Detached: tally.Detached,
-			Project: { Id: project ? project.Id : '', Name: project ? project.Name : '' },
+			Kind: is_document( plan ) ? 'document' : 'plan',
+			Discretion: personality.Discretion,
+			Pushback: personality.Pushback,
+			Project: plugin_project( project ),
 		};
+	}
+
+
+	// A project as a script reads it.
+	function plugin_project( project )
+	{
+		return { Id: project ? project.Id : '', Name: project ? project.Name : '' };
+	}
+
+
+	// A place in a project's tree as a script reads it: the folder or the plan with the id Parent, or the project
+	// itself for its root. Kind is folder, plan or project; a plan's Name is its title where the place was read with it.
+	function plugin_place( project, parent, title )
+	{
+		let found = ( project && parent ) ? TREE.Find( project.Items, parent ) : null;
+		if ( !found )
+		{
+			return { Kind: 'project', Id: project ? project.Id : '', Name: project ? project.Name : '' };
+		}
+		return { Kind: ( found.Node.Kind === 'folder' ) ? 'folder' : 'plan', Id: found.Node.Id, Name: found.Node.Name || title || '' };
+	}
+
+
+	// The id of the folder or plan an item sits in, in a project's tree; null at the root or when it is not there.
+	function parent_of( items, id, holder )
+	{
+		for ( let node of items )
+		{
+			if ( node.Id === id )
+			{
+				return holder || null;
+			}
+			if ( Array.isArray( node.Items ) )
+			{
+				let found = parent_of( node.Items, id, node.Id );
+				if ( found !== undefined )
+				{
+					return found;
+				}
+			}
+		}
+		return undefined;
+	}
+
+
+	// A reply as a script reads it.
+	function plugin_reply( reply )
+	{
+		return { Id: reply.Id || '', By: RULES.SpeakerOf( reply ) || '', At: reply.At || '', Text: text_of( reply.Text ), Objection: reply.Objection === true };
 	}
 
 
@@ -305,17 +371,52 @@ function Operations( Context )
 	}
 
 
-	// Before a moment: its before event is asked. The first listener that refuses it, { Sentence, Plugin? }, or null.
-	async function plugin_refusal( moment, project, values, participant )
+	// The place with the id Parent in a project's tree, read with its title when it is a plan.
+	async function place_at( project, parent )
 	{
-		return await model_events.Ask( PLUGINS.MOMENTS[ moment ].Before, handed_of( project, values, participant ) );
+		let place = plugin_place( project, parent, '' );
+		if ( place.Kind === 'plan' )
+		{
+			let read = await store.ReadPlan( place.Id );
+			place.Name = read ? read.Plan.Title : '';
+		}
+		return place;
 	}
 
 
-	// After a moment: its after event is told. Nothing waits for the listeners; plugins_settled says when they are done.
-	function plugin_after( moment, project, values, participant )
+	// An event is raised by an operation that names it in its Events: a name no operation gives is a mistake here.
+	function known_event( name )
 	{
-		model_events.Tell( PLUGINS.MOMENTS[ moment ].After, handed_of( project, values, participant ) );
+		if ( !event_names.includes( name ) )
+		{
+			throw new Error( 'the event ' + name + ' is raised and no operation names it in its Events' );
+		}
+	}
+
+
+	// Before an act: its before event is asked, once the request is checked and before anything is written. Answers
+	// the first listener's refusal as a value (409 with its sentence; sent() throws it), or null.
+	async function asked( name, project, values, participant )
+	{
+		known_event( name );
+		let stopped = await model_events.Ask( name, handed_of( project, values, participant ) );
+		if ( !stopped )
+		{
+			return null;
+		}
+		return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+	}
+
+
+	// After an act: its after events are told, in the order given, each [ name, project, values ]. Nothing waits for
+	// the listeners; plugins_settled says when they are done.
+	function tell( after, participant )
+	{
+		for ( let event of after )
+		{
+			known_event( event[ 0 ] );
+			model_events.Tell( event[ 0 ], handed_of( event[ 1 ], event[ 2 ], participant ) );
+		}
 	}
 
 
@@ -325,24 +426,10 @@ function Operations( Context )
 	}
 
 
-	// What a write to a thread left for the plugins (its Moment: { Project, Plan, Thread, Came }), taken off the
-	// result and told: the resolve when it was one, and each person the thread has come to wait on.
-	function tell_plugins( result, participant, resolved )
+	// The after events of a thread that came to wait on people: one for each person.
+	function waiting_events( project, plan, thread, came )
 	{
-		let moment = result.Moment;
-		delete result.Moment;
-		if ( !moment )
-		{
-			return;
-		}
-		if ( resolved )
-		{
-			plugin_after( 'Resolve', moment.Project, [ moment.Plan, moment.Thread, plugin_by( participant ) ], participant );
-		}
-		for ( let person of moment.Came )
-		{
-			plugin_after( 'WaitingOnPerson', moment.Project, [ moment.Plan, moment.Thread, person ], participant );
-		}
+		return came.map( function ( person ) { return [ 'Thread_WaitingOnPerson', project, [ plan, thread, person ] ]; } );
 	}
 
 
@@ -930,6 +1017,7 @@ function Operations( Context )
 			Kind: { Type: 'string', Description: 'plan (the default) or document' },
 			State: { Type: 'string', Description: 'one of the project\'s states; an Owner\'s to give' },
 		},
+		Events: [ 'Plan_BeforeCreate', 'Plan_Created' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -996,6 +1084,12 @@ function Operations( Context )
 		{
 			return refused( 400, PARENT_REFUSED );
 		}
+		let by = plugin_by( participant );
+		let stopped = await asked( 'Plan_BeforeCreate', target, [ plugin_project( target ), fields.Title, fields.Kind, await place_at( target, parent ), by ], participant );
+		if ( stopped )
+		{
+			return stopped;
+		}
 		let plan = await store.CreatePlan( { Project: target.Id, Title: fields.Title, Text: fields.Text, By: participant.Name, Service: participant.Service, Token: participant.Token, Kind: fields.Kind, State: state } );
 		let placed = await change_project( target.Id, null, function ( project )
 		{
@@ -1011,6 +1105,7 @@ function Operations( Context )
 		}
 		plan = await inherit_personality( target, parent, plan );
 		changed( plan.Id, 'created' );
+		tell( [ [ 'Plan_Created', target, [ plugin_plan( plan, [], target ), by ] ] ], participant );
 		return { Plan: plan, Project: target.Id };
 	}
 
@@ -1121,7 +1216,7 @@ function Operations( Context )
 		Name: 'list_plugins',
 		Method: 'GET',
 		Path: '/plugins',
-		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each moment. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json. Off holds the project\'s plugin folders that its list does not name: they do nothing, and naming one turns it on. Debug says whether a plugin can be debugged here (Offered: in a Sidecar), why the Studio cannot be started (Problem), and the plugin being debugged (Debugging: its Name and Place, and whether the Studio is Connected).',
+		Description: 'The plugins of a project and of this machine, in the order they run: each with its Name, its Place (project or machine), its Title, Description and Version, its Scripts, the Procedures it has, a Problem when it cannot run, and its Faults. Moments names the procedure run before and after each of the first three moments; Events names every event an operation raises, each answered by a procedure of its name. A plugin runs when a list names it: Plugins of the project (update_project), or Plugins of the machine\'s plugins.json. Off holds the project\'s plugin folders that its list does not name: they do nothing, and naming one turns it on. Debug says whether a plugin can be debugged here (Offered: in a Sidecar), why the Studio cannot be started (Problem), and the plugin being debugged (Debugging: its Name and Place, and whether the Studio is Connected).',
 		Parameters: {
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
@@ -1134,6 +1229,7 @@ function Operations( Context )
 				Plugins: plugins ? await plugins.List( project ) : [],
 				Off: plugins ? plugins.Unnamed( project ) : [],
 				Moments: PLUGINS.MOMENTS,
+				Events: event_names.slice(),
 				Debug: plugin_debug_view(),
 			};
 		},
@@ -1364,6 +1460,7 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true },
 			Personality: { Type: 'object', Required: true, Description: 'Discretion, Pushback, or both' },
 		},
+		Events: [ 'Plan_BeforePersonalityChange', 'Plan_PersonalityChanged' ],
 		Perform: async function ( participant, args )
 		{
 			let body = object_of( args );
@@ -1377,6 +1474,7 @@ function Operations( Context )
 			{
 				refuse( 400, 'Personality must be an object holding Discretion, Pushback, or both' );
 			}
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -1394,10 +1492,15 @@ function Operations( Context )
 					refuse( 400, merged.Problems.join( '; ' ) );
 				}
 				let kept = Object.keys( merged.Personality ).length ? merged.Personality : undefined;
+				let project = await store.ProjectOf( id );
+				let by = plugin_by( participant );
+				sent( await asked( 'Plan_BeforePersonalityChange', project, [ plugin_plan( read.Plan, read.Threads, project ), INTERACTION.FilledPersonality( kept ), by ], participant ) );
 				let plan = await store.UpdatePlan( id, { Personality: kept } );
+				after.push( [ 'Plan_PersonalityChanged', project, [ plugin_plan( plan, read.Threads, project ), by ] ] );
 				return { Plan: await summarize( plan, read.Threads, participant ), Personality: INTERACTION.FilledPersonality( plan.Personality ), PersonalityText: INTERACTION.PersonalityLines( plan.Personality ) };
 			} );
 			changed( id, 'personality' );
+			tell( after, participant );
 			return result;
 		},
 	} );
@@ -1459,6 +1562,7 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true },
 			Title: { Type: 'string', Required: true },
 		},
+		Events: [ 'Plan_BeforeRename', 'Plan_Renamed' ],
 		Perform: async function ( participant, args )
 		{
 			let title = text_of( args.Title ).trim();
@@ -1467,10 +1571,12 @@ function Operations( Context )
 				refuse( 400, 'Title is required' );
 			}
 			let id = string_of( args.Id );
-			if ( is_context_item( await store.ProjectOf( id ), id ) )
+			let project = await store.ProjectOf( id );
+			if ( is_context_item( project, id ) )
 			{
 				refuse( 409, CONTEXT_KEPT );
 			}
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -1478,10 +1584,21 @@ function Operations( Context )
 				{
 					refuse( 404, 'no such plan' );
 				}
+				let from = read.Plan.Title;
+				let by = plugin_by( participant );
+				if ( from !== title )
+				{
+					sent( await asked( 'Plan_BeforeRename', project, [ plugin_plan( read.Plan, read.Threads, project ), title, by ], participant ) );
+				}
 				let plan = await store.UpdatePlan( id, { Title: title } );
+				if ( from !== title )
+				{
+					after.push( [ 'Plan_Renamed', project, [ plugin_plan( plan, read.Threads, project ), from, by ] ] );
+				}
 				return summarize( plan, read.Threads, participant );
 			} );
 			changed( id, 'title' );
+			tell( after, participant );
 			return { Plan: result };
 		},
 	} );
@@ -1498,6 +1615,7 @@ function Operations( Context )
 			Text: { Type: 'string', Required: true, Description: 'the whole markdown' },
 			Revision: { Type: 'integer', Required: true, Description: 'the revision the text was made from' },
 		},
+		Events: [ 'Plan_BeforeTextChange', 'Plan_TextChanged' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -1506,6 +1624,7 @@ function Operations( Context )
 				refuse( 400, 'Text is required' );
 			}
 			let id = string_of( args.Id );
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -1517,12 +1636,17 @@ function Operations( Context )
 				{
 					refuse( 409, 'the text changed since revision ' + body.Revision + '; reload and edit again', { Revision: read.Plan.Revision } );
 				}
+				let project = await store.ProjectOf( id );
+				let by = plugin_by( participant );
+				sent( await asked( 'Plan_BeforeTextChange', project, [ plugin_plan( read.Plan, read.Threads, project ), body.Text, by ], participant ) );
 				let plan = await store.WriteText( id, { Text: body.Text, By: participant.Name, Service: participant.Service, Token: participant.Token, Reason: 'edit' } );
 				refind( read.Threads, body.Text );
 				await store.WriteThreads( id, read.Threads );
+				after.push( [ 'Plan_TextChanged', project, [ plugin_plan( plan, read.Threads, project ), by ] ] );
 				return summarize( plan, read.Threads, participant );
 			} );
 			changed( id, 'text' );
+			tell( after, participant );
 			return { Plan: result };
 		},
 	} );
@@ -1536,6 +1660,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true },
 		},
+		Events: [ 'Plan_BeforeTrash', 'Plan_Trashed' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -1547,9 +1672,24 @@ function Operations( Context )
 			// A plan's Subplans go to the trash with it.
 			let found = holder ? TREE.Find( holder.Items, id ) : null;
 			let subplans = ( found && Array.isArray( found.Node.Items ) ) ? TREE.ItemIds( found.Node.Items ) : [];
+			let by = plugin_by( participant );
+			let after = [];
 			let moved = await store.Queue( id, async function ()
 			{
-				return await store.TrashPlan( id );
+				let read = await store.ReadPlan( id );
+				if ( !read )
+				{
+					return null;
+				}
+				// The events are of the plan named; its Subplans go with it and raise none of their own.
+				let plan = plugin_plan( read.Plan, read.Threads, holder );
+				sent( await asked( 'Plan_BeforeTrash', holder, [ plan, by ], participant ) );
+				let trashed = await store.TrashPlan( id );
+				if ( trashed )
+				{
+					after.push( [ 'Plan_Trashed', holder, [ plan, by ] ] );
+				}
+				return trashed;
 			} );
 			if ( !moved )
 			{
@@ -1574,6 +1714,7 @@ function Operations( Context )
 			{
 				changed( gone, 'trashed' );
 			}
+			tell( after, participant );
 			return { Trashed: id, Subplans: trashed.slice( 1 ) };
 		},
 	} );
@@ -1622,6 +1763,7 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true },
 			State: { Type: 'string', Required: true },
 		},
+		Events: [ 'Plan_BeforeStateChange', 'Plan_StateChanged' ],
 		Perform: async function ( participant, args )
 		{
 			let wanted = args.State;
@@ -1637,7 +1779,7 @@ function Operations( Context )
 			{
 				refuse( 400, can.Reason );
 			}
-			let moved = null;
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -1650,26 +1792,20 @@ function Operations( Context )
 					refuse( 409, 'a Document has no State' );
 				}
 				let from = read.Plan.State || '';
+				let by = plugin_by( participant );
 				if ( from !== wanted )
 				{
-					let stopped = await plugin_refusal( 'StateChange', project, [ plugin_plan( read.Plan, read.Threads, project ), from, wanted, plugin_by( participant ) ], participant );
-					if ( stopped )
-					{
-						refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
-					}
+					sent( await asked( 'Plan_BeforeStateChange', project, [ plugin_plan( read.Plan, read.Threads, project ), from, wanted, by ], participant ) );
 				}
 				let plan = await store.UpdatePlan( id, { State: wanted } );
 				if ( from !== wanted )
 				{
-					moved = { From: from, Plan: plugin_plan( plan, read.Threads, project ) };
+					after.push( [ 'Plan_StateChanged', project, [ plugin_plan( plan, read.Threads, project ), from, wanted, by ] ] );
 				}
 				return summarize( plan, read.Threads, participant );
 			} );
 			changed( id, 'state' );
-			if ( moved )
-			{
-				plugin_after( 'StateChange', project, [ moved.Plan, moved.From, wanted, plugin_by( participant ) ], participant );
-			}
+			tell( after, participant );
 			return { Plan: result };
 		},
 	} );
@@ -2382,6 +2518,7 @@ function Operations( Context )
 			Parent: { Type: 'string', Description: 'a folder\'s id (or a plan\'s, for a Subplan); the root when not given' },
 			Before: { Type: 'string', Description: 'the id of the child it goes just before; the end when not given' },
 		},
+		Events: [ 'Plan_BeforeMove', 'Plan_Moved' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -2399,11 +2536,22 @@ function Operations( Context )
 			{
 				refuse( 409, CONTEXT_KEPT );
 			}
-			sent( await check_target( where, kind_in( source, id ) ) );
+			let kind = kind_in( source, id );
+			sent( await check_target( where, kind ) );
+			// The events of a plan or a document that moves; a folder raises none yet.
+			let by = plugin_by( participant );
+			let moving = null;
+			let read = ( kind === 'plan' || kind === 'document' ) ? await store.ReadPlan( id ) : null;
+			if ( read )
+			{
+				let target = ( source.Id === where.Project ) ? source : await store.ReadProject( where.Project );
+				let parent = parent_of( source.Items, id );
+				moving = { Plan: plugin_plan( read.Plan, read.Threads, source ), Place: await place_at( target, where.Parent ), From: await place_at( source, parent || null ), Target: target };
+			}
 			let result = null;
 			if ( source.Id === where.Project )
 			{
-				result = await change_project( source.Id, null, function ( project )
+				result = await change_project( source.Id, null, async function ( project )
 				{
 					let found = TREE.Find( project.Items, id );
 					if ( !found )
@@ -2418,6 +2566,11 @@ function Operations( Context )
 					{
 						return refused( 400, PARENT_REFUSED );
 					}
+					let stopped = moving ? await asked( 'Plan_BeforeMove', source, [ moving.Plan, moving.Place, by ], participant ) : null;
+					if ( stopped )
+					{
+						return stopped;
+					}
 					TREE.Remove( project.Items, id );
 					TREE.Insert( project.Items, where.Parent, found.Node, root_before( project, where.Parent, where.Before ), project.ContextFolder );
 				} );
@@ -2426,13 +2579,18 @@ function Operations( Context )
 			{
 				// Out of one project, into the other; if the second step is refused, the item goes back to its first project's root.
 				let node = null;
-				sent( await change_project( source.Id, null, function ( project )
+				sent( await change_project( source.Id, null, async function ( project )
 				{
-					node = TREE.Remove( project.Items, id );
-					if ( !node )
+					if ( !TREE.Find( project.Items, id ) )
 					{
 						return refused( 404, 'no such item in the project' );
 					}
+					let stopped = moving ? await asked( 'Plan_BeforeMove', source, [ moving.Plan, moving.Place, by ], participant ) : null;
+					if ( stopped )
+					{
+						return stopped;
+					}
+					node = TREE.Remove( project.Items, id );
 				} ) );
 				result = await change_project( where.Project, null, function ( project )
 				{
@@ -2458,6 +2616,12 @@ function Operations( Context )
 				}
 			}
 			sent( result );
+			if ( moving )
+			{
+				// The plan as it is after: in the project it went into.
+				let plan = Object.assign( {}, moving.Plan, { Project: plugin_project( moving.Target ) } );
+				tell( [ [ 'Plan_Moved', moving.Target, [ plan, moving.From, by ] ] ], participant );
+			}
 			return { Project: result.Project };
 		},
 	} );
@@ -2477,6 +2641,7 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project the copy goes into' },
 			Parent: { Type: 'string', Description: 'a folder\'s id; the root when not given' },
 		},
+		Events: [ 'Plan_BeforeCopy', 'Plan_Copied' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -2492,6 +2657,16 @@ function Operations( Context )
 				refuse( 409, CONTEXT_KEPT );
 			}
 			sent( await check_target( where, found.Node.Kind ) );
+			// The events of a plan or a document that is copied; a folder raises none yet. They are of the item named:
+			// the Subplans copied with it raise none of their own.
+			let by = plugin_by( participant );
+			let read = ( found.Node.Kind === 'plan' || found.Node.Kind === 'document' ) ? await store.ReadPlan( id ) : null;
+			let target = read ? await store.ReadProject( where.Project ) : null;
+			let original = read ? plugin_plan( read.Plan, read.Threads, source ) : null;
+			if ( read )
+			{
+				sent( await asked( 'Plan_BeforeCopy', source, [ original, await place_at( target, where.Parent ), by ], participant ) );
+			}
 			let copy = sent( await copy_node( found.Node, where.Project ) );
 			let result = sent( await change_project( where.Project, null, function ( project )
 			{
@@ -2500,6 +2675,11 @@ function Operations( Context )
 					return refused( 400, PARENT_REFUSED );
 				}
 			} ) );
+			let copied = read ? await store.ReadPlan( copy.Id ) : null;
+			if ( copied )
+			{
+				tell( [ [ 'Plan_Copied', target, [ original, plugin_plan( copied.Plan, copied.Threads, target ), by ] ] ], participant );
+			}
 			return { Node: copy, Project: result.Project };
 		},
 	} );
@@ -2562,6 +2742,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 		},
+		Events: [ 'Plan_BeforeArchive', 'Plan_Archived' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -2575,7 +2756,9 @@ function Operations( Context )
 				refuse( 409, CONTEXT_KEPT );
 			}
 			let node = null;
-			let result = sent( await change_project( holder.Id, null, function ( project )
+			let by = plugin_by( participant );
+			let read = null;
+			let result = sent( await change_project( holder.Id, null, async function ( project )
 			{
 				let found = TREE.Find( project.Items, id );
 				if ( !found )
@@ -2586,6 +2769,13 @@ function Operations( Context )
 				{
 					return refused( 409, 'only a plan is archived' );
 				}
+				// The events are of the plan named; its Subplans go with it and raise none of their own.
+				read = await store.ReadPlan( id );
+				let stopped = read ? await asked( 'Plan_BeforeArchive', holder, [ plugin_plan( read.Plan, read.Threads, holder ), by ], participant ) : null;
+				if ( stopped )
+				{
+					return stopped;
+				}
 				node = TREE.Remove( project.Items, id );
 				project.Archive.push( node );
 			} ) );
@@ -2593,6 +2783,10 @@ function Operations( Context )
 			{
 				await store.Queue( archived, function () { return store.ArchivePlan( archived ); } );
 				changed( archived, 'archived' );
+			}
+			if ( read )
+			{
+				tell( [ [ 'Plan_Archived', holder, [ plugin_plan( read.Plan, read.Threads, holder ), by ] ] ], participant );
 			}
 			return { Project: result.Project, Node: node };
 		},
@@ -2607,6 +2801,7 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 		},
+		Events: [ 'Plan_BeforeRestore', 'Plan_Restored' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
@@ -2616,12 +2811,21 @@ function Operations( Context )
 				refuse( 404, 'no such item in any project' );
 			}
 			let node = null;
-			let result = sent( await change_project( holder.Id, null, function ( project )
+			let by = plugin_by( participant );
+			let read = null;
+			let result = sent( await change_project( holder.Id, null, async function ( project )
 			{
 				let index = project.Archive.findIndex( function ( candidate ) { return candidate.Id === id; } );
 				if ( index < 0 )
 				{
 					return refused( TREE.Find( project.Archive, id ) ? 409 : 404, TREE.Find( project.Archive, id ) ? 'a Subplan is restored with its plan' : 'the item is not archived' );
+				}
+				// The events are of the plan named; its Subplans come back with it and raise none of their own.
+				read = await store.ReadPlan( id );
+				let stopped = read ? await asked( 'Plan_BeforeRestore', holder, [ plugin_plan( read.Plan, read.Threads, holder ), by ], participant ) : null;
+				if ( stopped )
+				{
+					return stopped;
 				}
 				node = project.Archive.splice( index, 1 )[ 0 ];
 				TREE.Insert( project.Items, null, node, undefined, project.ContextFolder );
@@ -2630,6 +2834,10 @@ function Operations( Context )
 			{
 				await store.Queue( restored, function () { return store.RestorePlan( restored ); } );
 				changed( restored, 'restored' );
+			}
+			if ( read )
+			{
+				tell( [ [ 'Plan_Restored', holder, [ plugin_plan( read.Plan, read.Threads, holder ), by ] ] ], participant );
 			}
 			return { Project: result.Project, Node: node };
 		},
@@ -2725,6 +2933,7 @@ function Operations( Context )
 			Anchor: { Type: 'object', Description: '{ Text, Prefix?, Suffix? }: the passage; the whole document without it' },
 			Resolve: { Type: 'boolean', Description: 'post it resolved' },
 		},
+		Events: [ 'Thread_BeforeOpen', 'Thread_Opened', 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_WaitingOnPerson' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -2743,6 +2952,7 @@ function Operations( Context )
 	// With Resolve (the owner's Comment and resolve), resolved as it is posted. Returns { Thread } or a refusal.
 	async function create_thread( id, participant, text, anchor_given, resolve )
 	{
+		let after = [];
 		let result = await store.Queue( id, async function ()
 		{
 			let read = await store.ReadPlan( id );
@@ -2754,7 +2964,8 @@ function Operations( Context )
 			{
 				return refused( 409, 'a Document has no threads' );
 			}
-			let project = plugins ? await store.ProjectOf( id ) : null;
+			let project = await store.ProjectOf( id );
+			let by = plugin_by( participant );
 			let anchor = null;
 			if ( anchor_given )
 			{
@@ -2783,10 +2994,19 @@ function Operations( Context )
 				{
 					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
-				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads.concat( [ thread ] ), project ), plugin_thread( thread ), plugin_by( participant ) ], participant );
+			}
+			// The thread about to be opened is handed as it would be, with no Id: it does not exist yet.
+			let stopped = await asked( 'Thread_BeforeOpen', project, [ plugin_plan( read.Plan, read.Threads, project ), Object.assign( plugin_thread( thread ), { Id: '' } ), by ], participant );
+			if ( stopped )
+			{
+				return stopped;
+			}
+			if ( resolve )
+			{
+				stopped = await asked( 'Thread_BeforeResolve', project, [ plugin_plan( read.Plan, read.Threads.concat( [ thread ] ), project ), plugin_thread( thread ), by ], participant );
 				if ( stopped )
 				{
-					return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+					return stopped;
 				}
 				Object.assign( thread, RULES.ResolveEffect( participant, at ) );
 			}
@@ -2794,12 +3014,19 @@ function Operations( Context )
 			await store.WriteThreads( id, read.Threads );
 			await store.UpdatePlan( id, {} );
 			let came = persons_waited( thread, await speakers( id, read.Threads, participant ) );
-			let moment = { Project: project, Plan: plugin_plan( read.Plan, read.Threads, project ), Thread: plugin_thread( thread ), Came: came };
-			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Moment: moment };
+			let plan_after = plugin_plan( read.Plan, read.Threads, project );
+			let thread_after = plugin_thread( thread );
+			after.push( [ 'Thread_Opened', project, [ plan_after, thread_after, by ] ] );
+			if ( resolve )
+			{
+				after.push( [ 'Thread_Resolved', project, [ plan_after, thread_after, by ] ] );
+			}
+			after = after.concat( waiting_events( project, plan_after, thread_after, came ) );
+			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ] };
 		} );
 		if ( !result.Refused )
 		{
-			tell_plugins( result, participant, result.Thread.Status === 'resolved' );
+			tell( after, participant );
 			changed( id, ( result.Thread.Status === 'resolved' ) ? 'resolved' : 'thread', result.Thread.Id );
 		}
 		return result;
@@ -2813,6 +3040,7 @@ function Operations( Context )
 	// place of applying it and marked Objection; the plan's Pushback says whether it may be made (Rules.CanObject).
 	async function add_reply( id, thread_id, participant, text, resolve, objection )
 	{
+		let after = [];
 		let result = await store.Queue( id, async function ()
 		{
 			let read = await store.ReadPlan( id );
@@ -2833,8 +3061,14 @@ function Operations( Context )
 					return refused( 409, may.Reason );
 				}
 			}
-			let project = plugins ? await store.ProjectOf( id ) : null;
+			let project = await store.ProjectOf( id );
+			let by = plugin_by( participant );
 			let waited = persons_waited( thread, await speakers( id, read.Threads, participant ) );
+			let stopped = await asked( 'Thread_BeforeReply', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), text, by ], participant );
+			if ( stopped )
+			{
+				return stopped;
+			}
 			let effect = RULES.ReplyEffect( thread );
 			if ( effect.Reopen )
 			{
@@ -2855,22 +3089,29 @@ function Operations( Context )
 				{
 					return refused( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
-				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ], participant );
+				stopped = await asked( 'Thread_BeforeResolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ], participant );
 				if ( stopped )
 				{
-					return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
+					return stopped;
 				}
 				Object.assign( thread, RULES.ResolveEffect( participant, now() ) );
 			}
 			await store.WriteThreads( id, read.Threads );
 			await store.UpdatePlan( id, {} );
 			let came = persons_waited( thread, await speakers( id, read.Threads, participant ) ).filter( function ( person ) { return !waited.includes( person ); } );
-			let moment = { Project: project, Plan: plugin_plan( read.Plan, read.Threads, project ), Thread: plugin_thread( thread ), Came: came };
-			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Reopened: effect.Reopen, Resolved: !!resolve, Moment: moment };
+			let plan_after = plugin_plan( read.Plan, read.Threads, project );
+			let thread_after = plugin_thread( thread );
+			after.push( [ 'Thread_Replied', project, [ plan_after, thread_after, plugin_reply( reply ), by ] ] );
+			if ( resolve )
+			{
+				after.push( [ 'Thread_Resolved', project, [ plan_after, thread_after, by ] ] );
+			}
+			after = after.concat( waiting_events( project, plan_after, thread_after, came ) );
+			return { Thread: ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ], Reopened: effect.Reopen, Resolved: !!resolve };
 		} );
 		if ( !result.Refused )
 		{
-			tell_plugins( result, participant, result.Resolved );
+			tell( after, participant );
 			let kind = result.Resolved ? 'resolved' : ( result.Reopened ? 'reopened' : 'reply' );
 			changed( id, kind, result.Thread.Id );
 			if ( result.Resolved )
@@ -2900,6 +3141,7 @@ function Operations( Context )
 			Resolve: { Type: 'boolean' },
 			Objection: { Type: 'boolean', Description: 'an objection to a resolved thread, where the plan\'s Pushback allows one' },
 		},
+		Events: [ 'Thread_BeforeReply', 'Thread_Replied', 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_WaitingOnPerson' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
@@ -2933,11 +3175,13 @@ function Operations( Context )
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
 			Anchor: { Type: 'object', Required: true, Description: '{ Text, Prefix?, Suffix? }' },
 		},
+		Events: [ 'Thread_BeforeMove', 'Thread_Moved' ],
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
 			let id = string_of( args.Id );
 			let thread_id = string_of( args.Thread );
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -2955,12 +3199,17 @@ function Operations( Context )
 				{
 					refuse( 400, 'the anchor text was not found in the plan' );
 				}
+				let project = await store.ProjectOf( id );
+				let by = plugin_by( participant );
+				sent( await asked( 'Thread_BeforeMove', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), text_of( anchor.Text ), by ], participant ) );
 				thread.Anchor = anchor;
 				thread.Detached = false;
 				await store.WriteThreads( id, read.Threads );
+				after.push( [ 'Thread_Moved', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ] ] );
 				return ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ];
 			} );
 			changed( id, 'anchored', result.Id );
+			tell( after, participant );
 			return { Thread: result };
 		},
 	} );
@@ -2980,12 +3229,13 @@ function Operations( Context )
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
 			NoPreference: { Type: 'boolean', Description: 'take the recommendation in the last reply; the one resolve with no reply that answers an objection' },
 		},
+		Events: [ 'Thread_BeforeResolve', 'Thread_Resolved' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
 			let thread_id = string_of( args.Thread );
 			let no_preference = ( args || {} ).NoPreference === true;
-			let told = {};
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -3003,18 +3253,15 @@ function Operations( Context )
 				{
 					refuse( ( participant.Role === 'owner' ) ? 409 : 403, can.Reason );
 				}
-				let project = plugins ? await store.ProjectOf( id ) : null;
-				let stopped = await plugin_refusal( 'Resolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), plugin_by( participant ) ], participant );
-				if ( stopped )
-				{
-					refuse( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
-				}
+				let project = await store.ProjectOf( id );
+				let by = plugin_by( participant );
+				sent( await asked( 'Thread_BeforeResolve', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ], participant ) );
 				Object.assign( thread, no_preference ? RULES.NoPreferenceEffect( participant, now() ) : RULES.ResolveEffect( participant, now() ) );
 				await store.WriteThreads( id, read.Threads );
-				told = { Moment: { Project: project, Plan: plugin_plan( read.Plan, read.Threads, project ), Thread: plugin_thread( thread ), Came: [] } };
+				after.push( [ 'Thread_Resolved', project, [ plugin_plan( read.Plan, read.Threads, project ), plugin_thread( thread ), by ] ] );
 				return ( await present_threads( id, [ thread ], read.Text, participant ) )[ 0 ];
 			} );
-			tell_plugins( told, participant, true );
+			tell( after, participant );
 			changed( id, 'resolved', result.Id );
 			let record = await after_resolve( id, result );
 			if ( record )
@@ -3101,10 +3348,12 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
 		},
+		Events: [ 'Thread_BeforeDelete', 'Thread_Deleted' ],
 		Perform: async function ( participant, args )
 		{
 			let id = string_of( args.Id );
 			let thread_id = string_of( args.Thread );
+			let after = [];
 			let result = await store.Queue( id, async function ()
 			{
 				let read = await store.ReadPlan( id );
@@ -3122,12 +3371,18 @@ function Operations( Context )
 				{
 					refuse( 404, 'no such thread' );
 				}
+				let project = await store.ProjectOf( id );
+				let by = plugin_by( participant );
+				let thread = plugin_thread( read.Threads[ index ] );
+				sent( await asked( 'Thread_BeforeDelete', project, [ plugin_plan( read.Plan, read.Threads, project ), thread, by ], participant ) );
 				read.Threads.splice( index, 1 );
 				await store.WriteThreads( id, read.Threads );
 				await store.UpdatePlan( id, {} );
+				after.push( [ 'Thread_Deleted', project, [ plugin_plan( read.Plan, read.Threads, project ), thread, by ] ] );
 				return { Id: thread_id };
 			} );
 			changed( id, 'thread-deleted', result.Id );
+			tell( after, participant );
 			return { Deleted: result.Id };
 		},
 	} );
@@ -3144,6 +3399,7 @@ function Operations( Context )
 		{
 			return refused( 400, 'Outcome is required' );
 		}
+		let after = [];
 		let result = await store.Queue( id, async function ()
 		{
 			let read = await store.ReadPlan( id );
@@ -3180,6 +3436,19 @@ function Operations( Context )
 			{
 				return refused( 400, 'the anchor text was not found in the plan' );
 			}
+			// An apply that changes the text is two things, and raises the events of both.
+			let project = await store.ProjectOf( id );
+			let by = plugin_by( participant );
+			let plan_before = plugin_plan( plan, read.Threads, project );
+			let stopped = await asked( 'Thread_BeforeApply', project, [ plan_before, plugin_thread( thread ), outcome, changed_text ? body.Text : '', by ], participant );
+			if ( !stopped && changed_text )
+			{
+				stopped = await asked( 'Plan_BeforeTextChange', project, [ plan_before, body.Text, by ], participant );
+			}
+			if ( stopped )
+			{
+				return stopped;
+			}
 			if ( changed_text )
 			{
 				plan = await store.WriteText( id, { Text: body.Text, By: participant.Name, Service: participant.Service, Token: participant.Token, Reason: 'apply', Thread: thread.Id } );
@@ -3192,11 +3461,18 @@ function Operations( Context )
 			}
 			Object.assign( thread, RULES.ApplyEffect( participant, now(), plan.Revision, plan.Head || null, outcome ) );
 			await store.WriteThreads( id, read.Threads );
+			let plan_after = plugin_plan( plan, read.Threads, project );
+			after.push( [ 'Thread_Applied', project, [ plan_after, plugin_thread( thread ), by ] ] );
+			if ( changed_text )
+			{
+				after.push( [ 'Plan_TextChanged', project, [ plan_after, by ] ] );
+			}
 			return { Thread: ( await present_threads( id, [ thread ], text, participant ) )[ 0 ], Plan: await summarize( plan, read.Threads, participant ) };
 		} );
 		if ( !result.Refused )
 		{
 			changed( id, 'applied', result.Thread.Id );
+			tell( after, participant );
 		}
 		return result;
 	}
@@ -3215,6 +3491,7 @@ function Operations( Context )
 			Revision: { Type: 'integer', Description: 'the revision Text was made from; required with Text' },
 			Anchor: { Type: 'object', Description: '{ Text, Prefix?, Suffix? }: the passage the thread points at after' },
 		},
+		Events: [ 'Thread_BeforeApply', 'Thread_Applied', 'Plan_BeforeTextChange', 'Plan_TextChanged' ],
 		Perform: async function ( participant, args )
 		{
 			return sent( await apply_outcome( string_of( args.Id ), string_of( args.Thread ), participant, args || {} ) );

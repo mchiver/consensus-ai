@@ -19,17 +19,17 @@ Step 2 of Consensus Object Model: every change in Consensus raises the model's e
 - `On( Name, Listener )`: a listener told after.
 - `Requested( Name, Listener )`: a listener whose text is added to something being made.
 - `Ask( Name, Handed )`: runs the before listeners in their order and answers the first refusal, or nothing.
-- `Tell( Name, Handed )`: runs the after listeners, and does not wait for them. `Settled()` says when all that were told have run; the tests wait on it.
+- `Tell( Name, Handed )`: runs the after listeners, and does not wait for them. The events are told one after another, in the order they were raised: the listeners of one have all run before the next is told. `Settled()` says when all that were told have run; the tests wait on it.
 - `Gather( Name, Handed )`: runs the requested listeners and answers what each returned.
 - A listener that fails is told of and never breaks the act. A before listener that fails refuses, as a plugin's fault does today.
 
-**Every changing operation raises its events,** from inside itself: after it has checked the request and before it writes, and again once it has written. The names and what is handed are the tables of Consensus Object Model, The events and What each event is handed. An operation that only reads raises nothing.
+**Every changing operation raises its events,** from inside itself: after it has checked the request and before it writes, and again once it has written. The names and what is handed are the tables of Consensus Object Model, The events and What each event is handed. An operation that only reads raises nothing, and neither does a change that changes nothing: the title a plan has, the state it is in. An act on a plan that takes its Subplans with it raises the events of the plan named, and none for the Subplans.
 
 **Each operation says which events it raises,** as a field of its definition beside its Name and its Parameters. So the list of events is read from the definition, as the API page and the MCP tools are.
 
-**The plugins become a listener.** `src/Plugins.js` listens to the model's events and calls a plugin's procedure of that name. A project's plugins hear the events of their project; the machine's plugins hear those and the events of what belongs to no project. A refusal answers as today, with the plugin's sentence.
+**The plugins become a listener.** `src/Plugins.js` listens to the model's events and calls a plugin's procedure of that name. A project's plugins hear the events of their project; the machine's plugins hear those and the events of what belongs to no project. A refusal answers as today, with the plugin's sentence. A plugin that cannot be loaded refuses a state change and a resolve, as today, and nothing else.
 
-**What is handed** is what the tables say, to read and never to change: the plan and the thread as plugins have them today, with the properties the model's tables add. Members that act are not part of this step.
+**What is handed** is what the tables say, to read and never to change: the plan and the thread as plugins have them today, the plan with its Kind, Discretion and Pushback added. A Place is its Kind (folder, plan or project), Id and Name; a Reply its Id, By, At, Text and Objection; a NewPersonality its Discretion and Pushback. Members that act are not part of this step.
 
 **`Instructions_Requested`.** When the LLM Instructions are made for a project, the text each plugin returns is added under a heading that names the plugin.
 
