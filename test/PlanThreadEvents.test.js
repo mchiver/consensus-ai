@@ -463,7 +463,8 @@ TEST( 'nothing forgotten: an operation that changes something names its events, 
 		}
 		if ( operation.Method === 'GET' )
 		{
-			ASSERT.deepEqual( operation.Events, [], operation.Name + ' only reads and raises nothing' );
+			// An operation that only reads raises nothing, but for what is asked for while it makes something to be read.
+			ASSERT.deepEqual( operation.Events.filter( function ( name ) { return !name.endsWith( '_Requested' ); } ), [], operation.Name + ' only reads and raises nothing' );
 			continue;
 		}
 		if ( CHANGES_NOTHING.includes( operation.Name ) )

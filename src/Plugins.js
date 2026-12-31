@@ -40,7 +40,9 @@
 //     Listen( Events, Names? ): the plugins listen to the model's events (plan The Model's Events; model/Events.js):
 //                           every event is answered by the procedure of its name, a before event as Before answers
 //                           and an after event as After does. This is how Consensus reaches the plugins; Before and
-//                           After by a moment's name stay for the three moments
+//                           After by a moment's name stay for the three moments. A requested event (Instructions_Requested) is
+//                           answered by what each plugin's Function of that name returned as text:
+//                           [ { Plugin, Place, Text } ], in the order they run
 //     Faults() -> [ fault ]: the newest first }
 //   MachineFolder: the folder of the machine's plugins and their list; null for none
 //   OnBuilt( { Name, Place, Folder, Project, Runtime, World } ): a plugin's program was built, when it is new and when
@@ -642,6 +644,50 @@ function Plugins( Options )
 	}
 
 
+	// While something is made to be read (plan The Model's Events, Step 5): the Function of a name in every plugin, in
+	// order, and the text each returned: [ { Plugin, Place, Text } ]. One that returns nothing adds nothing; one that
+	// fails or returns no text has its fault recorded and adds nothing. A script that reaches outside here is asked
+	// about as before a moment: nothing waits for the answer.
+	async function run_requested( procedure, Project, Arguments, Cause )
+	{
+		let answers = [];
+		try
+		{
+			for ( let place of places( Project ) )
+			{
+				let plugin = await load( place );
+				if ( !plugin.Runtime || !plugin.Runtime.has( procedure ) )
+				{
+					continue;
+				}
+				try
+				{
+					let call = call_of( 'requested', Project, Arguments, Cause );
+					let answer = await calls.run( call, function () { return plugin.Runtime.call( procedure, handed( Arguments ) ); } );
+					if ( typeof answer === 'string' && answer.trim() )
+					{
+						answers.push( { Plugin: place.Name, Place: place.Place, Text: answer.trim() } );
+					}
+					else if ( answer !== undefined && answer !== null && answer !== false && answer !== '' && typeof answer !== 'string' )
+					{
+						record_fault( place, procedure, procedure, procedure + ' returned something that is not text', null, null );
+					}
+				}
+				catch ( error )
+				{
+					let what = describe( error );
+					record_fault( place, procedure, procedure, what.Message, what.Script, what.Line );
+				}
+			}
+		}
+		catch ( error )
+		{
+			log( 'plugins: ' + String( ( error && error.message ) || error ) );
+		}
+		return answers;
+	}
+
+
 	// What a fault of an event's procedure is recorded under: the moment for the events of the three moments, as
 	// before; the event's own name for the others.
 	function moment_of( Name )
@@ -682,6 +728,14 @@ function Plugins( Options )
 				return;
 			}
 			await run_after( Name, moment_of( Name ), Handed.Project || null, Handed.Values, Handed.Cause );
+		} );
+		Events.Requested( '*', async function ( Handed, Name )
+		{
+			if ( !Handed )
+			{
+				return [];
+			}
+			return await run_requested( Name, Handed.Project || null, Handed.Values, Handed.Cause );
 		} );
 	}
 

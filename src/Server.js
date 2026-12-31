@@ -229,7 +229,7 @@ async function Start( Options )
 			response.json( { Ok: true } );
 		} );
 	}
-	API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, PluginGate: plugin_gate, PluginDebug: plugin_debug, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
+	let operations = API.Attach( app, { Store: store, Settings: settings, Events: events, Runs: runs, Runner: runner, Git: git, Users: users, Clerk: clerk, Gate: gate, Plugins: plugins, PluginGate: plugin_gate, PluginDebug: plugin_debug, People: people, Guide: options.Guide || null, Url: function () { return url; } } );
 	// The instructions of a one-project server name the project's switches of interaction (plan Parameters of
 	// Interaction, Step 2), which change while it runs: the project read at the start is brought up to date first.
 	app.get( '/instructions', async function ( request, response, next )
@@ -241,7 +241,14 @@ async function Start( Options )
 		}
 		next();
 	} );
-	INSTRUCTIONS.Attach( app, { Settings: settings, Project: project, People: people, Guide: options.Guide || null } );
+	// What the plugins add to the instructions (plan The Model's Events, Step 5): asked at each request, for the one
+	// project of a sidecar, or for no project on a Server, where the machine's plugins alone answer.
+	async function instructions_added()
+	{
+		let current = project ? await store.ReadProject( project.Id ) : null;
+		return await operations.Shared.InstructionsAdded( current, null );
+	}
+	INSTRUCTIONS.Attach( app, { Settings: settings, Project: project, People: people, Guide: options.Guide || null, Added: instructions_added } );
 	attach_vendor( app );
 	if ( FS.existsSync( PUBLIC_FOLDER ) )
 	{

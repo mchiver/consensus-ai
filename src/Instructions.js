@@ -27,8 +27,10 @@ const SIDECAR_GUIDE_PATH = PATH.join( __dirname, '..', '.guides', 'build-with-si
 // Make( Settings, Base, Guide, Run?, Project?, People? ): the page's text. Base is 'http://<host>:<port>' as the request
 // reached us; Run ({ Service, Token, Writes? }) is a run's connection, token and level, for its package; the public
 // page has none. Project ({ Id, Name, Path }) is a sidecar's one project. People: a Server, where a request needs a token.
+// Added: text that goes between This project and the guide (plan The Model's Events, Step 5: what the plugins
+// returned for Instructions_Requested, each under a heading that names its plugin); none without it.
 
-function Make( Settings, Base, Guide, Run, Project, People )
+function Make( Settings, Base, Guide, Run, Project, People, Added )
 {
 	let owner = PARTICIPANTS.Owner( Settings );
 	let lines = [ '# This server', '', '- API: ' + Base + '/api' ];
@@ -63,7 +65,7 @@ function Make( Settings, Base, Guide, Run, Project, People )
 		}
 	}
 	lines.push( '- These instructions: ' + Base + '/instructions', '', '' );
-	return lines.join( '\n' ) + ThisProject( Project ) + Guide;
+	return lines.join( '\n' ) + ThisProject( Project ) + ( Added || '' ) + Guide;
 }
 
 
@@ -158,7 +160,8 @@ async function Guide( Path )
 
 
 //---------------------------------------------------------------------
-// Attach( App, { Settings, Project?, People?, Guide? } ): the route; Guide the guide's path, GUIDE_PATH when none.
+// Attach( App, { Settings, Project?, People?, Guide?, Added? } ): the route; Guide the guide's path, GUIDE_PATH when none;
+// Added an async function that answers the text Make takes as Added, asked at each request.
 
 function Attach( App, Options )
 {
@@ -175,7 +178,16 @@ function Attach( App, Options )
 			return response.status( 500 ).type( 'text/plain' ).send( 'the guide is missing: ' + path + '\n' );
 		}
 		let base = request.protocol + '://' + request.get( 'host' );
-		response.type( 'text/plain; charset=utf-8' ).send( Make( Options.Settings, base, guide, null, Options.Project || null, !!Options.People ) );
+		let added = '';
+		try
+		{
+			added = Options.Added ? await Options.Added() : '';
+		}
+		catch ( error )
+		{
+			// what could not be added is left out: the instructions are served all the same
+		}
+		response.type( 'text/plain; charset=utf-8' ).send( Make( Options.Settings, base, guide, null, Options.Project || null, !!Options.People, added ) );
 	} );
 }
 

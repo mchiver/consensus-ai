@@ -196,7 +196,7 @@
 			"Prefix": " and What each event is handed. ",
 			"Suffix": ". Each operation says which even"
 		},
-		"Detached": false,
+		"Detached": true,
 		"Status": "resolved",
 		"Reopened": false,
 		"Resolved": {
@@ -616,6 +616,135 @@
 				"Service": "Claude-CLI",
 				"At": "2026-12-31T20:13:47.578Z",
 				"Text": "**Departure: the answers given to plugins are told to the machine's plugins alone.**\n\n- **The plan says:** this plan lists them with what belongs to no project. Consensus Object Model lists `Plugin_Answered` and `Plugin_AnswerForgotten` in the table of a project's events.\n- **What was built:** this plan's reading. The two are handed no project and are heard by the machine's plugins. They are handed the plugin's name, the question or the answer in its words, and for an answer whether it allows.\n- **Why:** an answer is kept on the machine, in its `plugins.json`, and may hold for every project. A project's plugin told of the answers to another plugin's questions would learn what the person allowed elsewhere.\n\n**The passage should read:** \"the answers given to plugins, which are kept on the machine and told to its plugins alone\""
+			}
+		]
+	},
+	{
+		"Id": "thr-vt6-vau-uqm",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:27:59.438Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:28:33.977Z",
+			"Revision": 19,
+			"RevisionId": "rev-dn7-tmy-qdv",
+			"Outcome": "Step 5 accepted: Instructions_Requested, the text each plugin returns added to the LLM Instructions under its name. Step 6, the guides, remains; the plan stays Working."
+		},
+		"Created": "2026-12-31T20:23:37.452Z",
+		"Replies": [
+			{
+				"Id": "rep-40f-y7n-u0q",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:23:37.452Z",
+				"Text": "**Build log: Step 5, `Instructions_Requested`.**\n\nStep 6, the guides, is not built. This log is for Step 5 alone; the plan stays Working after it.\n\n**What was built**\n\n- **The event,** `src/Operations.js`: when the LLM Instructions are made, `Instructions_Requested(Project, By)` is raised, and what the listeners return is added to the text. The operation `instructions` names it.\n- **The plugins,** `src/Plugins.js`: each plugin's Function of that name is run, in the order plugins run. The text it returns is added.\n- **Where it goes,** `src/Instructions.js`: after This project and before the guide, each plugin's text under the heading \"From the plugin\" and its name.\n- **Both places** the instructions are served add it: the page `/instructions` and `GET /api/instructions` (`src/Server.js`).\n\n**Where it is not plain**\n\n- A Function that returns nothing adds nothing, and no heading.\n- A Function that fails, or returns something that is no text, adds nothing. Its fault is listed under the plugin, and the instructions are served all the same.\n- A script that reaches outside from this Function is asked about as before a moment: nothing waits for the answer, so the first time it adds nothing.\n- `By` is who asked. The page `/instructions` knows nobody, and hands the owner.\n\n**How it was checked**\n\n- `test/InstructionsRequested.test.js`, new, 3 tests through a server with BASIC plugins: a project's plugin and a machine's, in that order, at both places, after This project and before the guide; a plugin that returns nothing, one that fails and one that returns a number; a server of many projects; and no plugin, where the instructions are as they were.\n- Every test file that needs no browser: 313 of 313. One rule of the walk changed, in `test/PlanThreadEvents.test.js`: an operation that only reads may name a requested event.\n- In a browser: the three plugin page tests pass, 9 of 9, and the full `Ui` file passes, 49 of 49. That run has the code of Step 4 in it too, so the failures in Step 4's log were of that hour and not of the code.\n- Not run: the desktop tests and the smoke.\n\n**Departures**\n\n- At \"When the LLM Instructions are made for a project\": on a Server the instructions are of no project.\n- At \"the text each plugin returns is added under a heading that names the plugin\": a run's package and a Client's own page get none of it.\n- At \"An operation that only reads raises nothing\": an operation that only reads may raise a requested event.\n\n**Structure**\n\n- `src/Operations.js`: 4,825 to 4,848 lines. `src/Plugins.js`: 715 to 769. `test/InstructionsRequested.test.js`: 172, new.\n- Written more than once: `Plugins.js` now has three loops over the plugins that differ in what they do with the answer (before, after, requested). The instructions are served from two places, a route and an operation, which each put the same text together.\n- Could be cut out: the route `/instructions` could answer through the operation, so the text is made in one place.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- With a plugin of yours that has `Function Instructions_Requested(Project, By)`: LLM Instructions in the project's menu shows its text under its name. The Sidecar has to be started again to have this code."
+			}
+		]
+	},
+	{
+		"Id": "thr-dzr-icj-8ln",
+		"Anchor": {
+			"Text": "When the LLM Instructions are made",
+			"Prefix": "plugin. Instructions_Requested. ",
+			"Suffix": ", the text each plugin returns i"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:25:13.814Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:28:33.910Z",
+			"Revision": 17,
+			"RevisionId": "rev-fhk-rbm-d31",
+			"Outcome": "In a Sidecar the instructions are made for its one project; on a Server they are of no project and the machine's plugins alone answer."
+		},
+		"Created": "2026-12-31T20:23:37.484Z",
+		"Replies": [
+			{
+				"Id": "rep-e90-1y7-ylc",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:23:37.484Z",
+				"Text": "**Departure: on a Server the instructions are of no project.**\n\n- **The plan says:** when the LLM Instructions are made for a project, the text each plugin returns is added.\n- **What was built:** the instructions are made for a project in a Sidecar only, which has one. There the project's plugins and the machine's answer. On a Server the instructions are one text for every project: the event is raised with a project that has no Id, and the machine's plugins alone answer.\n- **Why:** on a Server the page `/instructions` is asked for with no project named, and adding one would change what the page is. The machine's plugins are the ones that speak for every project.\n- **What it costs:** on a Server a project's own plugin adds nothing to the instructions. If you want that, the instructions need a project to be asked for, which is a change of its own.\n\n**The passage should read:** \"When the LLM Instructions are made, the text each plugin returns is added under a heading that names the plugin, after This project and before the guide. In a Sidecar they are made for its one project, and the project's plugins and the machine's answer. On a Server they are of no project: the machine's plugins alone answer, handed a project with no Id.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-rx1-izl-p57",
+		"Anchor": {
+			"Text": "the text each plugin returns is added under a heading that names the plugin",
+			"Prefix": "uctions are made for a project, ",
+			"Suffix": ". The steps The component, and t"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:27:56.777Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:28:33.932Z",
+			"Revision": 18,
+			"RevisionId": "rev-6ar-fu0-703",
+			"Outcome": "A run's package and a Client's own page get none of what the plugins add."
+		},
+		"Created": "2026-12-31T20:23:37.494Z",
+		"Replies": [
+			{
+				"Id": "rep-kbh-tn6-0ml",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:23:37.494Z",
+				"Text": "**Departure: a run's package and a Client's own page get none of it.**\n\n- **The plan says:** nothing of them.\n- **What was built:** the text is added where the LLM Instructions are served, the page `/instructions` and `GET /api/instructions`. Two other texts are left as they are:\n  - what a run is given in place of the instructions (its tools and the rules of a turn), made in `src/Tools.js`;\n  - the page a Client or a Desktop serves at its own address, which is made on that machine and not by the Server.\n- **Why:** the plan names the LLM Instructions. A run's package is another text with another reader, and what goes into it is the task's to say.\n- **What it costs:** a model run by Consensus itself does not read what the plugins add. An agent session does.\n\n**The passage should read:** \"the text each plugin returns is added under a heading that names the plugin. What a run is given in place of the instructions, and the page a Client or a Desktop serves at its own address, get none of it.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-0z6-3jb-i3b",
+		"Anchor": {
+			"Text": "An operation that only reads raises",
+			"Prefix": " and What each event is handed. ",
+			"Suffix": " no before and no after; it may "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:23:53.662Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:28:33.960Z",
+			"Revision": 19,
+			"RevisionId": "rev-dn7-tmy-qdv",
+			"Outcome": "An operation that only reads may raise a requested event, as instructions does."
+		},
+		"Created": "2026-12-31T20:23:37.504Z",
+		"Replies": [
+			{
+				"Id": "rep-azb-70i-o7i",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:23:37.504Z",
+				"Text": "**Departure: an operation that only reads may raise a requested event.**\n\n- **The plan says:** an operation that only reads raises nothing.\n- **What was built:** `instructions` only reads, and it names `Instructions_Requested`, since that is where the instructions are made. The test that walks the definition now lets a reading operation name an event whose name ends in `_Requested`, and nothing else.\n- **Why:** each event is named by the operation that raises it, and this one is raised by a read.\n\n**The passage should read:** \"An operation that only reads raises no before and no after; it may raise a requested event, as `instructions` does.\""
 			}
 		]
 	}

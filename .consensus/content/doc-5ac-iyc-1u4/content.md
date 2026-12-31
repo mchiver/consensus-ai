@@ -4,6 +4,12 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Events, Step 5: Instructions_Requested
+
+- **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 4 was accepted: its build log and four departures applied to the plan's text, and committed (42053c6). Step 5 is built: when the LLM Instructions are made, each plugin's Function `Instructions_Requested` is run and its text added under a heading that names the plugin, after This project and before the guide, at `/instructions` and `GET /api/instructions` (`src/Operations.js`, `src/Plugins.js`, `src/Instructions.js`, `src/Server.js`). The build log and three departures wait on the owner in the plan; Step 5 is not committed.
+- **How it was checked:** `test/InstructionsRequested.test.js` (3); every test file that needs no browser, 313 of 313; the plugin pages (9 of 9) and the full `Ui` file (49 of 49) in a browser, the last with Step 4's code in it too.
+- **Model:** Claude Fable 5.2.
+
 ## 2026-12-31: The Model's Events, Step 4: the events of what belongs to no project
 
 - **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 3 was accepted: its build log and five departures applied to the plan's text, and committed (360396c). Step 4 is built: projects made, deleted, imported, mounted and ordered, accounts, tokens, LLM connections, the settings and the answers given to plugins raise their events, heard by the machine's plugins alone (`src/Operations.js`, `src/Plugins.js`, `src/PluginWorld.js`); 44 operations now name events, 79 events in all, and no changing operation is left without one. The build log and four departures wait on the owner in the plan; Step 4 is not committed.

@@ -488,6 +488,26 @@ function Operations( Context )
 	}
 
 
+	// While the LLM Instructions are made (plan The Model's Events, Step 5): Instructions_Requested is raised, handed
+	// the project (one with no Id where the instructions are of no project) and who asked (the owner where nobody
+	// is known). Answers the text to add: what each plugin returned, under a heading that names the plugin.
+	async function instructions_added( project, participant )
+	{
+		known_event( 'Instructions_Requested' );
+		let asker = participant || { Name: PARTICIPANTS.Owner( settings ).Name };
+		let gathered = await model_events.Gather( 'Instructions_Requested', handed_of( project || null, [ plugin_project( project ), plugin_by( asker ) ], asker ) );
+		let lines = [];
+		for ( let answers of gathered )
+		{
+			for ( let answer of ( Array.isArray( answers ) ? answers : [] ) )
+			{
+				lines.push( '# From the plugin ' + answer.Plugin, '', answer.Text, '' );
+			}
+		}
+		return lines.length ? lines.join( '\n' ) + '\n' : '';
+	}
+
+
 	// What the runs say (Runs.OnChange): a run that begins to run is told as Run_Started, one that ends as Run_Ended,
 	// each once and in the order they happened. A run that was queued and stopped ends without having started. The
 	// one who set it going is the one who pressed it.
@@ -1001,15 +1021,17 @@ function Operations( Context )
 		Name: 'instructions',
 		Method: 'GET',
 		Path: '/instructions',
-		Description: 'The instructions for an LLM working with this server: what Consensus is, how to call it, what your user\'s words mean ("check consensus", "your turn", "build it"), the turn and the build loop; This server first, with the API\'s address and how to say who you are. Read it first.',
+		Description: 'The instructions for an LLM working with this server: what Consensus is, how to call it, what your user\'s words mean ("check consensus", "your turn", "build it"), the turn and the build loop; This server first, with the API\'s address and how to say who you are; then what the plugins add, each under a heading that names it. Read it first.',
 		Parameters: {},
-		Perform: async function ()
+		Events: [ 'Instructions_Requested' ],
+		Perform: async function ( participant )
 		{
 			let base = ( typeof Context.Url === 'function' ) ? String( Context.Url() || '' ).replace( /\/+$/, '' ) : '';
 			// a sidecar's one project (plan Rearchitecturation, Step 3), named first
 			let isolated = ( store && typeof store.Isolated === 'function' ) ? store.Isolated() : null;
 			let project = isolated ? await store.ReadProject( isolated ) : null;
-			return Answer( 200, INSTRUCTIONS.Make( settings, base || 'http://<server>:<port>', await INSTRUCTIONS.Guide( Context.Guide || null ), null, project, !!Context.People ), 'text/plain; charset=utf-8' );
+			let added = await instructions_added( project, participant );
+			return Answer( 200, INSTRUCTIONS.Make( settings, base || 'http://<server>:<port>', await INSTRUCTIONS.Guide( Context.Guide || null ), null, project, !!Context.People, added ), 'text/plain; charset=utf-8' );
 		},
 	} );
 
@@ -4763,6 +4785,7 @@ function Operations( Context )
 			NeededPlan: needed_plan,
 			ClearRoles: clear_roles,
 			PluginsSettled: plugins_settled,
+			InstructionsAdded: instructions_added,
 		},
 	};
 }
