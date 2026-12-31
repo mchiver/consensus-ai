@@ -747,5 +747,34 @@
 				"Text": "**Departure: an operation that only reads may raise a requested event.**\n\n- **The plan says:** an operation that only reads raises nothing.\n- **What was built:** `instructions` only reads, and it names `Instructions_Requested`, since that is where the instructions are made. The test that walks the definition now lets a reading operation name an event whose name ends in `_Requested`, and nothing else.\n- **Why:** each event is named by the operation that raises it, and this one is raised by a read.\n\n**The passage should read:** \"An operation that only reads raises no before and no after; it may raise a requested event, as `instructions` does.\""
 			}
 		]
+	},
+	{
+		"Id": "thr-jxa-bsp-3t4",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T20:37:20.901Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T20:37:53.930Z",
+			"Revision": 19,
+			"RevisionId": "rev-dn7-tmy-qdv",
+			"Outcome": "Step 6 accepted: the plugin author's guide lists every event with what it is handed; the user's guide and the features page say what a plugin can now hear. All six steps are built; the plan is Finished."
+		},
+		"Created": "2026-12-31T20:32:27.501Z",
+		"Replies": [
+			{
+				"Id": "rep-68i-xnt-tqk",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T20:32:27.501Z",
+				"Text": "**Build log: Step 6, the guides.**\n\nThis is the last step. When this log is resolved, I apply it, commit, and set the plan to Finished.\n\n**What was built**\n\n- **The plugin author's guide,** `.guides/plugin-author.md`: every event with what it is handed, in two lists (a project's events, and those of no project that the machine's plugins alone hear); the members of each thing handed; and what raises what.\n- **The user's guide,** `docs/guide/plugins.md`: the section The moments is now The events, with a table for a plan, a thread, a folder with a run, the project and the trash, and what belongs to no project. It says what raises nothing, how a plugin adds to the LLM Instructions, and what each type holds.\n- **The features page,** `docs/guide/features.md`: two new lines under Plugins, that every change can be heard and that a plugin can add words to the LLM Instructions.\n- The rendered pages beside them (`plugins.html`, `features.html`).\n\n**Where it is not plain**\n\n- The user's guide still says \"moment\" in its later sections (reaching outside, debugging), where it speaks of one event happening. The new section says so once.\n- Both guides say a parameter cannot be named `Type`, which is why an account's type is `AccountType`.\n- Both say what a plugin that cannot be loaded refuses: every state change and every resolve, and nothing else.\n\n**How it was checked**\n\n- The names: every event an operation names (79, and `Thread_WaitingOnPerson`) is in both guides, and neither guide names one that does not exist. Checked by a script against the operations' definition.\n- What is handed: each event's values read against the code that raises it, and each type's members against `src/PluginWorld.js`.\n- The guide pages render, 15. Every test file that needs no browser: 313 of 313.\n- Not run: the browser tests, since no code changed. The pages were not looked at in a browser, and are not published.\n\n**Departures**\n\n- None.\n\n**Structure**\n\n- `.guides/plugin-author.md`: 60 to 143 lines. `docs/guide/plugins.md`: 224 to 340.\n- Written more than once: the list of events is in both guides by hand, and in the operations. A new event has to be added in three places.\n- Could be cut out: the two lists could be made from the operations' definition, if each event also said what it is handed. Today only its name is there.\n\n**Model:** Claude Fable 5.2.\n\n**To look at**\n\n- `docs/guide/plugins.html` in a browser, the section The events: whether five tables read well, or want to be fewer."
+			}
+		]
 	}
 ]

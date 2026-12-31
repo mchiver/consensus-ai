@@ -40,8 +40,8 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 - **`public/`:** the one page. `index.html`, `js/` (services and factories), `components/<name>/` (one folder per AngularJS component: `.js`, `.html`, `.css`), `css/consensus.css`.
 - **`bin/`:** `consensus.js` (headless), `consensus-server.js`, `mcp.js` (the stdio relay), `docs.js`, `smoke.js`, `shell-menu.js`.
 - **`build/`:** one electron-builder config per application. `npm run dist` builds four NSIS installers into `~dist/<desktop|server|sidecar|client>/`.
-- **`docs/`:** the public site. `index.html` (the landing page), `pricing.html`, `guide/*.md` with the rendered `.html` beside each (14 pages, in `guide/pages.json`'s order), `images/` (60 pictures, made by the script, never by hand), `demo/recipe-box.json` (the demo project the pictures show).
-- **`.guides/`:** `build-with-consensus.md` and `build-with-sidecar.md` (what an agent is served at `/instructions`), `run-the-smoke.md`. **`.definitions/`:** `sidecar-mode.md`.
+- **`docs/`:** the public site. `index.html` (the landing page), `pricing.html`, `guide/*.md` with the rendered `.html` beside each (15 pages, in `guide/pages.json`'s order), `images/` (60 pictures, made by the script, never by hand), `demo/recipe-box.json` (the demo project the pictures show).
+- **`.guides/`:** `build-with-consensus.md` and `build-with-sidecar.md` (what an agent is served at `/instructions`), `plugin-author.md` (every event a plugin can answer, with what it is handed), `run-the-smoke.md`. **`.definitions/`:** `sidecar-mode.md`.
 - **`test/`:** 53 files, 390 tests, `node --test`.
 - **Deployment:** `Dockerfile`, `compose.yaml` (the Server, headless, port 3500). No server is deployed anywhere today.
 
@@ -93,8 +93,8 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 
 ## Where the plans are
 
-- **Finished:** every built plan, with its threads and build log. The last is Debugging Plugins (2026-12-26).
-- **Drafts:** Consensus Object Model, in the state Plan: the object model as the core of Consensus, in the way of the Office applications, with four Subplans for its steps (events, objects, ports, package). The Model's Events is Working: its Steps 1 to 5 are built (the component, the events of every operation that changes something, and `Instructions_Requested`); Step 6, the guides, is not. The other three are Drafts. Basic-Script Integration, a survey of where BasicScript can do more in Consensus, waits on the object model; nothing of it is built.
+- **Finished:** every built plan, with its threads and build log. The last is The Model's Events (2026-12-31).
+- **Drafts:** Consensus Object Model, in the state Plan: the object model as the core of Consensus, in the way of the Office applications, with four Subplans for its steps (events, objects, ports, package). The first, The Model's Events, is Finished; the other three are Drafts. Basic-Script Integration, a survey of where BasicScript can do more in Consensus, waits on the object model; nothing of it is built.
 - **Open:** UI Tweaks XI, empty so far.
 - **Deprecated:** plans kept as the record and not to be built as written, among them Teams (with User Management, LLM Tasks and Promotion and Monetization beneath it), The Server, Installer, Agent Feedback 2026-12-02 and Consensus Philosophy. Much of what they settled was built under later plans.
 - **Archive:** Monetization.

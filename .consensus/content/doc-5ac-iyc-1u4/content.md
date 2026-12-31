@@ -4,6 +4,18 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Events, Finished
+
+- **What and where:** the plan The Model's Events (pln-mye-tk1-xho). Step 6 was accepted: its build log applied and the guides committed. All six steps are built, and the plan is set to Finished. The Readme says so, names `plugin-author.md` among the guides and counts 15 guide pages. Nothing is pushed.
+- **How it was checked:** nothing new was run; Step 6's checks stand (313 of 313 without a browser).
+- **Model:** Claude Fable 5.2.
+
+## 2026-12-31: The Model's Events, Step 6: the guides
+
+- **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 5 was accepted: its build log and three departures applied to the plan's text, and committed (1a31de0). Step 6 is built: `.guides/plugin-author.md` lists every event with what it is handed; `docs/guide/plugins.md` has the section The events in place of The moments; `docs/guide/features.md` says what a plugin can now hear. The build log waits on the owner in the plan; Step 6 is not committed.
+- **How it was checked:** every event the operations name is in both guides and none that does not exist (a script against the definition); the values and members read against the code; 15 guide pages render; every test file that needs no browser, 313 of 313. The pages were not looked at in a browser.
+- **Model:** Claude Fable 5.2.
+
 ## 2026-12-31: The Model's Events, Step 5: Instructions_Requested
 
 - **What and where:** the plan The Model's Events (pln-mye-tk1-xho), Working. Step 4 was accepted: its build log and four departures applied to the plan's text, and committed (42053c6). Step 5 is built: when the LLM Instructions are made, each plugin's Function `Instructions_Requested` is run and its text added under a heading that names the plugin, after This project and before the guide, at `/instructions` and `GET /api/instructions` (`src/Operations.js`, `src/Plugins.js`, `src/Instructions.js`, `src/Server.js`). The build log and three departures wait on the owner in the plan; Step 5 is not committed.

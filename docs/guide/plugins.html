@@ -49,7 +49,7 @@
 		<main class="guide-main">
 			<article class="guide-article">
 <h1 id="plugins">Plugins</h1>
-<p>A plugin adds a rule or a reaction to Consensus without a change to Consensus itself. It is a folder of small scripts that Consensus runs at certain moments: when a plan&#39;s state changes, when a thread is resolved, and when a thread comes to wait on a person. A script can <strong>refuse</strong> a moment before it happens, with a sentence that says why, or be <strong>told</strong> of it afterwards.</p>
+<p>A plugin adds a rule or a reaction to Consensus without a change to Consensus itself. It is a folder of small scripts that Consensus runs whenever something changes: a plan, a thread, a folder, a run, the project&#39;s settings, and on your own machine the projects, accounts, LLM connections and settings too. A script can <strong>refuse</strong> a change before it happens, with a sentence that says why, or be <strong>told</strong> of it afterwards. It can also add words of its own to the LLM Instructions.</p>
 <p>A plugin&#39;s scripts are written in BASIC and run inside Consensus by the <a href="https://github.com/mchiver/basic-script">BasicScript</a> engine. A script reads what it is handed and cannot change it. It can also read and write files, run programs and reach the internet, and before a project&#39;s plugin does any of that, you are asked.</p>
 <h2 id="a-plugin-whole">A plugin, whole</h2>
 <p>This plugin keeps a plan in Draft while any of its threads is still contested. It is one folder with two files.</p>
@@ -109,37 +109,255 @@ End Function
 <li><strong>A name is one word:</strong> letters, digits, dots, dashes and underscores.</li>
 </ul>
 <p>Plugins run where the project&#39;s files are: in the Sidecar and on the Server. The Client runs none; the Server it is connected to does.</p>
-<h2 id="the-moments">The moments</h2>
-<p>A plugin has a procedure for each moment it cares about, found by its name.</p>
+<h2 id="the-events">The events</h2>
+<p>Everything that changes in Consensus raises an event before it happens and one after. A plugin has a procedure for each event it cares about, found by its name. This guide calls the event a moment where it speaks of one happening.</p>
+<ul>
+<li><strong>Refusing.</strong> A procedure run before a change is a <code>Function</code>. The sentence it returns refuses the change; returning nothing lets it go on. The first plugin that refuses ends the matter. The refusal is the same in the page, through the API and for an LLM&#39;s run.</li>
+<li><strong>Being told.</strong> A procedure run after a change is a <code>Sub</code>. It cannot undo the change, and Consensus does not wait for it. The events are told one after another, in the order they happened.</li>
+<li><code>By</code> is who did it, as their replies are signed (<code>andre</code>, or <code>Claude-CLI by andre</code> for an agent). <code>Person</code> is the person the thread now waits on.</li>
+</ul>
+<h3 id="a-plan-or-a-document">A plan or a document</h3>
+<p>A document is a plan of another kind, so its events are the plan&#39;s.</p>
 <table>
 <thead>
 <tr>
-<th>Moment</th>
-<th>Before, may refuse</th>
-<th>After, is told</th>
+<th>Before, may refuse (a <code>Function</code>)</th>
+<th>After, is told (a <code>Sub</code>)</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>A plan&#39;s state changes</td>
-<td><code>Function Plan_BeforeStateChange(Plan, FromState, ToState, By)</code></td>
-<td><code>Sub Plan_StateChanged(Plan, FromState, ToState, By)</code></td>
+<td><code>Plan_BeforeCreate(Project, Title, Kind, Place, By)</code></td>
+<td><code>Plan_Created(Plan, By)</code></td>
 </tr>
 <tr>
-<td>A thread is resolved</td>
-<td><code>Function Thread_BeforeResolve(Plan, Thread, By)</code></td>
-<td><code>Sub Thread_Resolved(Plan, Thread, By)</code></td>
+<td><code>Plan_BeforeRename(Plan, NewTitle, By)</code></td>
+<td><code>Plan_Renamed(Plan, OldTitle, By)</code></td>
 </tr>
 <tr>
-<td>A thread comes to wait on a person</td>
+<td><code>Plan_BeforeTextChange(Plan, NewText, By)</code></td>
+<td><code>Plan_TextChanged(Plan, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforeStateChange(Plan, FromState, ToState, By)</code></td>
+<td><code>Plan_StateChanged(Plan, FromState, ToState, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforePersonalityChange(Plan, NewPersonality, By)</code></td>
+<td><code>Plan_PersonalityChanged(Plan, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforeArchive(Plan, By)</code></td>
+<td><code>Plan_Archived(Plan, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforeRestore(Plan, By)</code></td>
+<td><code>Plan_Restored(Plan, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforeTrash(Plan, By)</code></td>
+<td><code>Plan_Trashed(Plan, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforeMove(Plan, Place, By)</code></td>
+<td><code>Plan_Moved(Plan, FromPlace, By)</code></td>
+</tr>
+<tr>
+<td><code>Plan_BeforeCopy(Plan, Place, By)</code></td>
+<td><code>Plan_Copied(Plan, Copy, By)</code></td>
+</tr>
+</tbody></table>
+<h3 id="a-thread">A thread</h3>
+<table>
+<thead>
+<tr>
+<th>Before, may refuse (a <code>Function</code>)</th>
+<th>After, is told (a <code>Sub</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Thread_BeforeOpen(Plan, Thread, By)</code></td>
+<td><code>Thread_Opened(Plan, Thread, By)</code></td>
+</tr>
+<tr>
+<td><code>Thread_BeforeReply(Plan, Thread, Text, By)</code></td>
+<td><code>Thread_Replied(Plan, Thread, Reply, By)</code></td>
+</tr>
+<tr>
+<td><code>Thread_BeforeResolve(Plan, Thread, By)</code></td>
+<td><code>Thread_Resolved(Plan, Thread, By)</code></td>
+</tr>
+<tr>
+<td><code>Thread_BeforeApply(Plan, Thread, Outcome, NewText, By)</code></td>
+<td><code>Thread_Applied(Plan, Thread, By)</code></td>
+</tr>
+<tr>
+<td><code>Thread_BeforeMove(Plan, Thread, Passage, By)</code></td>
+<td><code>Thread_Moved(Plan, Thread, By)</code></td>
+</tr>
+<tr>
+<td><code>Thread_BeforeDelete(Plan, Thread, By)</code></td>
+<td><code>Thread_Deleted(Plan, Thread, By)</code></td>
+</tr>
+<tr>
 <td></td>
-<td><code>Sub Thread_WaitingOnPerson(Plan, Thread, Person)</code></td>
+<td><code>Thread_WaitingOnPerson(Plan, Thread, Person)</code></td>
 </tr>
 </tbody></table>
 <ul>
-<li><strong>Refusing.</strong> A procedure run before a moment is a <code>Function</code>. The sentence it returns refuses the moment; returning nothing lets it go on. The first plugin that refuses ends the matter.</li>
-<li><strong>Being told.</strong> A procedure run after a moment cannot undo it. Consensus does not wait for it.</li>
-<li><code>By</code> is who asked, as their replies are signed (<code>andre</code>, or <code>Claude-CLI by andre</code> for an agent). <code>Person</code> is the person the thread now waits on.</li>
-<li>Setting a plan to the state it already has is not a state change.</li>
+<li>A thread that is posted already resolved asks <code>Thread_BeforeOpen</code>, then <code>Thread_BeforeResolve</code>.</li>
+<li>An apply that changes the text is two things: it asks <code>Thread_BeforeApply</code>, then <code>Plan_BeforeTextChange</code>, and a refusal of either refuses the apply.</li>
+</ul>
+<h3 id="a-folder-a-run-the-project-and-the-trash">A folder, a run, the project and the trash</h3>
+<table>
+<thead>
+<tr>
+<th>Before, may refuse (a <code>Function</code>)</th>
+<th>After, is told (a <code>Sub</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Folder_BeforeCreate(Project, Name, Place, By)</code></td>
+<td><code>Folder_Created(Folder, By)</code></td>
+</tr>
+<tr>
+<td><code>Folder_BeforeRename(Folder, NewName, By)</code></td>
+<td><code>Folder_Renamed(Folder, OldName, By)</code></td>
+</tr>
+<tr>
+<td><code>Folder_BeforeDelete(Folder, By)</code></td>
+<td><code>Folder_Deleted(Folder, By)</code></td>
+</tr>
+<tr>
+<td><code>Folder_BeforeMove(Folder, Place, By)</code></td>
+<td><code>Folder_Moved(Folder, FromPlace, By)</code></td>
+</tr>
+<tr>
+<td><code>Folder_BeforeCopy(Folder, Place, By)</code></td>
+<td><code>Folder_Copied(Folder, Copy, By)</code></td>
+</tr>
+<tr>
+<td><code>Run_BeforeStart(Plan, Task, Llm, By)</code></td>
+<td><code>Run_Started(Run, By)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>Run_Ended(Run)</code></td>
+</tr>
+<tr>
+<td><code>Run_BeforeDelete(Run, By)</code></td>
+<td><code>Run_Deleted(Run, By)</code></td>
+</tr>
+<tr>
+<td><code>Project_BeforeChange(Project, Changes, By)</code></td>
+<td><code>Project_Changed(Project, By)</code></td>
+</tr>
+<tr>
+<td><code>Trash_BeforeEmpty(Project, By)</code></td>
+<td><code>Trash_Emptied(Project, By)</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>Run_Started</code> and <code>Run_Ended</code> come in the run&#39;s own time. A run that waited its turn and was stopped ends without having started.</li>
+<li><code>Project_BeforeChange</code> is asked for the project&#39;s settings, its role folders and its switches of interaction. <code>Changes</code> names what changes, as in &quot;Name, States&quot;.</li>
+<li><strong>The list of plugins is not asked about.</strong> Turning a plugin on or off is told of afterwards and cannot be refused, so no script keeps itself, or another, switched on.</li>
+<li><strong>The trash is emptied for every project at once.</strong> Its events are raised once for each project that has something in its trash, and one refusal empties nothing.</li>
+</ul>
+<h3 id="what-belongs-to-no-project">What belongs to no project</h3>
+<p>These are heard by the machine&#39;s plugins alone, never by a project&#39;s.</p>
+<table>
+<thead>
+<tr>
+<th>Before, may refuse (a <code>Function</code>)</th>
+<th>After, is told (a <code>Sub</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Project_BeforeCreate(Name, Path, By)</code></td>
+<td><code>Project_Created(Project, By)</code></td>
+</tr>
+<tr>
+<td><code>Project_BeforeDelete(Project, By)</code></td>
+<td><code>Project_Deleted(Project, By)</code></td>
+</tr>
+<tr>
+<td><code>Project_BeforeImport(Name, How, By)</code></td>
+<td><code>Project_Imported(Project, By)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>Project_Mounted(Project, Mounted, By)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>Project_Moved(Project, By)</code></td>
+</tr>
+<tr>
+<td><code>User_BeforeCreate(Login, AccountType, By)</code></td>
+<td><code>User_Created(User, By)</code></td>
+</tr>
+<tr>
+<td><code>User_BeforeChange(User, Changes, By)</code></td>
+<td><code>User_Changed(User, By)</code></td>
+</tr>
+<tr>
+<td><code>User_BeforeDelete(User, By)</code></td>
+<td><code>User_Deleted(User, By)</code></td>
+</tr>
+<tr>
+<td><code>Token_BeforeMint(User, Name, By)</code></td>
+<td><code>Token_Minted(User, Name, By)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>Token_Revoked(User, Name, By)</code></td>
+</tr>
+<tr>
+<td><code>Llm_BeforeCreate(Name, Kind, By)</code></td>
+<td><code>Llm_Created(Llm, By)</code></td>
+</tr>
+<tr>
+<td><code>Llm_BeforeChange(Llm, Changes, By)</code></td>
+<td><code>Llm_Changed(Llm, By)</code></td>
+</tr>
+<tr>
+<td><code>Llm_BeforeDelete(Llm, By)</code></td>
+<td><code>Llm_Deleted(Llm, By)</code></td>
+</tr>
+<tr>
+<td><code>Settings_BeforeChange(Changes, By)</code></td>
+<td><code>Settings_Changed(Changes, By)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>Plugin_Answered(Plugin, Question, Allowed, By)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>Plugin_AnswerForgotten(Plugin, Answer, By)</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>A project that is opened from a folder that holds one already is a project made here: the same two events.</li>
+<li><code>How</code> says how an import comes in: <code>new</code>, <code>copy</code>, <code>merge</code> or <code>into</code> (its items into a project that is here).</li>
+<li>The look is saved with the settings on a Server and raises <code>Settings_BeforeChange</code> with &quot;View&quot;. In a Sidecar the look is the project&#39;s, and raises <code>Project_BeforeChange</code> instead.</li>
+<li>A token&#39;s value, a connection&#39;s Key and an account&#39;s email are handed to no plugin.</li>
+</ul>
+<h3 id="what-raises-nothing">What raises nothing</h3>
+<ul>
+<li><strong>A change that changes nothing:</strong> the title a plan has, the state it is in, the name a folder has, settings as they are, a trash with nothing in it.</li>
+<li><strong>What goes along.</strong> An act on a plan or a folder that takes what it holds with it (to the trash, to the archive, moved or copied) raises the events of the item named, and none for its Subplans or for what the folder holds.</li>
+<li><strong>Reading.</strong> Nothing that only reads raises a before or an after.</li>
+</ul>
+<h3 id="adding-to-the-llm-instructions">Adding to the LLM Instructions</h3>
+<pre><code class="language-vb">Function Instructions_Requested(Project, By)
+    Instructions_Requested = &quot;In &quot; &amp; Project.Name &amp; &quot;, every thread you open ends with a recommendation.&quot;
+End Function
+</code></pre>
+<p>When the LLM Instructions are made, this <code>Function</code> is run in every plugin that has it, and the text it returns is added under a heading that names the plugin, after the project&#39;s own section. An agent that reads the instructions reads it.</p>
+<ul>
+<li>A plugin that returns nothing adds nothing.</li>
+<li>In a Sidecar the project&#39;s plugins and the machine&#39;s are run. On a Server the instructions are one text for every project: the machine&#39;s plugins alone are run, and <code>Project</code> has no <code>Id</code>.</li>
+<li>What an LLM run by Consensus itself is given in place of the instructions has none of it.</li>
 </ul>
 <h3 id="what-a-procedure-is-handed">What a procedure is handed</h3>
 <p><code>Plan</code>:</p>
@@ -153,6 +371,14 @@ End Function
 <tbody><tr>
 <td><code>Id</code>, <code>Title</code>, <code>State</code>, <code>Revision</code>, <code>Created</code>, <code>Updated</code></td>
 <td>The plan. After a state change, <code>State</code> is the new one.</td>
+</tr>
+<tr>
+<td><code>Kind</code></td>
+<td><code>plan</code> or <code>document</code>.</td>
+</tr>
+<tr>
+<td><code>Discretion</code>, <code>Pushback</code></td>
+<td>Its Personality.</td>
 </tr>
 <tr>
 <td><code>Threads</code>, <code>Contested</code>, <code>Reopened</code>, <code>Resolved</code>, <code>Applied</code>, <code>Detached</code></td>
@@ -192,8 +418,65 @@ End Function
 <td>Who spoke last, and their words.</td>
 </tr>
 </tbody></table>
+<p>A thread that is about to be opened has no <code>Id</code> yet.</p>
+<p>The others:</p>
+<table>
+<thead>
+<tr>
+<th>Handed</th>
+<th>Type</th>
+<th>Members</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Project</code></td>
+<td><code>ProjectInfo</code></td>
+<td><code>Id</code>, <code>Name</code>.</td>
+</tr>
+<tr>
+<td><code>Place</code>, <code>FromPlace</code></td>
+<td><code>PlaceInfo</code></td>
+<td><code>Kind</code> (<code>folder</code>, <code>plan</code> or <code>project</code>), <code>Id</code>, <code>Name</code>. The project stands for its root; a plan&#39;s <code>Name</code> is its title.</td>
+</tr>
+<tr>
+<td><code>Reply</code></td>
+<td><code>ReplyInfo</code></td>
+<td><code>Id</code>, <code>By</code>, <code>At</code>, <code>Text</code>, <code>Objection</code>.</td>
+</tr>
+<tr>
+<td><code>NewPersonality</code></td>
+<td><code>PersonalityInfo</code></td>
+<td><code>Discretion</code>, <code>Pushback</code>, as they would be.</td>
+</tr>
+<tr>
+<td><code>Folder</code>, <code>Copy</code> of a folder</td>
+<td><code>FolderInfo</code></td>
+<td><code>Id</code>, <code>Name</code>, <code>Items</code> (how many it holds itself), <code>Project</code>.</td>
+</tr>
+<tr>
+<td><code>Run</code></td>
+<td><code>RunInfo</code></td>
+<td><code>Id</code>, <code>Status</code>, <code>Task</code>, <code>Llm</code>, <code>PlanId</code>, <code>PlanTitle</code>, <code>By</code>, <code>Started</code>, <code>Ended</code>, <code>Error</code>, <code>Project</code>. <code>Task</code> and <code>Llm</code> are the names you see.</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td><code>UserInfo</code></td>
+<td><code>Id</code>, <code>Login</code>, <code>Display</code>, <code>Type</code>, <code>Manager</code>.</td>
+</tr>
+<tr>
+<td><code>Llm</code> of a connection&#39;s events</td>
+<td><code>LlmInfo</code></td>
+<td><code>Id</code>, <code>Name</code>, <code>Kind</code>, <code>Model</code>, <code>Url</code>.</td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>Changes</code> is text: the names of what changes, as in &quot;Name, States&quot;. It does not carry the new values.</li>
+<li><code>Task</code> and <code>Llm</code> of <code>Run_BeforeStart</code> are the two names as text. A run on the project, with no plan, is handed a plan with no <code>Id</code>.</li>
+<li><code>Mounted</code> and <code>Allowed</code> are true or false. Everything else is text.</li>
+<li>A parameter cannot be named <code>Type</code> in BASIC, which is why an account&#39;s type is <code>AccountType</code>.</li>
+</ul>
 <p>All of it is read-only: a script that assigns to a member gets error 440.</p>
-<p>A procedure may say what it is handed. The plan is a <code>PlanInfo</code>, the thread a <code>ThreadInfo</code>, a plan&#39;s project a <code>ProjectInfo</code>, and the rest is text:</p>
+<p>A procedure may say what it is handed, by the types above, and the rest is text:</p>
 <pre><code class="language-vb">Function Thread_BeforeResolve(Plan As PlanInfo, Thread As ThreadInfo, By As String)
 </code></pre>
 <p>Nothing runs differently for it. The Studio then knows the members: it offers them after the dot and marks a misspelled one. A procedure that says nothing, as in the example above, runs as well, and the Studio offers nothing after its <code>Plan.</code></p>
@@ -290,7 +573,8 @@ End Sub
 <ul>
 <li><strong>Before a moment,</strong> a procedure that fails, or returns something that is not a sentence, refuses the moment. The sentence names the plugin and says how to turn it off.</li>
 <li><strong>After a moment,</strong> a fault is recorded and nothing else happens. The next plugin still runs.</li>
-<li><strong>A named plugin that cannot be loaded</strong> (its folder is not there, it has no <code>plugin.json</code>, a script does not compile) refuses every state change and every resolve until it can, and says why. A guard that is broken does not let everything through.</li>
+<li><strong>A named plugin that cannot be loaded</strong> (its folder is not there, it has no <code>plugin.json</code>, a script does not compile) refuses every state change and every resolve until it can, and says why. It refuses nothing else: a script with a mistake in it does not stop every reply and every edit.</li>
+<li><strong>Adding to the LLM Instructions,</strong> a procedure that fails or returns something that is no text adds nothing. Its fault is recorded and the instructions are served all the same.</li>
 <li><strong>Limits.</strong> Each procedure may run a million statements and ten seconds. A script cannot catch either limit.</li>
 </ul>
 <p>To turn a plugin off, take its name out of the list that names it. For a project&#39;s plugin, the switch in <strong>Project settings</strong> does that.</p>
@@ -320,10 +604,10 @@ End Sub
 </code></pre>
 <p>Where none is named, the Debug button starts nothing and says where to name one.</p>
 <h2 id="seeing-them-and-turning-them-on-and-off">Seeing them, and turning them on and off</h2>
-<p><strong>Project settings</strong> lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the moments it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins&#39; questions, each with its <strong>Take back</strong>.</p>
+<p><strong>Project settings</strong> lists the plugins that run for the project, in their order: each with its version, whose it is, what it says of itself, the events it has a procedure for, why it cannot run when it cannot, and its last fault. Faults are kept while Consensus runs. Below them are the answers you gave to plugins&#39; questions, each with its <strong>Take back</strong>.</p>
 <p>After the plugins that run come the project&#39;s plugin folders that are off: those under <code>.consensus/plugins</code> that the project&#39;s list does not name. A plugin that is off is shown by what its <code>plugin.json</code> says, and none of its scripts is read or run.</p>
 <p>Each of the project&#39;s plugins has a switch. The switch changes <code>Plugins</code> in the project&#39;s <code>project.json</code>, so it holds for everyone who works on the project once that file is shared. Turned on, a plugin goes to the end of the list and runs last; turned off, its name is taken out. A machine&#39;s plugin has no switch: it is named in the machine&#39;s <code>plugins.json</code>.</p>
-<p>The same is served by <a href="api.html">the API</a>: <code>GET /api/plugins</code>, the open questions as <code>GET /api/plugins/questions</code> and the kept answers as <code>GET /api/plugins/answers</code>. Debugging is <code>GET</code>, <code>POST</code> and <code>DELETE /api/plugins/debug</code>. A project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
+<p>The same is served by <a href="api.html">the API</a>: <code>GET /api/plugins</code>, which also names every event as <code>Events</code>, the open questions as <code>GET /api/plugins/questions</code> and the kept answers as <code>GET /api/plugins/answers</code>. Debugging is <code>GET</code>, <code>POST</code> and <code>DELETE /api/plugins/debug</code>. A project&#39;s list is set with <code>PUT /api/projects/&lt;id&gt;</code> and <code>Plugins</code>.</p>
 <h2 id="what-a-plugin-cannot-do-yet">What a plugin cannot do yet</h2>
 <ul>
 <li><strong>Add anything to the page,</strong> or an operation to the API.</li>

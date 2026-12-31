@@ -54,7 +54,11 @@
 
 ## Plugins
 
-- **Rules and reactions of your own.** A plugin is a folder of small BASIC scripts that Consensus runs when a plan changes state, when a thread is resolved, and when a thread comes to wait on a person. See [Plugins](plugins.html).
+- **Rules and reactions of your own.** A plugin is a folder of small BASIC scripts that Consensus runs whenever something changes. A script can refuse the change before it happens, with a sentence that says why, or be told of it afterwards. See [Plugins](plugins.html).
+
+- **Every change can be heard.** A plan made, renamed, edited, moved or trashed; a thread opened, replied to, resolved or applied; a folder, a run, the project's settings and the trash. A plugin on your machine also hears of projects, accounts, tokens, LLM connections and the settings.
+
+- **Words of its own in the LLM Instructions.** A plugin can add text to the instructions an agent reads, under the plugin's name: the house rules, said once.
 - **Guarded states.** A script can refuse a state change or a resolve before it happens, with a sentence that says why: no plan leaves Draft with a contested thread, say. The page and the API are refused alike.
 - **The project's, or your own.** A plugin kept in the project is a rule for everyone who works on it and travels with the repository; one kept on your machine is yours and runs for every project you open.
 - **Reactions that reach outside.** A script can read and write files, run programs and reach the internet: a line in a chat channel when a thread waits on someone, a commit when a build is settled.
