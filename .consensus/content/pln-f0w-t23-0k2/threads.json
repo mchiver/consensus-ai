@@ -142,9 +142,9 @@
 	{
 		"Id": "thr-jd6-ude-8b3",
 		"Anchor": {
-			"Text": "The page's stream is told by the model through one function the application gives it.",
+			"Text": "The page's stream is a listener of the model's events",
 			"Prefix": "nsus has, run whole, unchanged. ",
-			"Suffix": " It becomes a listener of the mo"
+			"Suffix": ". Each listener is told in a lin"
 		},
 		"Detached": false,
 		"Status": "resolved",
@@ -268,6 +268,173 @@
 				"Service": "Claude-CLI",
 				"At": "2026-12-31T21:32:57.341Z",
 				"Text": "**Departure: three members the object model does not list.**\n\n- **The plan says:** an object's members are the ones Consensus Object Model gives it, under those names.\n- **What was built:** those, and three more.\n  - **`Thread.Did`:** the words for what the act that answered this thread did: opened, replied, reopened, resolved, applied, moved, deleted. The API's answer to a reply says whether it reopened the thread and whether it resolved it, and that cannot be read from the thread afterwards. A thread that was only read has none.\n  - **`Thread.Reopened`:** whether it was opened again. A plugin is handed it today.\n  - **`Threads.Where( Status )`:** the threads of a status, a collection again. Consensus Object Model names the parts (`Threads.Contested`, `Threads.Resolved`); the API takes the status as a word, so the member does too. The named parts can sit over it when the BASIC host is written.\n- **Also:** `Thread.MoveTo( Passage )` is the act the object model writes as setting `Passage`, and `Replies` is a collection like any other.\n\n**The passage should read:** \"under those names. A Thread has three more: `Did`, the words for what the act that answered it did; `Reopened`; and on its collection `Where( Status )`, the threads of a status.\""
+			}
+		]
+	},
+	{
+		"Id": "thr-e5n-5v2-kqu",
+		"Anchor": {
+			"Text": "an after with no before",
+			"Prefix": "Thread_Committed(Plan, Thread), ",
+			"Suffix": ". Step 1, the Thread, as it will"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2026-12-31T22:14:01.936Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2026-12-31T22:34:27.499Z",
+			"Revision": 10,
+			"RevisionId": "rev-nrt-rhu-f03",
+			"Outcome": "The page's stream is a listener of the model's events, each listener told in a line of its own; the commit of a resolved build log is the event Thread_Committed."
+		},
+		"Created": "2026-12-31T22:12:36.704Z",
+		"Replies": [
+			{
+				"Id": "rep-yil-h30-oyz",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T22:12:36.704Z",
+				"Text": "**How should the page's stream come to hear the model's events?**\n\n- **Each listener in its own line (my recommendation).** A listener is told its events one after another, as today, and no listener waits for another. The page's stream then listens to the events like anyone else, and the model stops telling the application by a function.\n- **Leave it as built.** The model tells the application through the one function, for every object, and the stream never becomes a listener.\n\nThe plan says this is settled before the Plan's step, and it shapes how every act of the Plan is written: an act either tells the page itself or raises its events and is done. So I have stopped here.\n\n- **What changes in `src/model/Events.js`:** the events told to one listener keep their order; two listeners no longer share one line. A plugin still hears its events in the order they happened.\n- **One event more, `Thread_Committed(Plan, Thread)`:** the commit of a resolved build log is told to the page today and is no event. It gets one, an after with no before, so the page hears of it the same way. A plugin can then answer it, and the guides list it.\n- **The page gets two messages for an act that is two events,** such as a reply that resolves. The page reads the plan again on either, so it reads it twice.\n- **What it costs:** about a day's worth of care in one small file that The Model's Events finished, and its tests.\n- **What leaving it costs:** the model keeps one thing it must be handed to work, and a program written against the model hears of changes in two ways.\n\nI would change my mind if you want `Events.js` left alone until the objects are all in place; then I build the Plan with the function, and the stream moves once at the end."
+			},
+			{
+				"Id": "rep-dlt-fps-5ng",
+				"By": "andre@cube12",
+				"At": "2026-12-31T22:14:01.936Z",
+				"Text": "take your recommendation"
+			}
+		]
+	},
+	{
+		"Id": "thr-06z-bkm-011",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T01:16:54.428Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T01:17:45.692Z",
+			"Revision": 13,
+			"RevisionId": "rev-ih2-6w5-r84",
+			"Outcome": "Step 2 accepted: the Plan is an object of the model, eleven operations are faces over it, and the page's stream is a listener of the model's events. Five steps remain; the plan stays Working."
+		},
+		"Created": "2026-12-31T22:34:27.647Z",
+		"Replies": [
+			{
+				"Id": "rep-y3j-6xa-ltv",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T22:34:27.647Z",
+				"Text": "**Build log, Step 2: the Plan**\n\n**What was built**\n\n- **The Plan is an object of the model** (`src/model/Plan.js`, 593 lines). Read: `Id`, `Kind`, `Title`, `State`, `Revision`, `Created`, `Updated`, `Text`, `Project`, `Personality`, `Contested`, `Resolved`, `Applied`. Acts: `SetTitle`, `SetState`, `SetText( Text, Revision )`, `AppendLine`, `SetPersonality`, `Report( Format )`. Collections: `Threads()`, `Revisions()`. A new plan or document: `Add` on the session's plans.\n- **Eleven operations are faces over it:** list_plans, create_plan, read_plan, rename_plan, write_text, set_state, write_personality, list_revisions, read_revision, report, report_markdown. Each is a few lines and checks nothing itself; the member asks the session who may.\n- **The page's stream is a listener of the model's events,** as you chose. Each listener has a line of its own (`src/model/Events.js`), so the stream does not wait for a plugin. The commit of a resolved build log is the event `Thread_Committed(Plan, Thread)`. The model no longer has a function for telling the page.\n- **`src/Operations.js` went from 4,127 to 3,823 lines.** What making a plan needs of the tree and the project moved into `src/model/Model.js` (626 lines) and is used from both sides.\n- **Guides:** `Thread_Committed` is in `.guides/plugin-author.md` and `docs/guide/plugins.md`, and the pages are rendered.\n\n**How it was checked**\n\n- `test/ModelPlan.test.js`, 8 new tests over a store with no server: every member, every refusal with its sentence, each role from both sides, each event asked and told, a listener that refuses each act, ten lines appended at once, two edits from one revision.\n- `test/ModelThread.test.js`, 9 tests, one new: a resolved build log is committed, and the commit is an event.\n- All non-browser test files: 330 of 330. Three existing tests were changed, all for the stream and the new event, none for the Plan (listed under Departures).\n- The definitions of the 78 operations compared with the last commit: Name, route, Description, Parameters and Events are the same, save `Thread_Committed` added to reply and resolve.\n- Mutation: the role check taken out of `SetTitle` failed the model's test of roles, and was put back. No API test failed: no existing test asks a Member to rename a plan.\n- Ui: 49 of 49. Plugin pages: 9 of 9 (two of `PluginDebugUi` failed when three browser files ran at once, and passed run alone).\n- Not run: the desktop tests, the smoke, InteractionUi, LivePreview, ClerkSmoke.\n\n**Model:** Claude Fable 5.2\n\n**Departures** (a thread each)\n\n1. The page's stream: what the page is told changed in three small ways.\n2. The Plan's members that Consensus Object Model does not name.\n3. `Project.js` and what moved into `Model.js` before the Project's and the Folder's steps.\n\n**Also changed, inside what the plan says**\n\n- read_revision of a plan that is not there answers \"no such plan\" where it answered \"no such revision\" (what is not there is said first).\n- Existing tests changed: `ModelEvents` (a listener is told in order and holds no other listener, where it said all listeners are told one after another); `PlanThreadEvents` (the test's plugins have no procedure for `Thread_Committed`); `ModelThread` (hears the events through the model, and its world moved to `test/support/Model.js` for both files).\n\n**Structure**\n\n- **Grew:** `src/model/Model.js` 626 lines. It now holds the project's queue, a place in the tree and a project's states. They belong to the Project and the Folder and should leave with those steps.\n- **Written more than once:** each act of a Plan repeats the same frame (ask who may, queue, read, ask before, write, gather after, tell). `SetTitle`, `SetState` and `SetPersonality` differ in about six lines each. A shared frame could be cut out once the Folder's acts show whether they fit it too.\n- **Written more than once:** `change_project` in `Operations.js` is now a wrapper that tells the page; it goes when the Project raises its own events through the stream listener.\n- **Could be cut out:** the test world in `test/support/Model.js` is the start of the harness the object model's last Subplan asks for.\n\n**To look at**\n\n- `src/model/Plan.js`, the header: the Plan as a script will meet it.\n- `src/Operations.js`, \"Plans (plan The Model's Objects, Step 2)\": what a face looks like now.\n- The running Sidecar still has the old code until you restart it."
+			}
+		]
+	},
+	{
+		"Id": "thr-2in-ivo-ygi",
+		"Anchor": {
+			"Text": "so none waits behind another",
+			"Prefix": "r is told in a line of its own, ",
+			"Suffix": ". The commit of a resolved build"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T01:16:49.820Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T01:17:45.631Z",
+			"Revision": 11,
+			"RevisionId": "rev-19a-fww-hkr",
+			"Outcome": "The page is told once for each event: a reply that also resolves tells it twice, and a reply that reopens a thread is told as a reply."
+		},
+		"Created": "2026-12-31T22:34:27.663Z",
+		"Replies": [
+			{
+				"Id": "rep-cml-zor-c5o",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T22:34:27.663Z",
+				"Text": "**Departure: what the page is told**\n\n**The plan says:** the page's stream is a listener of the model's events.\n\n**What was built:** exactly that, and three things follow from it that the page could see:\n\n- A reply that reopens a thread tells the page `reply`. It told `reopened` before. No page code reads `reopened`.\n- An act that raises two events tells the page twice: a reply that also resolves tells `reply` then `resolved`; a thread posted already resolved tells `thread` then `resolved`.\n- A plan that is made tells the page `project` then `created`, as before, both from the listener.\n\n**Why:** the stream now says what the events say, one message an event. The page reloads the plan on any of them, so nothing looks different.\n\n**The passage should read:** The page's stream is a listener of the model's events. Each listener is told in a line of its own, so none waits behind another. The page is told once for each event: a reply that also resolves tells it of the reply and of the resolve, and a reply that reopens a thread is told as a reply. The commit of a resolved build log is one more event, `Thread_Committed(Plan, Thread)`, an after with no before."
+			}
+		]
+	},
+	{
+		"Id": "thr-w5v-5fx-3gt",
+		"Anchor": {
+			"Text": "Plan, and its revisions",
+			"Prefix": "e_thread, list_threads, waiting ",
+			"Suffix": " create_plan, read_plan, rename_"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T01:16:47.293Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T01:17:45.652Z",
+			"Revision": 12,
+			"RevisionId": "rev-3cy-3jr-6yg",
+			"Outcome": "A Plan has Did as a Thread has; a revision's text is read with Read(); until the Project's and the Folder's steps a new plan or document is made by Add on the session's plans."
+		},
+		"Created": "2026-12-31T22:34:27.674Z",
+		"Replies": [
+			{
+				"Id": "rep-3np-fao-ebw",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T22:34:27.674Z",
+				"Text": "**Departure: members of the Plan that Consensus Object Model does not name**\n\n**The plan says:** its members are the ones Consensus Object Model gives it, under those names.\n\n**What was built:** those, and:\n\n- `Did`, as a Thread has: the words for what the act did (`created`, `renamed`, `text`, `state`, `personality`), empty when the act changed nothing.\n- `SetTitle`, `SetText( Text, Revision )`, `SetPersonality`, beside `SetState`: what a script writes as setting a property. `SetText` takes the revision the text was made from, because the stale-edit refusal needs it.\n- A revision has `Number`, `By`, `At`, `Why`, `Thread`, and its `Text` is read with `Read()`: the list of revisions does not carry the texts today, and reading every text for a list would be slow.\n- A new plan or document is made by `Add( Title, Options )` on the session's plans (`Options`: Text, Kind, State, Project, Parent). Consensus Object Model puts `Add` on `Project.Plans`, `Project.Documents`, `Plan.Subplans` and `Folder.Plans`; those collections come with the Folder's and the Project's steps and will call this one.\n- Left for their own steps, as the table says: `Parent`, `Subplans`, `Archive`, `Restore`, `Trash`, `MoveTo`, `CopyTo`, `Export` (Folder and the tree), `StartRun`, `Packable`, `Package` (Run).\n\n**Why:** each is needed to hold the operations still, or follows the Thread's pattern.\n\n**The passage should read:** Plan, and its revisions | create_plan, read_plan, rename_plan, write_text, set_state, write_personality, the revisions, the reports. A Plan has `Did` as a Thread has; a revision's text is read with `Read()`; and until the Project's and the Folder's steps a new plan or document is made by `Add( Title, Options )` on the session's plans."
+			}
+		]
+	},
+	{
+		"Id": "thr-b7p-pez-ard",
+		"Anchor": {
+			"Text": "What other operations still need is moved once into the model",
+			"Prefix": "erations share moves with them. ",
+			"Suffix": " and used from both sides until "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T01:16:51.452Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T01:17:45.675Z",
+			"Revision": 13,
+			"RevisionId": "rev-ih2-6w5-r84",
+			"Outcome": "For the Plan's step, Project.js holds of the Project only its Id and Name, and Model.js holds what making a plan needs of the tree and the project."
+		},
+		"Created": "2026-12-31T22:34:27.687Z",
+		"Replies": [
+			{
+				"Id": "rep-zi3-tc2-8gp",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2026-12-31T22:34:27.687Z",
+				"Text": "**Departure: a first piece of the Project, and of the tree, before their steps**\n\n**The plan says:** what other operations still need is moved once into the model and used from both sides until their own step. It names `Plan.js` as held small for the Thread; it names nothing for the Plan's step.\n\n**What was built:**\n\n- `src/model/Project.js`, 55 lines: a Project with `Id` and `Name` only, so that `Plan.Project` answers an object and not a loose record.\n- Into `src/model/Model.js`: changing a project in its queue, a place in the tree as an event is handed it, a project's states, and whether an item is the Readme or its folder. Making a plan needs all four. `Operations.js` uses the same ones.\n\n**Why:** a plan cannot be made without placing it in its project's tree, and objects all the way means `Plan.Project` is an object.\n\n**The passage should read:** What other operations still need is moved once into the model and used from both sides until their own step. For the Plan's step that is `Project.js`, which holds of the Project only its `Id` and `Name` until the Project's own step, and in `Model.js` what making a plan needs of the tree and the project."
 			}
 		]
 	}

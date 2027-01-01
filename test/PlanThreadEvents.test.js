@@ -443,8 +443,8 @@ TEST( 'GET /api/plugins names every event, and shows the procedures a plugin has
 	ASSERT.equal( listed.Plugins[ 0 ].Problem, null );
 	ASSERT.equal( listed.Plugins[ 1 ].Problem, null );
 	let had = listed.Plugins[ 0 ].Procedures.concat( listed.Plugins[ 1 ].Procedures ).sort();
-	let theirs = names.filter( function ( name ) { return ( name.startsWith( 'Plan_' ) || name.startsWith( 'Thread_' ) ) && name !== 'Thread_WaitingOnPerson'; } );
-	ASSERT.deepEqual( had, theirs.sort(), 'the two plugins have a procedure for every event of a plan and of a thread but one' );
+	let theirs = names.filter( function ( name ) { return ( name.startsWith( 'Plan_' ) || name.startsWith( 'Thread_' ) ) && name !== 'Thread_WaitingOnPerson' && name !== 'Thread_Committed'; } );
+	ASSERT.deepEqual( had, theirs.sort(), 'the two plugins have a procedure for every event of a plan and of a thread but two' );
 } );
 
 

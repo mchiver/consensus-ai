@@ -165,6 +165,7 @@ function Threads( Core )
 		let participant = Session.Participant;
 		let waiting = [];
 		let visible = await Core.VisiblePlanIds( participant );
+		let project_of = await Core.ProjectsByPlan();
 		for ( let listed of await store.ListPlans() )
 		{
 			if ( visible && !visible.has( listed.Id ) )
@@ -181,7 +182,7 @@ function Threads( Core )
 			{
 				continue;
 			}
-			let plan = Core.Plans.Make( Session, listed, read.Threads, read.Text, null );
+			let plan = Core.Plans.Make( Session, listed, read.Threads, read.Text, project_of( listed.Id ) );
 			let speakers = await Core.Speakers( listed.Id, records, participant );
 			for ( let record of records )
 			{
@@ -247,7 +248,7 @@ function Threads( Core )
 	//-----------------------------------------------------------------
 	// The acts. Each asks the session who may, checks what it was handed, and then, in the plan's queue so that two
 	// writes never interleave: reads the plan as it is now, checks the thread's own rules, asks the before event,
-	// writes, and gathers the after events. Once written the events are told and the application is told of the change.
+	// writes, and gathers the after events. Once written the events are told: the page's stream is one who listens.
 
 	function find_record( read, thread_id )
 	{
@@ -351,7 +352,6 @@ function Threads( Core )
 			return await answered( session, read.Plan, read, read.Text, project, record, resolve_it ? [ 'opened', 'resolved' ] : [ 'opened' ] );
 		} );
 		Core.Tell( after, participant );
-		Core.Changed( plan_id, ( made.Status === 'resolved' ) ? 'resolved' : 'thread', made.Id );
 		return made;
 	}
 
@@ -443,10 +443,9 @@ function Threads( Core )
 			return { Read: read, Project: project, Record: record, Did: did };
 		} );
 		Core.Tell( after, participant );
-		Core.Changed( plan_id, resolve_it ? 'resolved' : ( left.Did.includes( 'reopened' ) ? 'reopened' : 'reply' ), thread_id );
 		if ( resolve_it )
 		{
-			await committed( plan_id, left.Record );
+			await committed( plan_id, left.Record, participant );
 		}
 		return await answered( session, left.Read.Plan, left.Read, left.Read.Text, left.Project, left.Record, left.Did );
 	}
@@ -484,8 +483,7 @@ function Threads( Core )
 			return { Read: read, Project: project, Record: record };
 		} );
 		Core.Tell( after, participant );
-		Core.Changed( plan_id, 'resolved', thread_id );
-		await committed( plan_id, left.Record );
+		await committed( plan_id, left.Record, participant );
 		return await answered( session, left.Read.Plan, left.Read, left.Read.Text, left.Project, left.Record, [ 'resolved' ] );
 	}
 
@@ -494,8 +492,10 @@ function Threads( Core )
 	// AutoCommit is on (git add -A, git commit: the plan's title the subject, the log's opening reply the body) and
 	// pushed after when its GitSync is on; the thread keeps the record as Git. A build log is a whole-document thread
 	// opened by a run of a task with Writes files on this plan: the opening reply's Service and Token name match a
-	// run record of the plan. A failure leaves the resolve standing. The record is put on the thread's record given.
-	async function committed( plan_id, record )
+	// run record of the plan. A failure leaves the resolve standing. The record is put on the thread's record given,
+	// and Thread_Committed is told: an after with no before, since nobody is asked whether a commit that was made
+	// may have been.
+	async function committed( plan_id, record, participant )
 	{
 		let git = Core.Git;
 		let runs = Core.Runs;
@@ -534,6 +534,7 @@ function Threads( Core )
 				kept_record.Error = 'push failed: ' + last_lines( pushed.Output );
 			}
 		}
+		let after = [];
 		await store.Queue( plan_id, async function ()
 		{
 			let again = await store.ReadPlan( plan_id );
@@ -542,9 +543,10 @@ function Threads( Core )
 			{
 				kept.Git = kept_record;
 				await store.WriteThreads( plan_id, again.Threads );
+				after.push( [ 'Thread_Committed', project, [ Core.HandedPlan( again.Plan, again.Threads, project ), Core.HandedThread( kept ) ] ] );
 			}
 		} );
-		Core.Changed( plan_id, 'committed', record.Id );
+		Core.Tell( after, participant );
 		record.Git = kept_record;
 	}
 
@@ -586,7 +588,6 @@ function Threads( Core )
 			after.push( [ 'Thread_Moved', project, [ Core.HandedPlan( read.Plan, read.Threads, project ), Core.HandedThread( record ), by ] ] );
 			return await answered( session, read.Plan, read, read.Text, project, record, [ 'moved' ] );
 		} );
-		Core.Changed( plan_id, 'anchored', thread_id );
 		Core.Tell( after, participant );
 		return moved;
 	}
@@ -622,7 +623,6 @@ function Threads( Core )
 			after.push( [ 'Thread_Deleted', project, [ Core.HandedPlan( read.Plan, read.Threads, project ), handed, by ] ] );
 			return await answered( session, read.Plan, read, read.Text, project, record, [ 'deleted' ] );
 		} );
-		Core.Changed( plan_id, 'thread-deleted', thread_id );
 		Core.Tell( after, participant );
 		return deleted;
 	}
@@ -704,7 +704,6 @@ function Threads( Core )
 			}
 			return await answered( session, plan, read, text, project, record, [ 'applied' ] );
 		} );
-		Core.Changed( plan_id, 'applied', thread_id );
 		Core.Tell( after, participant );
 		return applied;
 	}

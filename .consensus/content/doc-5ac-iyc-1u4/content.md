@@ -4,6 +4,24 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Objects, Step 2 accepted: the Plan
+
+- **What and where:** the build log and its three departures were resolved by the owner and applied to the plan's text (revision 13); the Readme says the Plan is built (55 test files, 407 tests, `src/Operations.js` 3,823 lines); the step is committed.
+- **How it was checked:** as the entry below; no code changed since.
+- **Model:** Claude Fable 5.2
+
+## 2026-12-31: The Model's Objects, Step 2 built: the Plan (awaiting acceptance)
+
+- **What and where:** the Plan is an object of the model (`src/model/Plan.js`), and list_plans, create_plan, read_plan, rename_plan, write_text, set_state, write_personality, list_revisions, read_revision, report and report_markdown are faces over it. The page's stream is a listener of the model's events, each listener in a line of its own (`src/model/Events.js`), and the commit of a resolved build log is the event `Thread_Committed` (in both plugin guides). `src/model/Project.js` holds a Project's `Id` and `Name`. `src/Operations.js` is 3,823 lines.
+- **How it was checked:** `test/ModelPlan.test.js` (8 new) and `test/ModelThread.test.js` (9); all non-browser files 330 of 330; the 78 definitions compared with the last commit; a mutation of the role check; Ui 49 of 49; plugin pages 9 of 9.
+- **Model:** Claude Fable 5.2
+
+## 2026-12-31: The Model's Objects, Step 1 accepted
+
+- **What and where:** the plan The Model's Objects (pln-f0w-t23-0k2), Working. Step 1 was accepted: its build log and five departures applied to the plan's text, and committed (3341f1d). The Readme names the model's files and the new size of `src/Operations.js`. One thread waits on the owner before Step 2: how the page's stream comes to hear the model's events. Step 2 is not begun.
+- **How it was checked:** nothing new was run; Step 1's checks stand.
+- **Model:** Claude Fable 5.2.
+
 ## 2026-12-31: The Model's Objects, Step 1: the Thread
 
 - **What and where:** the plan The Model's Objects (pln-f0w-t23-0k2), set to Plan by the owner and now Working. Step 1 is built: `src/model/Model.js` (the model, the session, the one check of roles), `src/model/Thread.js` (the Thread, its replies, its collection, what waits), with `Plan.js`, `Collection.js` and `Refusal.js`; the eight operations of a thread are faces over it in `src/Operations.js` (4,848 to 4,127 lines); `src/Api.js` asks the model who may and leaves these eight to their members. The build log and five departures wait on the owner in the plan; Step 1 is not committed.

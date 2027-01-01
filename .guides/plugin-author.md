@@ -48,6 +48,7 @@ Function Thread_BeforeApply(Plan, Thread, Outcome, NewText, By)  Sub Thread_Appl
 Function Thread_BeforeMove(Plan, Thread, Passage, By)            Sub Thread_Moved(Plan, Thread, By)
 Function Thread_BeforeDelete(Plan, Thread, By)                   Sub Thread_Deleted(Plan, Thread, By)
                                                                  Sub Thread_WaitingOnPerson(Plan, Thread, Person)
+                                                                 Sub Thread_Committed(Plan, Thread)
 
 Function Folder_BeforeCreate(Project, Name, Place, By)           Sub Folder_Created(Folder, By)
 Function Folder_BeforeRename(Folder, NewName, By)                Sub Folder_Renamed(Folder, OldName, By)

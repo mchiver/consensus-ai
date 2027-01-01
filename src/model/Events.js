@@ -10,8 +10,9 @@
 //   On( Name, Listener )          a listener that is told once it is done
 //   Requested( Name, Listener )   a listener whose answer is added to something that is being made
 //   Ask( Name, Handed )           runs the before listeners in their order; answers the first refusal, or null
-//   Tell( Name, Handed )          runs the after listeners in their order; nothing waits for them, and the events
-//                                 are told one after another, in the order they were raised
+//   Tell( Name, Handed )          tells the after listeners; nothing waits for them. Each listener is told its
+//                                 events one after another, in the order they were raised, in a line of its own:
+//                                 a listener that is slow holds its own later events and no other listener
 //   Gather( Name, Handed )        runs the requested listeners in their order; answers what each returned
 //
 //   Events( { OnFault? } ) -> { Before, On, Requested, Ask (async), Tell, Gather (async), Settled (async) }
@@ -38,7 +39,6 @@ function Events( Options )
 	let after_listeners = [];
 	let requested_listeners = [];
 	let pending = new Set();		// the tellings that still run or wait their turn
-	let last_told = Promise.resolve();	// the telling the next one waits for
 
 
 	function add( listeners, Name, Listener )
@@ -51,7 +51,7 @@ function Events( Options )
 		{
 			throw new Error( 'a listener of ' + Name + ' must be a function' );
 		}
-		listeners.push( { Name: Name, Listener: Listener } );
+		listeners.push( { Name: Name, Listener: Listener, Line: Promise.resolve() } );	// Line: the telling its next one waits for
 	}
 
 
@@ -132,31 +132,32 @@ function Events( Options )
 	}
 
 
-	// Each after listener in order; one that fails is told of and the next still runs.
-	async function tell( Name, Handed )
+	// One after listener is told of one event; one that fails is told of and breaks nothing.
+	async function tell( entry, Name, Handed )
 	{
-		for ( let entry of listeners_of( after_listeners, Name ) )
+		try
 		{
-			try
-			{
-				await entry.Listener( Handed, Name );
-			}
-			catch ( error )
-			{
-				fault( Name, 'after', error );
-			}
+			await entry.Listener( Handed, Name );
+		}
+		catch ( error )
+		{
+			fault( Name, 'after', error );
 		}
 	}
 
 
-	// Once something is done: the after listeners are told, and nothing waits for them. The events are told one
-	// after another, in the order they were raised: the listeners of one have all run before the next is told.
+	// Once something is done: the after listeners are told, and nothing waits for them. Each listener has a line of
+	// its own: it is told its events one after another, in the order they were raised, and a listener that is slow
+	// (a plugin that waits on a person) holds its own later events and no other listener.
 	function Tell( Name, Handed )
 	{
-		let running = last_told.then( function () { return tell( Name, Handed ); } );
-		last_told = running;
-		pending.add( running );
-		running.then( function () { pending.delete( running ); } );
+		for ( let entry of listeners_of( after_listeners, Name ) )
+		{
+			let running = entry.Line.then( function () { return tell( entry, Name, Handed ); } );
+			entry.Line = running;
+			pending.add( running );
+			running.then( function () { pending.delete( running ); } );
+		}
 	}
 
 

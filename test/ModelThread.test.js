@@ -8,75 +8,16 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const FS = require( 'fs' );
-const OS = require( 'os' );
-const PATH = require( 'path' );
-const STORE = require( '../src/Store.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
 const MODEL = require( '../src/model/Model.js' );
 const REFUSAL = require( '../src/model/Refusal.js' );
 
-const TEXT = '# A plan\n\nThe first passage is here.\n\nThe second passage is here.\n';
+const WORLD = require( './support/Model.js' );
 
-const EVENTS = [
-	'Thread_BeforeOpen', 'Thread_Opened', 'Thread_BeforeReply', 'Thread_Replied', 'Thread_BeforeResolve', 'Thread_Resolved',
-	'Thread_BeforeApply', 'Thread_Applied', 'Thread_BeforeMove', 'Thread_Moved', 'Thread_BeforeDelete', 'Thread_Deleted',
-	'Thread_WaitingOnPerson', 'Plan_BeforeTextChange', 'Plan_TextChanged',
-];
-
-
-// A model over a store with one project and one plan in it. Answers what a test needs: the model, the store, the
-// plan's id, the owner, what the application was told (Changed), and an account for each role of the project.
-async function made()
-{
-	let folder = FS.mkdtempSync( PATH.join( OS.tmpdir(), 'consensus-model-' ) );
-	let store = STORE.Open( folder );
-	let settings = { Name: 'test', Port: 0, Scope: 'Local', States: [ 'Draft', 'Plan', 'Working', 'Finished' ], Owner: { Name: 'user', Display: 'User' } };
-	await store.WriteSettings( settings );
-	await store.Prepare( settings );
-	let project = ( await store.ListProjects() )[ 0 ];
-	await store.SetMounted( project.Id, true );
-	project = await store.ReadProject( project.Id );
-	project.Roles = { Owners: [ 'usr-owner' ], Members: [ 'usr-member' ], Service: [ 'usr-service' ], Watchers: [ 'usr-watcher' ] };
-	await store.WriteProject( project );
-	let plan = await store.CreatePlan( { Project: project.Id, Title: 'A plan', Text: TEXT, By: 'user', State: 'Draft' } );
-	let document = await store.CreatePlan( { Project: project.Id, Title: 'A document', Text: 'Words.\n', By: 'user', Kind: 'document' } );
-	let told = [];
-	let model = MODEL.Model( { Store: store, Settings: settings, Changed: function ( plan_id, kind, thread_id ) { told.push( kind + ' ' + ( thread_id ? 'thread' : 'plan' ) ); } } );
-	for ( let name of EVENTS )
-	{
-		model.Names.push( name );
-	}
-	function account( id, login )
-	{
-		return { Id: id, Name: login, Display: login, Role: 'user', Type: 'user', Admin: false, Manager: false, Service: null, Token: null, Writes: null, Speaker: login };
-	}
-	return {
-		Folder: folder,
-		Store: store,
-		Model: model,
-		Project: project,
-		PlanId: plan.Id,
-		DocumentId: document.Id,
-		Told: told,
-		Owner: PARTICIPANTS.Identify( settings, {}, null ),
-		Agent: PARTICIPANTS.Identify( settings, { Service: 'Agent' }, null ),
-		ProjectOwner: account( 'usr-owner', 'olga' ),
-		Member: account( 'usr-member', 'mel' ),
-		Service: account( 'usr-service', 'sam' ),
-		Watcher: account( 'usr-watcher', 'wim' ),
-		Stranger: account( 'usr-stranger', 'stan' ),
-	};
-}
-
-
-function cleaned( t, world )
-{
-	t.after( function ()
-	{
-		FS.rmSync( world.Folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 } );
-	} );
-}
+const TEXT = WORLD.TEXT;
+const EVENTS = WORLD.EVENTS;
+const made = WORLD.Made;
+const cleaned = WORLD.Cleaned;
+const refuses = WORLD.Refuses;
 
 
 // The threads of the plan, as a participant reads them now.
@@ -84,25 +25,6 @@ async function threads_of( world, participant )
 {
 	let plan = await world.Model.As( participant || world.Owner ).Plan( world.PlanId );
 	return await plan.Threads();
-}
-
-
-// A refusal of the model, by its number and its sentence.
-async function refuses( promise, status, sentence )
-{
-	let error = null;
-	try
-	{
-		await promise;
-	}
-	catch ( caught )
-	{
-		error = caught;
-	}
-	ASSERT.ok( error, 'it was not refused: ' + sentence );
-	ASSERT.ok( REFUSAL.IsRefusal( error ), 'it failed with no refusal: ' + ( error && error.stack ) );
-	ASSERT.equal( error.Status + ' ' + error.Error, status + ' ' + sentence );
-	return error;
 }
 
 
@@ -170,8 +92,9 @@ TEST( 'a thread is opened, replied to, resolved, applied, moved and deleted, and
 	ASSERT.equal( ( await deleted.Plan.Threads() ).Count, 0 );
 	ASSERT.equal( ( await world.Store.ReadPlan( world.PlanId ) ).Threads.length, 0 );
 
-	// The application was told of each change, once.
-	ASSERT.deepEqual( world.Told, [ 'thread thread', 'reply thread', 'resolved thread', 'reopened thread', 'resolved thread', 'applied thread', 'anchored thread', 'thread-deleted thread' ] );
+	// Whoever listens was told of each change, in order: the page's stream is one who listens.
+	await world.Model.Events.Settled();
+	ASSERT.deepEqual( world.Told, [ 'Thread_Opened', 'Thread_Replied', 'Thread_WaitingOnPerson', 'Thread_Resolved', 'Thread_Replied', 'Thread_Replied', 'Thread_Resolved', 'Thread_Applied', 'Plan_TextChanged', 'Thread_Moved', 'Thread_Deleted' ] );
 } );
 
 
@@ -424,6 +347,46 @@ TEST( 'each act asks its before event, which may refuse it, and tells its after 
 	// An event that no operation names is a mistake, and says so.
 	world.Model.Names.length = 0;
 	await ASSERT.rejects( threads.Add( null, 'Unnamed.' ), /the event Thread_BeforeOpen is raised and no operation names it/ );
+} );
+
+
+TEST( 'a build log that is resolved is committed where the project says so, and the commit is an event', async function ( t )
+{
+	let world = await made();
+	cleaned( t, world );
+	let project = await world.Store.ReadProject( world.Project.Id );
+	project.AutoCommit = true;
+	project.GitSync = true;
+	await world.Store.WriteProject( project );
+	let commits = [];
+	let git = {
+		Commit: async function ( path, message ) { commits.push( message ); return { Ok: true, Commit: 'abc1234', Branch: 'master', Output: '' }; },
+		Push: async function () { return { Ok: false, Output: 'no remote\nrejected' }; },
+	};
+	let runs = { List: function () { return [ { Plan: { Id: world.PlanId }, Writes: 'files', Service: 'Agent', Token: 'Work run' } ]; } };
+	let model = MODEL.Model( { Store: world.Store, Settings: { Name: 'test', Owner: { Name: 'user', Display: 'User' } }, Git: git, Runs: runs } );
+	for ( let name of EVENTS )
+	{
+		model.Names.push( name );
+	}
+	let told = [];
+	model.Events.On( 'Thread_Committed', function ( handed, name ) { told.push( handed.Values.map( function ( value ) { return value.Title || value.Text; } ).join( ' | ' ) ); } );
+	let run = Object.assign( {}, world.Agent, { Token: 'Work run' } );
+	let log = await ( await ( await model.As( run ).Plan( world.PlanId ) ).Threads() ).Add( null, 'Build log: done.' );
+	let other = await ( await ( await model.As( world.Owner ).Plan( world.PlanId ) ).Threads() ).Add( null, 'No build log.' );
+
+	// A thread that is no build log is resolved and nothing is committed.
+	await other.Resolve();
+	ASSERT.deepEqual( commits, [] );
+
+	// The build log: committed with the plan's title and the log, pushed, and the record kept on the thread.
+	let resolved = await ( await ( await model.As( world.Owner ).Plan( world.PlanId ) ).Threads() ).Item( log.Id ).Resolve();
+	await model.Events.Settled();
+	ASSERT.deepEqual( commits, [ 'A plan\n\nBuild log: done.\n' ] );
+	let view = model.Threads.View( resolved );
+	ASSERT.deepEqual( [ view.Git.Commit, view.Git.Branch, view.Git.Pushed, view.Git.Error ], [ 'abc1234', 'master', false, 'push failed: no remote rejected' ] );
+	ASSERT.deepEqual( ( await world.Store.ReadPlan( world.PlanId ) ).Threads[ 0 ].Git, view.Git );
+	ASSERT.deepEqual( told, [ 'A plan | Build log: done.' ] );
 } );
 
 

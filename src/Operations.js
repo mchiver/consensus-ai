@@ -33,7 +33,6 @@
 //   Answer( Status, Body, Type? )        an answer with its own status, or a text with a content type (the reports)
 //   IsRefusal( error ), IsAnswer( value )
 
-const RULES = require( './Rules.js' );
 const PARTICIPANTS = require( './Participants.js' );
 const TREE = require( './Tree.js' );
 const PORT = require( './ProjectPort.js' );
@@ -42,13 +41,13 @@ const LLMS = require( './Llms.js' );
 const TASKS = require( './Tasks.js' );
 const ROLES = require( './Roles.js' );
 const LLM = require( './Llm.js' );
-const REPORT = require( './Report.js' );
 const INSTRUCTIONS = require( './Instructions.js' );
 const VIEW = require( './View.js' );
 const INTERACTION = require( './Interaction.js' );
 const PLUGINS = require( './Plugins.js' );
 const PLUGIN_GATE = require( './PluginGate.js' );
 const MODEL = require( './model/Model.js' );
+const MODEL_EVENTS = require( './model/Events.js' );
 const REFUSAL = require( './model/Refusal.js' );
 
 const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
@@ -56,9 +55,25 @@ const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
 const SESSION_TOKEN_PREFIX = 'LLM session: ';		// plan The Server, Step 5
 const VERSION = require( '../package.json' ).version;
 
+// What the page's stream is told for an event of the model (plan The Model's Objects): the word of the change.
+const STREAM_KINDS = {
+	Plan_Created: 'created',
+	Plan_Renamed: 'title',
+	Plan_TextChanged: 'text',
+	Plan_StateChanged: 'state',
+	Plan_PersonalityChanged: 'personality',
+	Thread_Opened: 'thread',
+	Thread_Replied: 'reply',
+	Thread_Resolved: 'resolved',
+	Thread_Applied: 'applied',
+	Thread_Moved: 'anchored',
+	Thread_Deleted: 'thread-deleted',
+	Thread_Committed: 'committed',
+};
+
 const ACTIVITY_LIMIT = 200;	// the entries an account's activity page lists
-const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
-const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
+const PARENT_REFUSED = MODEL.PARENT_REFUSED;
+const CONTEXT_KEPT = MODEL.CONTEXT_KEPT;
 const RUN_ID = /^[a-z0-9-]+$/;
 
 
@@ -99,9 +114,27 @@ function Operations( Context )
 	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
 	// The model (plan The Model's Objects; model/Model.js). The operations whose object is built are faces over it:
 	// each finds the object through a session and calls the member. It owns the model's events (plan The Model's
-	// Events), and is told here what the page's stream is told.
-	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Changed: changed } );
+	// Events).
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs } );
 	let model_events = model.Events;
+
+	// The page's stream is a listener of the model's events (plan The Model's Objects): for each event of an object
+	// that is built, the page is told that the plan changed, with the word of the change. An act that is two events
+	// tells the page twice. The operations whose object is not built yet still tell the page themselves (changed).
+	model_events.On( MODEL_EVENTS.EVERY, function ( handed, name )
+	{
+		let kind = STREAM_KINDS[ name ];
+		let values = ( handed && Array.isArray( handed.Values ) ) ? handed.Values : [];
+		if ( kind && events && values[ 0 ] && values[ 0 ].Id )
+		{
+			// A plan that was made is in its project's tree: the page is told that the project changed too.
+			if ( name === 'Plan_Created' && values[ 0 ].Project && values[ 0 ].Project.Id )
+			{
+				events.Send( { Project: values[ 0 ].Project.Id, Kind: 'project' } );
+			}
+			changed( values[ 0 ].Id, kind, name.startsWith( 'Thread_' ) && values[ 1 ] ? values[ 1 ].Id : null );
+		}
+	} );
 	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
 	let plugin_debug = Context.PluginDebug || null;	// plan Debugging Plugins, Step 2 (PluginDebug.js): a Sidecar's alone
 	let event_names = model.Names;		// every event an operation says it raises (its Events), each once, in the order defined
@@ -110,19 +143,21 @@ function Operations( Context )
 	let shared = model.Shared;
 	let now = shared.Now;
 	let text_of = shared.TextOf;
-	let is_document = shared.IsDocument;
 	let may_manage = shared.MayManage;
 	let visible_projects = shared.VisibleProjects;
-	let visible_plan_ids = shared.VisiblePlanIds;
 	let speakers = shared.Speakers;
 	let summarize = shared.Summarize;
-	let refind = shared.Refind;
-	let present_threads = model.Threads.Present;
 	let plugin_plan = shared.HandedPlan;
 	let plugin_project = shared.HandedProject;
 	let plugin_by = shared.By;
 	let handed_of = shared.HandedOf;
 	let tell = model.Tell;
+	let plugin_place = shared.HandedPlace;
+	let place_at = shared.PlaceAt;
+	let states = shared.States;
+	let project_states = shared.ProjectStates;
+	let is_context_item = shared.IsContextItem;
+	let project_queue = shared.ProjectQueue;
 	let list = [];
 	let by_name = {};
 
@@ -259,19 +294,6 @@ function Operations( Context )
 	// the procedure a plugin answers it with, and is handed the values that procedure is called with, last the one
 	// who did it.
 
-	// A place in a project's tree as a script reads it: the folder or the plan with the id Parent, or the project
-	// itself for its root. Kind is folder, plan or project; a plan's Name is its title where the place was read with it.
-	function plugin_place( project, parent, title )
-	{
-		let found = ( project && parent ) ? TREE.Find( project.Items, parent ) : null;
-		if ( !found )
-		{
-			return { Kind: 'project', Id: project ? project.Id : '', Name: project ? project.Name : '' };
-		}
-		return { Kind: ( found.Node.Kind === 'folder' ) ? 'folder' : 'plan', Id: found.Node.Id, Name: found.Node.Name || title || '' };
-	}
-
-
 	// A folder as a script reads it: Items is how many it holds itself.
 	function plugin_folder( node, project )
 	{
@@ -343,19 +365,6 @@ function Operations( Context )
 			}
 		}
 		return undefined;
-	}
-
-
-	// The place with the id Parent in a project's tree, read with its title when it is a plan.
-	async function place_at( project, parent )
-	{
-		let place = plugin_place( project, parent, '' );
-		if ( place.Kind === 'plan' )
-		{
-			let read = await store.ReadPlan( place.Id );
-			place.Name = read ? read.Plan.Title : '';
-		}
-		return place;
 	}
 
 
@@ -572,35 +581,11 @@ function Operations( Context )
 	//-----------------------------------------------------------------
 	// Views: what a plan looks like to the account asking.
 
-	// The settings' States: the default list for a new project (plan Run Shapes, Step 2: each project keeps its own).
-	function states()
-	{
-		return PARTICIPANTS.States( settings );
-	}
-
-
-	function project_states( project )
-	{
-		if ( project && Array.isArray( project.States ) && project.States.length )
-		{
-			return project.States;
-		}
-		return states();
-	}
-
-
 	// The ids of the plans a node holds: itself when it is one, and everything under it.
 	function plan_ids_of( node )
 	{
 		let ids = ( node.Kind === 'folder' ) ? [] : [ node.Id ];
 		return ids.concat( TREE.ItemIds( node.Items || [] ) );
-	}
-
-
-	// The Context folder or the Readme of a project.
-	function is_context_item( project, id )
-	{
-		return !!project && ( id === project.Context || id === project.ContextFolder );
 	}
 
 
@@ -911,6 +896,9 @@ function Operations( Context )
 	//-----------------------------------------------------------------
 	// Plans
 
+	// Plans (plan The Model's Objects, Step 2). The plan is an object of the model (model/Plan.js), and each operation
+	// here is a face over it, as the operations of a thread are.
+
 	define( {
 		Name: 'list_plans',
 		Method: 'GET',
@@ -919,24 +907,18 @@ function Operations( Context )
 		Parameters: {
 			State: { Type: 'string', Description: 'only the plans in this state' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let plans = await store.ListPlans();
-			let state = args.State;
-			let visible = await visible_plan_ids( participant );
+			let plans = await model.As( participant ).Plans();
 			let result = [];
 			for ( let plan of plans )
 			{
-				if ( state && plan.State !== state )
+				if ( args.State && plan.State !== args.State )
 				{
 					continue;
 				}
-				if ( visible && !visible.has( plan.Id ) )
-				{
-					continue;
-				}
-				let read = await store.ReadPlan( plan.Id );
-				result.push( await summarize( plan, read ? read.Threads : [], participant ) );
+				result.push( await model.Plans.View( plan ) );
 			}
 			return { Plans: result };
 		},
@@ -958,96 +940,15 @@ function Operations( Context )
 			State: { Type: 'string', Description: 'one of the project\'s states; an Owner\'s to give' },
 		},
 		Events: [ 'Plan_BeforeCreate', 'Plan_Created' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let title = text_of( body.Title ).trim();
-			if ( !title )
-			{
-				refuse( 400, 'Title is required' );
-			}
-			let kind = ( body.Kind === undefined ) ? 'plan' : body.Kind;
-			if ( kind !== 'plan' && kind !== 'document' )
-			{
-				refuse( 400, 'Kind must be plan or document' );
-			}
-			if ( kind === 'document' && body.State !== undefined && body.State !== null )
-			{
-				refuse( 400, 'a Document has no State' );
-			}
-			// Where it goes: a project (the first when not named) and a folder in it, or a plan for a Subplan (its root
-			// when not named). A document with no Parent goes in the project's Context folder.
-			let project_id = body.Project;
-			if ( project_id === undefined || project_id === null )
-			{
-				let first = ( await store.ListProjects() )[ 0 ];
-				project_id = first ? first.Id : null;
-			}
-			let parent = ( body.Parent === undefined ) ? null : body.Parent;
-			let result = sent( await create_plan( participant, { Title: title, Text: text_of( body.Text ), Kind: kind, State: body.State, Project: project_id, Parent: parent } ) );
-			return { Plan: await summarize( result.Plan, [], participant ), Project: result.Project };
+			let plans = await model.As( participant ).Plans();
+			let plan = await plans.Add( body.Title, { Text: body.Text, Kind: body.Kind, State: body.State, Project: body.Project, Parent: body.Parent } );
+			return { Plan: await model.Plans.View( plan ), Project: plan.Project.Id };
 		},
 	} );
-
-
-	// A new plan or document in a project, at Parent (a folder, or a plan for a Subplan), else at its root (a
-	// document: in its Context folder). Fields = { Title, Text, Kind, State, Project, Parent }; a plan's State is one
-	// of the project's, the first when not given. Returns { Plan, Project } or a refusal.
-	async function create_plan( participant, fields )
-	{
-		let target = await store.ReadProject( fields.Project );
-		if ( !target )
-		{
-			return refused( 404, 'no such project' );
-		}
-		let state = project_states( target )[ 0 ];
-		if ( fields.Kind === 'plan' && fields.State !== undefined )
-		{
-			let may = RULES.MaySetState( participant );
-			if ( !may.Ok )
-			{
-				return refused( 403, may.Reason );
-			}
-			let can = RULES.CanSetState( fields.State, project_states( target ) );
-			if ( !can.Ok )
-			{
-				return refused( 400, can.Reason );
-			}
-			state = fields.State;
-		}
-		let parent = fields.Parent;
-		if ( fields.Kind === 'document' && ( parent === null || parent === undefined ) )
-		{
-			parent = target.ContextFolder || null;
-		}
-		if ( !TREE.CanHold( target.Items, parent, fields.Kind, target.ContextFolder ) )
-		{
-			return refused( 400, PARENT_REFUSED );
-		}
-		let by = plugin_by( participant );
-		let stopped = await asked( 'Plan_BeforeCreate', target, [ plugin_project( target ), fields.Title, fields.Kind, await place_at( target, parent ), by ], participant );
-		if ( stopped )
-		{
-			return stopped;
-		}
-		let plan = await store.CreatePlan( { Project: target.Id, Title: fields.Title, Text: fields.Text, By: participant.Name, Service: participant.Service, Token: participant.Token, Kind: fields.Kind, State: state } );
-		let placed = await change_project( target.Id, null, function ( project )
-		{
-			let node = { Kind: fields.Kind, Id: plan.Id };
-			if ( !TREE.Insert( project.Items, parent, node, undefined, project.ContextFolder ) )
-			{
-				TREE.Insert( project.Items, ( fields.Kind === 'document' ) ? project.ContextFolder : null, node, undefined, project.ContextFolder );
-			}
-		} );
-		if ( placed.Refused )
-		{
-			console.error( 'projects: ' + plan.Id + ' was created but not placed: ' + placed.Refused.Error );
-		}
-		plan = await inherit_personality( target, parent, plan );
-		changed( plan.Id, 'created' );
-		tell( [ [ 'Plan_Created', target, [ plugin_plan( plan, [], target ), by ] ] ], participant );
-		return { Plan: plan, Project: target.Id };
-	}
 
 
 	define( {
@@ -1058,30 +959,11 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s or document\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Id );
-			let read = await store.ReadPlan( id );
-			if ( !read )
-			{
-				refuse( 404, 'no such plan' );
-			}
-			let holder = await store.ProjectOf( id );
-			let answer = {
-				Me: PARTICIPANTS.Public( participant ),
-				Participants: await speakers( id, read.Threads, participant ),
-				Project: holder ? { Id: holder.Id, Name: holder.Name } : null,
-				Context: !!( holder && holder.Context === id ),
-				Plan: await summarize( read.Plan, read.Threads, participant ),
-				Text: read.Text,
-				Threads: await present_threads( id, read.Threads, read.Text, participant ),
-			};
-			if ( !is_document( read.Plan ) )
-			{
-				answer.Personality = INTERACTION.FilledPersonality( read.Plan.Personality );
-				answer.PersonalityText = INTERACTION.PersonalityLines( read.Plan.Personality );
-			}
-			return answer;
+			let plan = await model.As( participant ).Plan( args.Id );
+			return Object.assign( { Me: PARTICIPANTS.Public( participant ) }, await model.Plans.Whole( plan ) );
 		},
 	} );
 
@@ -1092,24 +974,6 @@ function Operations( Context )
 	// plan in its content.json. A missing value is its default. The switches are changed by those who change the
 	// project's settings, the Personality by those who set the plan's State: the user in the Sidecar, the project's
 	// Owners on a Server.
-
-
-	// A Subplan starts with the Personality of the plan it is under; any other plan starts at the defaults.
-	async function inherit_personality( project, parent, plan )
-	{
-		let found = ( plan.Kind === 'plan' && parent ) ? TREE.Find( project.Items, parent ) : null;
-		if ( !found || found.Node.Kind !== 'plan' )
-		{
-			return plan;
-		}
-		let above = await store.ReadPlan( parent );
-		let personality = INTERACTION.CleanPersonality( above ? above.Plan.Personality : null ).Personality;
-		if ( !Object.keys( personality ).length )
-		{
-			return plan;
-		}
-		return await store.UpdatePlan( plan.Id, { Personality: personality } );
-	}
 
 
 	// The project the switches are asked of: the one named, or the one project of a server that has only one.
@@ -1418,47 +1282,13 @@ function Operations( Context )
 			Personality: { Type: 'object', Required: true, Description: 'Discretion, Pushback, or both' },
 		},
 		Events: [ 'Plan_BeforePersonalityChange', 'Plan_PersonalityChanged' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = object_of( args );
-			let id = string_of( body.Id );
-			let may = RULES.MaySetState( participant );
-			if ( !may.Ok )
-			{
-				refuse( 403, 'only an Owner sets a plan\'s Personality' );
-			}
-			if ( !body.Personality || typeof body.Personality !== 'object' || Array.isArray( body.Personality ) )
-			{
-				refuse( 400, 'Personality must be an object holding Discretion, Pushback, or both' );
-			}
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				if ( is_document( read.Plan ) )
-				{
-					refuse( 409, 'a Document has no Personality' );
-				}
-				let merged = INTERACTION.MergePersonality( read.Plan.Personality, body.Personality );
-				if ( merged.Problems.length )
-				{
-					refuse( 400, merged.Problems.join( '; ' ) );
-				}
-				let kept = Object.keys( merged.Personality ).length ? merged.Personality : undefined;
-				let project = await store.ProjectOf( id );
-				let by = plugin_by( participant );
-				sent( await asked( 'Plan_BeforePersonalityChange', project, [ plugin_plan( read.Plan, read.Threads, project ), INTERACTION.FilledPersonality( kept ), by ], participant ) );
-				let plan = await store.UpdatePlan( id, { Personality: kept } );
-				after.push( [ 'Plan_PersonalityChanged', project, [ plugin_plan( plan, read.Threads, project ), by ] ] );
-				return { Plan: await summarize( plan, read.Threads, participant ), Personality: INTERACTION.FilledPersonality( plan.Personality ), PersonalityText: INTERACTION.PersonalityLines( plan.Personality ) };
-			} );
-			changed( id, 'personality' );
-			tell( after, participant );
-			return result;
+			let plan = await model.As( participant ).Plan( body.Id );
+			let changed_plan = await plan.SetPersonality( body.Personality );
+			return Object.assign( { Plan: await model.Plans.View( changed_plan ) }, model.Plans.PersonalityView( changed_plan ) );
 		},
 	} );
 
@@ -1473,9 +1303,11 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			return await make_report( string_of( args.Id ), 'html' );
+			let plan = await model.As( participant ).Plan( args.Id );
+			return Answer( 200, await plan.Report( 'html' ), 'html' );
 		},
 	} );
 
@@ -1488,26 +1320,13 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the plan\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			return await make_report( string_of( args.Id ), 'markdown' );
+			let plan = await model.As( participant ).Plan( args.Id );
+			return Answer( 200, await plan.Report( 'markdown' ), 'text/markdown; charset=utf-8' );
 		},
 	} );
-
-
-	async function make_report( id, form )
-	{
-		let composed = await REPORT.Compose( store, settings, id );
-		if ( composed.Error )
-		{
-			refuse( composed.Status, composed.Error );
-		}
-		if ( form === 'markdown' )
-		{
-			return Answer( 200, REPORT.Markdown( composed.Report ), 'text/markdown; charset=utf-8' );
-		}
-		return Answer( 200, REPORT.Html( composed.Report ), 'html' );
-	}
 
 
 	define( {
@@ -1520,43 +1339,11 @@ function Operations( Context )
 			Title: { Type: 'string', Required: true },
 		},
 		Events: [ 'Plan_BeforeRename', 'Plan_Renamed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let title = text_of( args.Title ).trim();
-			if ( !title )
-			{
-				refuse( 400, 'Title is required' );
-			}
-			let id = string_of( args.Id );
-			let project = await store.ProjectOf( id );
-			if ( is_context_item( project, id ) )
-			{
-				refuse( 409, CONTEXT_KEPT );
-			}
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				let from = read.Plan.Title;
-				let by = plugin_by( participant );
-				if ( from !== title )
-				{
-					sent( await asked( 'Plan_BeforeRename', project, [ plugin_plan( read.Plan, read.Threads, project ), title, by ], participant ) );
-				}
-				let plan = await store.UpdatePlan( id, { Title: title } );
-				if ( from !== title )
-				{
-					after.push( [ 'Plan_Renamed', project, [ plugin_plan( plan, read.Threads, project ), from, by ] ] );
-				}
-				return summarize( plan, read.Threads, participant );
-			} );
-			changed( id, 'title' );
-			tell( after, participant );
-			return { Plan: result };
+			let plan = await model.As( participant ).Plan( args.Id );
+			return { Plan: await model.Plans.View( await plan.SetTitle( args.Title ) ) };
 		},
 	} );
 
@@ -1573,38 +1360,12 @@ function Operations( Context )
 			Revision: { Type: 'integer', Required: true, Description: 'the revision the text was made from' },
 		},
 		Events: [ 'Plan_BeforeTextChange', 'Plan_TextChanged' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			if ( typeof body.Text !== 'string' )
-			{
-				refuse( 400, 'Text is required' );
-			}
-			let id = string_of( args.Id );
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				if ( body.Revision !== read.Plan.Revision )
-				{
-					refuse( 409, 'the text changed since revision ' + body.Revision + '; reload and edit again', { Revision: read.Plan.Revision } );
-				}
-				let project = await store.ProjectOf( id );
-				let by = plugin_by( participant );
-				sent( await asked( 'Plan_BeforeTextChange', project, [ plugin_plan( read.Plan, read.Threads, project ), body.Text, by ], participant ) );
-				let plan = await store.WriteText( id, { Text: body.Text, By: participant.Name, Service: participant.Service, Token: participant.Token, Reason: 'edit' } );
-				refind( read.Threads, body.Text );
-				await store.WriteThreads( id, read.Threads );
-				after.push( [ 'Plan_TextChanged', project, [ plugin_plan( plan, read.Threads, project ), by ] ] );
-				return summarize( plan, read.Threads, participant );
-			} );
-			changed( id, 'text' );
-			tell( after, participant );
-			return { Plan: result };
+			let plan = await model.As( participant ).Plan( body.Id );
+			return { Plan: await model.Plans.View( await plan.SetText( body.Text, body.Revision ) ) };
 		},
 	} );
 
@@ -1742,49 +1503,11 @@ function Operations( Context )
 			State: { Type: 'string', Required: true },
 		},
 		Events: [ 'Plan_BeforeStateChange', 'Plan_StateChanged' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let wanted = args.State;
-			let id = string_of( args.Id );
-			let may = RULES.MaySetState( participant );
-			if ( !may.Ok )
-			{
-				refuse( 403, may.Reason );
-			}
-			let project = await store.ProjectOf( id );
-			let can = RULES.CanSetState( wanted, project_states( project ) );
-			if ( !can.Ok )
-			{
-				refuse( 400, can.Reason );
-			}
-			let after = [];
-			let result = await store.Queue( id, async function ()
-			{
-				let read = await store.ReadPlan( id );
-				if ( !read )
-				{
-					refuse( 404, 'no such plan' );
-				}
-				if ( is_document( read.Plan ) )
-				{
-					refuse( 409, 'a Document has no State' );
-				}
-				let from = read.Plan.State || '';
-				let by = plugin_by( participant );
-				if ( from !== wanted )
-				{
-					sent( await asked( 'Plan_BeforeStateChange', project, [ plugin_plan( read.Plan, read.Threads, project ), from, wanted, by ], participant ) );
-				}
-				let plan = await store.UpdatePlan( id, { State: wanted } );
-				if ( from !== wanted )
-				{
-					after.push( [ 'Plan_StateChanged', project, [ plugin_plan( plan, read.Threads, project ), from, wanted, by ] ] );
-				}
-				return summarize( plan, read.Threads, participant );
-			} );
-			changed( id, 'state' );
-			tell( after, participant );
-			return { Plan: result };
+			let plan = await model.As( participant ).Plan( args.Id );
+			return { Plan: await model.Plans.View( await plan.SetState( args.State ) ) };
 		},
 	} );
 
@@ -1793,34 +1516,12 @@ function Operations( Context )
 	// Projects: each holds a tree of folders and items (Tree.js). Writes to one project run through its queue;
 	// a write that names a Version is refused (409) when the project has moved on, as a stale revision is.
 
-	function project_queue( id )
-	{
-		return 'project:' + id;
-	}
-
-
-	// Change( project ) edits the project in place, or returns a refusal to leave it as it was.
+	// Change( project ) edits the project in place, or returns a refusal to leave it as it was. The change itself is
+	// the model's (model/Model.js); here the page is told of it, for the operations whose object is not built yet.
 	// Returns { Project } or { Refused: { Status, Error, Extra } }.
 	async function change_project( id, version, change )
 	{
-		let result = await store.Queue( project_queue( id ), async function ()
-		{
-			let project = await store.ReadProject( id );
-			if ( !project )
-			{
-				return refused( 404, 'no such project' );
-			}
-			if ( version !== null && version !== undefined && version !== project.Version )
-			{
-				return refused( 409, 'the project changed since version ' + version + '; reload and try again', { Version: project.Version } );
-			}
-			let outcome = await change( project );
-			if ( outcome && outcome.Refused )
-			{
-				return outcome;
-			}
-			return { Project: await store.WriteProject( project ) };
-		} );
+		let result = await shared.ChangeProject( id, version, change );
 		if ( !result.Refused )
 		{
 			events.Send( { Project: id, Kind: 'project' } );
@@ -2942,15 +2643,11 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Id );
-			let read = await store.ReadPlan( id );
-			if ( !read )
-			{
-				refuse( 404, 'no such plan' );
-			}
-			return { Revisions: await store.ListRevisions( id ) };
+			let plan = await model.As( participant ).Plan( args.Id );
+			return { Revisions: model.Plans.RevisionViews( await plan.Revisions() ) };
 		},
 	} );
 
@@ -2964,14 +2661,13 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true },
 			Revision: { Type: 'integer', Required: true, Description: 'the revision\'s number' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let revision = await store.ReadRevision( string_of( args.Id ), parseInt( args.Revision, 10 ) );
-			if ( !revision )
-			{
-				refuse( 404, 'no such revision' );
-			}
-			return { Revision: revision };
+			let plan = await model.As( participant ).Plan( args.Id );
+			let revisions = await plan.Revisions();
+			let revision = await revisions.Item( parseInt( args.Revision, 10 ) ).Read();
+			return { Revision: model.Plans.RevisionView( revision ) };
 		},
 	} );
 
@@ -3051,7 +2747,7 @@ function Operations( Context )
 			Resolve: { Type: 'boolean' },
 			Objection: { Type: 'boolean', Description: 'an objection to a resolved thread, where the plan\'s Pushback allows one' },
 		},
-		Events: [ 'Thread_BeforeReply', 'Thread_Replied', 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_WaitingOnPerson' ],
+		Events: [ 'Thread_BeforeReply', 'Thread_Replied', 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_Committed', 'Thread_WaitingOnPerson' ],
 		Checks: true,
 		Perform: async function ( participant, args )
 		{
@@ -3095,7 +2791,7 @@ function Operations( Context )
 			Thread: { Type: 'string', Required: true, Description: 'the thread\'s id' },
 			NoPreference: { Type: 'boolean', Description: 'take the recommendation in the last reply; the one resolve with no reply that answers an objection' },
 		},
-		Events: [ 'Thread_BeforeResolve', 'Thread_Resolved' ],
+		Events: [ 'Thread_BeforeResolve', 'Thread_Resolved', 'Thread_Committed' ],
 		Checks: true,
 		Perform: async function ( participant, args )
 		{

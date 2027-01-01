@@ -92,20 +92,30 @@ TEST( 'an after is not waited for, and Settled says when the listeners are done'
 } );
 
 
-TEST( 'the events are told one after another, in the order they were raised: a slow listener of the first holds the second', async function ()
+TEST( 'a listener is told its events one after another, in the order they were raised, and holds no other listener', async function ()
 {
 	let events = MODEL_EVENTS.Events();
 	let held = gate();
-	let heard = [];
-	events.On( 'Thread_Opened', async function () { heard.push( 'opened begins' ); await held.Waiting; heard.push( 'opened ends' ); } );
-	events.On( 'Thread_Resolved', function () { heard.push( 'resolved' ); } );
+	let slow = [];
+	let quick = [];
+	events.On( MODEL_EVENTS.EVERY, async function ( handed, name )
+	{
+		slow.push( name + ' begins' );
+		if ( name === 'Thread_Opened' )
+		{
+			await held.Waiting;
+		}
+		slow.push( name + ' ends' );
+	} );
+	events.On( MODEL_EVENTS.EVERY, function ( handed, name ) { quick.push( name ); } );
 	events.Tell( 'Thread_Opened', {} );
 	events.Tell( 'Thread_Resolved', {} );
 	await new Promise( function ( resolve ) { setImmediate( resolve ); } );
-	ASSERT.deepEqual( heard, [ 'opened begins' ] );
+	ASSERT.deepEqual( slow, [ 'Thread_Opened begins' ], 'the slow listener\'s second event waits for its first' );
+	ASSERT.deepEqual( quick, [ 'Thread_Opened', 'Thread_Resolved' ], 'the other listener has heard both, in order' );
 	held.Open();
 	await events.Settled();
-	ASSERT.deepEqual( heard, [ 'opened begins', 'opened ends', 'resolved' ] );
+	ASSERT.deepEqual( slow, [ 'Thread_Opened begins', 'Thread_Opened ends', 'Thread_Resolved begins', 'Thread_Resolved ends' ] );
 } );
 
 

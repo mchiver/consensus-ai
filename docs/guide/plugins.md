@@ -98,6 +98,7 @@ A document is a plan of another kind, so its events are the plan's.
 | `Thread_BeforeMove(Plan, Thread, Passage, By)` | `Thread_Moved(Plan, Thread, By)` |
 | `Thread_BeforeDelete(Plan, Thread, By)` | `Thread_Deleted(Plan, Thread, By)` |
 |  | `Thread_WaitingOnPerson(Plan, Thread, Person)` |
+|  | `Thread_Committed(Plan, Thread)` |
 
 - A thread that is posted already resolved asks `Thread_BeforeOpen`, then `Thread_BeforeResolve`.
 - An apply that changes the text is two things: it asks `Thread_BeforeApply`, then `Plan_BeforeTextChange`, and a refusal of either refuses the apply.

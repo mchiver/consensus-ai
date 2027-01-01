@@ -5,14 +5,15 @@
 // above it: no HTTP, no page, no script. It owns the model's events (Events.js). An application reaches the objects
 // through a session, which acts as one participant.
 //
-//   Model( { Store, Settings, Users?, Git?, Runs?, Changed? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Shared }
-//     Changed( PlanId, Kind, ThreadId? )   the application is told that something of a plan changed (the page's stream)
+//   Model( { Store, Settings, Users?, Git?, Runs? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Shared }
 //
 //   As( Participant ) -> a session, frozen:
 //     Participant                  the one it acts as, as the application made it (Participants.js)
-//     May( Action, Project )       async: whether the participant may do an action of Roles.js in that project
-//                                  (a project as the store reads it, or nothing where there is none); refuses when not
+//     May( Action, Project, Missing? )   async: whether the participant may do an action of Roles.js in that
+//                                  project (a project as the store reads it, or nothing where there is none); refuses
+//                                  when not. Missing is the sentence when there is no project
 //     Plan( Id )                   async: a Plan (Plan.js); refuses when there is none, or the participant may not read it
+//     Plans()                      async: every plan and document the participant may see, a collection (Plan.js)
 //     Waiting()                    async: the threads that wait on the participant, a collection (Thread.js)
 //
 //   Check( Account, Action, Find, Missing? )   async: who may, by role (plan User Management, Step 3), in the one place
@@ -26,6 +27,7 @@
 //                                  ({ Sentence, Plugin? }), or null
 //   Tell( After, Participant )     the after events, in order, each [ Name, Project, Values ]; nothing waits
 //   Threads, Plans                 what the faces need of each object: View and the rest (Thread.js, Plan.js)
+//   CONTEXT_KEPT, PARENT_REFUSED   two sentences of refusal that more than one object says
 //   Shared                         what the operations that are not moved yet still use of the model, until their step
 
 const RULES = require( '../Rules.js' );
@@ -38,6 +40,10 @@ const MODEL_EVENTS = require( './Events.js' );
 const REFUSAL = require( './Refusal.js' );
 const THREAD = require( './Thread.js' );
 const PLAN = require( './Plan.js' );
+const PROJECT = require( './Project.js' );
+
+const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
+const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
 
 const refuse = REFUSAL.Refuse;
 
@@ -48,7 +54,6 @@ function Model( Context )
 	let store = context.Store;
 	let settings = context.Settings;
 	let users = context.Users || null;
-	let changed_port = ( typeof context.Changed === 'function' ) ? context.Changed : null;
 	let model_events = MODEL_EVENTS.Events();
 	let event_names = [];
 
@@ -75,12 +80,84 @@ function Model( Context )
 	}
 
 
-	function changed( plan_id, kind, thread_id )
+	// The settings' States: the default list for a new project (plan Run Shapes, Step 2: each project keeps its own).
+	function states()
 	{
-		if ( changed_port )
+		return PARTICIPANTS.States( settings );
+	}
+
+
+	function project_states( project )
+	{
+		if ( project && Array.isArray( project.States ) && project.States.length )
 		{
-			changed_port( plan_id, kind, thread_id );
+			return project.States;
 		}
+		return states();
+	}
+
+
+	// The Context folder or the Readme of a project.
+	function is_context_item( project, id )
+	{
+		return !!project && ( id === project.Context || id === project.ContextFolder );
+	}
+
+
+	//-----------------------------------------------------------------
+	// Projects: each holds a tree of folders and items (Tree.js). Writes to one project run through its queue;
+	// a write that names a Version is refused (409) when the project has moved on, as a stale revision is.
+
+	function project_queue( id )
+	{
+		return 'project:' + id;
+	}
+
+
+	// Change( project ) edits the project in place, or returns a refusal ({ Refused: { Status, Error, Extra } }) to
+	// leave it as it was. Returns { Project } or such a refusal, as a value.
+	async function change_project( id, version, change )
+	{
+		return await store.Queue( project_queue( id ), async function ()
+		{
+			let project = await store.ReadProject( id );
+			if ( !project )
+			{
+				return { Refused: { Status: 404, Error: 'no such project' } };
+			}
+			if ( version !== null && version !== undefined && version !== project.Version )
+			{
+				return { Refused: { Status: 409, Error: 'the project changed since version ' + version + '; reload and try again', Extra: { Version: project.Version } } };
+			}
+			let outcome = await change( project );
+			if ( outcome && outcome.Refused )
+			{
+				return outcome;
+			}
+			return { Project: await store.WriteProject( project ) };
+		} );
+	}
+
+
+	// Which project a plan is in, for the plans of every project at once: answers a function of a plan's id.
+	async function projects_by_plan()
+	{
+		let by_plan = {};
+		for ( let project of await store.ListProjects() )
+		{
+			for ( let id of TREE.ItemIds( project.Items || [] ).concat( TREE.ItemIds( project.Archive || [] ) ) )
+			{
+				by_plan[ id ] = project;
+			}
+			if ( project.Context )
+			{
+				by_plan[ project.Context ] = project;
+			}
+		}
+		return function ( plan_id )
+		{
+			return by_plan[ plan_id ] || null;
+		};
 	}
 
 
@@ -303,6 +380,32 @@ function Model( Context )
 	}
 
 
+	// A place in a project's tree: the folder or the plan with the id Parent, or the project itself for its root.
+	// Kind is folder, plan or project; a plan's Name is its title where the place was read with it.
+	function handed_place( project, parent, title )
+	{
+		let found = ( project && parent ) ? TREE.Find( project.Items, parent ) : null;
+		if ( !found )
+		{
+			return { Kind: 'project', Id: project ? project.Id : '', Name: project ? project.Name : '' };
+		}
+		return { Kind: ( found.Node.Kind === 'folder' ) ? 'folder' : 'plan', Id: found.Node.Id, Name: found.Node.Name || title || '' };
+	}
+
+
+	// The place with the id Parent in a project's tree, read with its title when it is a plan.
+	async function place_at( project, parent )
+	{
+		let place = handed_place( project, parent, '' );
+		if ( place.Kind === 'plan' )
+		{
+			let read = await store.ReadPlan( place.Id );
+			place.Name = read ? read.Plan.Title : '';
+		}
+		return place;
+	}
+
+
 	function handed_reply( reply )
 	{
 		return { Id: reply.Id || '', By: RULES.SpeakerOf( reply ) || '', At: reply.At || '', Text: text_of( reply.Text ), Objection: reply.Objection === true };
@@ -407,6 +510,16 @@ function Model( Context )
 
 	let core = {
 		Store: store,
+		Settings: settings,
+		CONTEXT_KEPT: CONTEXT_KEPT,
+		PARENT_REFUSED: PARENT_REFUSED,
+		ProjectStates: project_states,
+		IsContextItem: is_context_item,
+		ChangeProject: change_project,
+		ProjectsByPlan: projects_by_plan,
+		HandedProject: handed_project,
+		PlaceAt: place_at,
+		Projects: null,
 		Git: context.Git || null,
 		Runs: context.Runs || null,
 		Now: now,
@@ -425,10 +538,10 @@ function Model( Context )
 		WaitingEvents: waiting_events,
 		Ask: ask_or_refuse,
 		Tell: Tell,
-		Changed: changed,
 		Threads: null,
 		Plans: null,
 	};
+	core.Projects = PROJECT.Projects( core );
 	core.Plans = PLAN.Plans( core );
 	core.Threads = THREAD.Threads( core );
 
@@ -440,9 +553,9 @@ function Model( Context )
 	{
 		let session = {
 			Participant: Participant,
-			May: async function ( Action, Project )
+			May: async function ( Action, Project, Missing )
 			{
-				return await Check( Participant, Action, async function () { return Project || null; } );
+				return await Check( Participant, Action, async function () { return Project || null; }, Missing );
 			},
 			Plan: async function ( Id )
 			{
@@ -455,6 +568,10 @@ function Model( Context )
 					refuse( 404, 'no such plan' );
 				}
 				return core.Plans.Make( session, read.Plan, read.Threads, read.Text, project );
+			},
+			Plans: async function ()
+			{
+				return await core.Plans.List( session );
 			},
 			Waiting: async function ()
 			{
@@ -488,6 +605,13 @@ function Model( Context )
 			HandedPlan: handed_plan,
 			HandedProject: handed_project,
 			HandedThread: handed_thread,
+			HandedPlace: handed_place,
+			PlaceAt: place_at,
+			States: states,
+			ProjectStates: project_states,
+			IsContextItem: is_context_item,
+			ProjectQueue: project_queue,
+			ChangeProject: change_project,
 			By: by_of,
 			HandedOf: handed_of,
 		},
@@ -497,4 +621,6 @@ function Model( Context )
 
 module.exports = {
 	Model: Model,
+	CONTEXT_KEPT: CONTEXT_KEPT,
+	PARENT_REFUSED: PARENT_REFUSED,
 };
