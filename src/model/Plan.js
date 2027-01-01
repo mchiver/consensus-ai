@@ -3,13 +3,16 @@
 // Plan - a plan or a document, and its revisions, as objects of the model (plan The Model's Objects, Step 2). What
 // a plan is and does is here: who may, what is checked, the events raised, the write and what is answered. The
 // operations list_plans, create_plan, read_plan, rename_plan, write_text, set_state, write_personality,
-// list_revisions, read_revision, report and report_markdown are faces over it. Its place in the tree (its parent,
-// its Subplans, archive, trash, move and copy) comes with the Folder's step, and its runs with the Run's.
+// list_revisions, read_revision, report and report_markdown are faces over it. What it does in its project's tree
+// (moved, copied, exported, archived, restored, sent to the trash) is in Items.js. Its runs come with the Run's step.
 //
-//   Plans( Core ) -> { Make, Held, List, View, Whole, PersonalityView, RevisionView, RevisionViews }
+//   Plans( Core ) -> { Make, Held, IsPlan, List, Inside, View, Whole, PersonalityView, RevisionView, RevisionViews }
 //     Make( Session, Plan, Threads, Text, Project, Did? ) -> the Plan object, from what the store read
 //     Held( Plan )            what the object was made from: { Plan, Threads, Text, Project, Session }
+//     IsPlan( Value )         whether a value is a Plan of the model
 //     List( Session )         async: every plan and document the session's participant may see, a collection
+//     Inside( Session, Project, Id )   async: the plans and documents a folder or a plan holds itself, a collection
+//                             whose Add makes the new one there
 //     View( Plan )            async: what the API answers for a plan: its record with its Tally and StateLine
 //     Whole( Plan )           async: what the API answers for a plan read whole: its speakers, its project, whether
 //                             it is the project's Readme, its View, its text, its threads, and a plan's Personality
@@ -30,6 +33,11 @@
 //     Did                     what the act that answered this object did, in words (created, renamed, text, state,
 //                             personality); empty for a plan that was only read, or where the act changed nothing
 //     Threads()               async: its threads, a collection (Thread.js)
+//     Parent()                async: the Folder or the Plan it sits in, or the Project at its root
+//     Subplans()              async: the plans it holds itself, a collection whose Add makes a Subplan
+//     MoveTo( Place, Before? ), CopyTo( Place ), Export()   async: as Items.js says
+//     Archive(), Restore()    async: out of the tree into the project's archive, with its Subplans, and back
+//     Trash()                 async: to the trash, its Subplans with it; never the Readme
 //     Revisions()             async: its revisions, a collection by number, oldest first; each has Number, By, At,
 //                             Why, Thread, and Read(), async, which answers the revision with its Text
 //     SetTitle( Title )       async: renames it; never the Readme
@@ -90,6 +98,38 @@ function Plans( Core )
 			{
 				return await Core.Threads.Of( Session, object );
 			},
+			Parent: async function ()
+			{
+				return await Core.Items.ParentOf( Session, Project || null, plan_id );
+			},
+			Subplans: async function ()
+			{
+				return await Inside( Session, Project || null, plan_id );
+			},
+			MoveTo: async function ( Place, Before )
+			{
+				return await Core.Items.Move( Session, plan_id, Place, Before );
+			},
+			CopyTo: async function ( Place )
+			{
+				return await Core.Items.Copy( Session, plan_id, Place );
+			},
+			Export: async function ()
+			{
+				return await Core.Items.Export( Session, plan_id );
+			},
+			Archive: async function ()
+			{
+				return await Core.Items.Archive( Session, plan_id );
+			},
+			Restore: async function ()
+			{
+				return await Core.Items.Restore( Session, plan_id );
+			},
+			Trash: async function ()
+			{
+				return await Core.Items.Trash( Session, plan_id );
+			},
 			Revisions: async function ()
 			{
 				return await revisions( Session, plan_id );
@@ -124,6 +164,12 @@ function Plans( Core )
 	}
 
 
+	function IsPlan( Value )
+	{
+		return !!Value && HELD.has( Value );
+	}
+
+
 	function Held( Plan )
 	{
 		let held = HELD.get( Plan );
@@ -151,11 +197,20 @@ function Plans( Core )
 			let read = await store.ReadPlan( listed.Id );
 			items.push( Make( Session, listed, read ? read.Threads : [], read ? read.Text : '', project_of( listed.Id ) ) );
 		}
-		return collection_of( Session, items );
+		return collection_of( Session, items, {} );
 	}
 
 
-	function collection_of( session, items )
+	// The plans and documents a folder or a plan holds itself. A new one made through it goes there.
+	async function Inside( Session, Project, Id )
+	{
+		let items = Project ? await Core.Items.Under( Session, Project, Id, [ 'plan', 'document' ] ) : [];
+		return collection_of( Session, items, { Project: Project ? Project.Id : undefined, Parent: Id } );
+	}
+
+
+	// Place: where a plan made through the collection goes, over what Add is handed.
+	function collection_of( session, items, place )
 	{
 		return COLLECTION.Collection( items, {
 			Keys: [ 'Id', 'Title' ],
@@ -163,7 +218,7 @@ function Plans( Core )
 			Members: {
 				Add: async function ( Title, Options )
 				{
-					return await add( session, Title, Options );
+					return await add( session, Title, Object.assign( {}, Options || {}, place ) );
 				},
 			},
 		} );
@@ -360,7 +415,7 @@ function Plans( Core )
 		}
 		plan = await inherit_personality( target, parent, plan );
 		Core.Tell( [ [ 'Plan_Created', target, [ Core.HandedPlan( plan, [], target ), by ] ] ], participant );
-		return Make( session, plan, [], Core.TextOf( options.Text ), target, [ 'created' ] );
+		return Make( session, plan, [], Core.TextOf( options.Text ), placed.Refused ? target : placed.Project, [ 'created' ] );
 	}
 
 
@@ -578,7 +633,9 @@ function Plans( Core )
 	return {
 		Make: Make,
 		Held: Held,
+		IsPlan: IsPlan,
 		List: List,
+		Inside: Inside,
 		View: View,
 		Whole: Whole,
 		PersonalityView: PersonalityView,

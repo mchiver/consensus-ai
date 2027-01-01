@@ -4,6 +4,18 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2026-12-31: The Model's Objects, Step 3 accepted: the Folder and the tree
+
+- **What and where:** the owner resolved the build log and its four departures; each is applied to the plan's text (an event may carry what else changed with it; the Folder's and the session's further members; the two faces that call the tree; the Project's folders and export). The Readme is updated: 56 test files, 416 tests, `src/Operations.js` at 3,360 lines, four objects remain.
+- **How it was checked:** the plan's threads read back applied and none detached.
+- **Model:** Claude Fable 5.2
+
+## 2026-12-31: The Model's Objects, Step 3 built: the Folder and the tree (awaiting acceptance)
+
+- **What and where:** the Folder is an object of the model (`src/model/Folder.js`); what a folder and a plan do in the tree is in `src/model/Items.js` (found, moved, copied, exported, a plan archived, restored, trashed); the trash is `src/model/Trash.js`. create_folder, rename_folder, delete_folder, move_item, copy_item, archive_item, restore_item, delete_plan, list_trash, empty_trash, export_item and export_project are faces. An after event may carry what else changed with it, which the page's stream reads. `src/Operations.js` is 3,360 lines.
+- **How it was checked:** `test/ModelFolder.test.js` (9 new); all non-browser files 339 of 339 with no existing test changed; the 78 definitions compared with the last commit; a mutation of the role check; Ui 49 of 49; plugin pages 9 of 9. One ModelPlan test failed once under load and did not fail again.
+- **Model:** Claude Fable 5.2
+
 ## 2026-12-31: The Model's Objects, Step 2 accepted: the Plan
 
 - **What and where:** the build log and its three departures were resolved by the owner and applied to the plan's text (revision 13); the Readme says the Plan is built (55 test files, 407 tests, `src/Operations.js` 3,823 lines); the step is committed.

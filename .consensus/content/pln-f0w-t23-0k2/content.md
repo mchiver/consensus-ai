@@ -23,7 +23,7 @@ The Model's Events is built. `src/model/Events.js` is the first file of the mode
 
 **Objects all the way.** Every object has one structure, and a member answers objects, never loose values.
 
-- **Its members are the ones Consensus Object Model gives it,** under those names: a Thread has `Id`, `Status`, `By`, `Text`, `Passage`, `Replies`, and `Reply`, `Resolve`, `Apply`, `Delete`. A Thread has three more: `Did`, the words for what the act that answered it did; `Reopened`; and on its collection `Where( Status )`, the threads of a status. A Plan has `Did` as a Thread has; a revision's text is read with `Read()`; and until the Project's and the Folder's steps a new plan or document is made by `Add( Title, Options )` on the session's plans.
+- **Its members are the ones Consensus Object Model gives it,** under those names: a Thread has `Id`, `Status`, `By`, `Text`, `Passage`, `Replies`, and `Reply`, `Resolve`, `Apply`, `Delete`. A Thread has three more: `Did`, the words for what the act that answered it did; `Reopened`; and on its collection `Where( Status )`, the threads of a status. A Plan has `Did` as a Thread has; a revision's text is read with `Read()`; and until the Project's and the Folder's steps a new plan or document is made by `Add( Title, Options )` on the session's plans. A Folder has `Kind`, `Count` and `Did`, and its `Parent()` and `Items()` are asked for and waited for, as a Plan's `Parent()` is. The session finds a project, an item and the trash of every project, and names a place by its ids for `MoveTo` and `CopyTo`.
 - **A property is read.** It holds what was so when the object was read.
 - **An act is a method, and it is waited for.** It answers the object as it is after the act: `Thread.Reply( Text )` answers the Thread. Setting a property cannot be waited for in JavaScript, so what a script writes as `plan.State = "Finished"` is the method `SetState` here, and the BASIC host joins the two.
 - **A collection is asked for and waited for,** and then answers to `Count`, `Item( Key )`, `Exists( Key )` and each in turn, as Consensus Object Model says of collections.
@@ -45,7 +45,7 @@ The Model's Events is built. `src/model/Events.js` is the first file of the mode
 
 **A member does a whole act:** it checks who asks, checks what was handed, raises the before, writes, raises the after, and answers the object. The whole acts are those of Consensus Object Model, Two shapes of the same model.
 
-**An operation becomes a face.** It keeps its Name, its route, its Description and its Parameters, and its body finds the object and calls the member. What it answers does not change by a letter, save which of two refusals is answered when a request is wrong in two ways at once: what is not there is said first.
+**An operation becomes a face.** It keeps its Name, its route, its Description and its Parameters, and its body finds the object and calls the member. Two faces, archive_item and restore_item, are asked of any item and call the tree itself (`Items.js`, what a Folder and a Plan share), which refuses what is not a plan. What it answers does not change by a letter, save which of two refusals is answered when a request is wrong in two ways at once: what is not there is said first.
 
 ## The steps
 
@@ -55,13 +55,13 @@ One object a step, in the order of the table, Thread first: it is the most used,
 2. The operations of that object turned into faces over it.
 3. The tests Consensus has, run whole, unchanged.
 
-The page's stream is a listener of the model's events. Each listener is told in a line of its own, so none waits behind another. The page is told once for each event: a reply that also resolves tells it of the reply and of the resolve, and a reply that reopens a thread is told as a reply. The commit of a resolved build log is one more event, `Thread_Committed(Plan, Thread)`, an after with no before.
+The page's stream is a listener of the model's events. Each listener is told in a line of its own, so none waits behind another. The page is told once for each event: a reply that also resolves tells it of the reply and of the resolve, and a reply that reopens a thread is told as a reply. An after event may carry, beside its values, what else changed with it (the Subplans that went with a plan, the project an item left), for a listener that shows what changed; a plugin is handed the values alone. The commit of a resolved build log is one more event, `Thread_Committed(Plan, Thread)`, an after with no before.
 
 **Step 1, the Thread,** as it will be built:
 
 - `src/model/Model.js` and `src/model/Thread.js`, with three small files they need: `Collection.js` (what every collection answers to), `Refusal.js` (what a member throws), and `Plan.js`, which holds of the Plan only what a thread needs until the Plan's own step.
 - Its members: Open, Reply, Resolve, Apply, MoveTo (a passage), Delete, and the two that read, the threads of a plan and the threads that wait on someone.
-- What the thread's operations share moves with them. What other operations still need is moved once into the model and used from both sides until their own step. For the Plan's step that is `Project.js`, which holds of the Project only its `Id` and `Name` until the Project's own step, and in `Model.js` what making a plan needs of the tree and the project.
+- What the thread's operations share moves with them. What other operations still need is moved once into the model and used from both sides until their own step. For the Plan's step that is `Project.js`, which holds of the Project only its `Id` and `Name`, and in `Model.js` what making a plan needs of the tree and the project. The Folder's step adds the project's folders and its export, and the session finds a project by its id; the rest of the Project comes with its own step.
 - The eight operations become faces: thread, reply, resolve, apply, reanchor, delete_thread, list_threads, waiting.
 
 ## How it is tested

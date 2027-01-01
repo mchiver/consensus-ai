@@ -14,6 +14,10 @@
 //                                  when not. Missing is the sentence when there is no project
 //     Plan( Id )                   async: a Plan (Plan.js); refuses when there is none, or the participant may not read it
 //     Plans()                      async: every plan and document the participant may see, a collection (Plan.js)
+//     Project( Id )                async: a Project (Project.js); refuses as Plan does
+//     Item( Id )                   async: the Folder or the Plan with that id, in whichever project holds it (Items.js)
+//     Place( Project, Parent? )    a place in a tree by its ids, for MoveTo and CopyTo (Items.js)
+//     Trash()                      async: the trashed items of every project, a collection (Trash.js)
 //     Waiting()                    async: the threads that wait on the participant, a collection (Thread.js)
 //
 //   Check( Account, Action, Find, Missing? )   async: who may, by role (plan User Management, Step 3), in the one place
@@ -26,7 +30,7 @@
 //   Ask( Name, Project, Values, Participant )   async: the before event; answers the listener's refusal
 //                                  ({ Sentence, Plugin? }), or null
 //   Tell( After, Participant )     the after events, in order, each [ Name, Project, Values ]; nothing waits
-//   Threads, Plans                 what the faces need of each object: View and the rest (Thread.js, Plan.js)
+//   Threads, Plans, Folders, Items, Projects, Trash   what the faces need of each object: View and the rest
 //   CONTEXT_KEPT, PARENT_REFUSED   two sentences of refusal that more than one object says
 //   Shared                         what the operations that are not moved yet still use of the model, until their step
 
@@ -41,6 +45,9 @@ const REFUSAL = require( './Refusal.js' );
 const THREAD = require( './Thread.js' );
 const PLAN = require( './Plan.js' );
 const PROJECT = require( './Project.js' );
+const FOLDER = require( './Folder.js' );
+const ITEMS = require( './Items.js' );
+const TRASH = require( './Trash.js' );
 
 const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
 const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
@@ -136,6 +143,18 @@ function Model( Context )
 			}
 			return { Project: await store.WriteProject( project ) };
 		} );
+	}
+
+
+	// The same for a member of the model: a refusal is thrown, and the project as it was written is answered.
+	async function changed_project( id, version, change )
+	{
+		let result = await change_project( id, version, change );
+		if ( result.Refused )
+		{
+			refuse( result.Refused.Status, result.Refused.Error, result.Refused.Extra );
+		}
+		return result.Project;
 	}
 
 
@@ -380,6 +399,13 @@ function Model( Context )
 	}
 
 
+	// A folder as an event is handed it: Items is how many it holds itself.
+	function handed_folder( node, project )
+	{
+		return { Id: node.Id || '', Name: node.Name || '', Items: Array.isArray( node.Items ) ? node.Items.length : 0, Project: handed_project( project ) };
+	}
+
+
 	// A place in a project's tree: the folder or the plan with the id Parent, or the project itself for its root.
 	// Kind is folder, plan or project; a plan's Name is its title where the place was read with it.
 	function handed_place( project, parent, title )
@@ -452,7 +478,7 @@ function Model( Context )
 	// listener's procedure is called with, and who set it going.
 	function handed_of( project, values, participant )
 	{
-		return { Project: project, Values: values, Cause: cause_of( participant ) };
+		return { Project: project, Values: values, Cause: cause_of( participant ), With: null };
 	}
 
 
@@ -494,13 +520,17 @@ function Model( Context )
 	}
 
 
-	// After an act: its after events are told, in the order given. Nothing waits for the listeners.
+	// After an act: its after events are told, in the order given. Nothing waits for the listeners. An event is
+	// [ Name, Project, Values ], and may have a fourth: what else changed with it ({ Plans: ids, Projects: ids }),
+	// handed as With beside the values, for a listener that shows what changed.
 	function Tell( After, Participant )
 	{
 		for ( let event of After )
 		{
 			known_event( event[ 0 ] );
-			model_events.Tell( event[ 0 ], handed_of( event[ 1 ], event[ 2 ], Participant ) );
+			let handed = handed_of( event[ 1 ], event[ 2 ], Participant );
+			handed.With = event[ 3 ] || null;
+			model_events.Tell( event[ 0 ], handed );
 		}
 	}
 
@@ -516,6 +546,12 @@ function Model( Context )
 		ProjectStates: project_states,
 		IsContextItem: is_context_item,
 		ChangeProject: change_project,
+		ChangedProject: changed_project,
+		HandedFolder: handed_folder,
+		HandedPlace: handed_place,
+		Folders: null,
+		Items: null,
+		Trash: null,
 		ProjectsByPlan: projects_by_plan,
 		HandedProject: handed_project,
 		PlaceAt: place_at,
@@ -543,6 +579,9 @@ function Model( Context )
 	};
 	core.Projects = PROJECT.Projects( core );
 	core.Plans = PLAN.Plans( core );
+	core.Folders = FOLDER.Folders( core );
+	core.Items = ITEMS.Items( core );
+	core.Trash = TRASH.Trash( core );
 	core.Threads = THREAD.Threads( core );
 
 
@@ -573,6 +612,22 @@ function Model( Context )
 			{
 				return await core.Plans.List( session );
 			},
+			Project: async function ( Id )
+			{
+				return await core.Projects.Find( session, Id );
+			},
+			Item: async function ( Id )
+			{
+				return await core.Items.Find( session, Id );
+			},
+			Place: function ( Project, Parent )
+			{
+				return core.Items.Place( Project, Parent );
+			},
+			Trash: async function ()
+			{
+				return await core.Trash.Of( session );
+			},
 			Waiting: async function ()
 			{
 				return await core.Threads.Waiting( session );
@@ -591,6 +646,10 @@ function Model( Context )
 		Tell: Tell,
 		Threads: core.Threads,
 		Plans: core.Plans,
+		Folders: core.Folders,
+		Items: core.Items,
+		Projects: core.Projects,
+		Trash: core.Trash,
 		Shared: {
 			Now: now,
 			TextOf: text_of,
@@ -606,6 +665,7 @@ function Model( Context )
 			HandedProject: handed_project,
 			HandedThread: handed_thread,
 			HandedPlace: handed_place,
+			HandedFolder: handed_folder,
 			PlaceAt: place_at,
 			States: states,
 			ProjectStates: project_states,

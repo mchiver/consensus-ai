@@ -28,6 +28,10 @@ const EVENTS = [
 	'Thread_WaitingOnPerson', 'Thread_Committed', 'Plan_BeforeTextChange', 'Plan_TextChanged',
 	'Plan_BeforeCreate', 'Plan_Created', 'Plan_BeforeRename', 'Plan_Renamed', 'Plan_BeforeStateChange', 'Plan_StateChanged',
 	'Plan_BeforePersonalityChange', 'Plan_PersonalityChanged',
+	'Plan_BeforeMove', 'Plan_Moved', 'Plan_BeforeCopy', 'Plan_Copied', 'Plan_BeforeArchive', 'Plan_Archived',
+	'Plan_BeforeRestore', 'Plan_Restored', 'Plan_BeforeTrash', 'Plan_Trashed',
+	'Folder_BeforeCreate', 'Folder_Created', 'Folder_BeforeRename', 'Folder_Renamed', 'Folder_BeforeDelete', 'Folder_Deleted',
+	'Folder_BeforeMove', 'Folder_Moved', 'Folder_BeforeCopy', 'Folder_Copied', 'Trash_BeforeEmpty', 'Trash_Emptied',
 ];
 
 

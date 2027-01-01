@@ -437,5 +437,166 @@
 				"Text": "**Departure: a first piece of the Project, and of the tree, before their steps**\n\n**The plan says:** what other operations still need is moved once into the model and used from both sides until their own step. It names `Plan.js` as held small for the Thread; it names nothing for the Plan's step.\n\n**What was built:**\n\n- `src/model/Project.js`, 55 lines: a Project with `Id` and `Name` only, so that `Plan.Project` answers an object and not a loose record.\n- Into `src/model/Model.js`: changing a project in its queue, a place in the tree as an event is handed it, a project's states, and whether an item is the Readme or its folder. Making a plan needs all four. `Operations.js` uses the same ones.\n\n**Why:** a plan cannot be made without placing it in its project's tree, and objects all the way means `Plan.Project` is an object.\n\n**The passage should read:** What other operations still need is moved once into the model and used from both sides until their own step. For the Plan's step that is `Project.js`, which holds of the Project only its `Id` and `Name` until the Project's own step, and in `Model.js` what making a plan needs of the tree and the project."
 			}
 		]
+	},
+	{
+		"Id": "thr-ww9-lle-hiq",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T03:01:08.107Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T03:02:01.151Z",
+			"Revision": 17,
+			"RevisionId": "rev-6fj-j1a-hq1",
+			"Outcome": "Step 3 accepted: the Folder is an object of the model, the tree and the trash are in the model, and twelve more operations are faces. Four steps remain; the plan stays Working."
+		},
+		"Created": "2027-01-01T01:45:45.386Z",
+		"Replies": [
+			{
+				"Id": "rep-fdu-b42-jvx",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T01:45:45.386Z",
+				"Text": "**Build log, Step 3: the Folder and the tree**\n\n**What was built**\n\n- **The Folder is an object of the model** (`src/model/Folder.js`, 297 lines). Read: `Id`, `Kind`, `Name`, `Count`, `Project`, `Did`. Asked for: `Parent()`, `Items()`, `Folders()`, `Plans()`. Acts: `SetName`, `Delete`, `MoveTo`, `CopyTo`, `Export`. A new folder: `Add` on a project's folders or on a folder's own.\n- **The tree is one file** (`src/model/Items.js`, 633 lines): finding an item by its id, move, copy, export, and a plan's archive, restore and trash. The Folder and the Plan have these as members.\n- **The Plan gained its place in the tree:** `Parent()`, `Subplans()` (with `Add`), `MoveTo`, `CopyTo`, `Export`, `Archive`, `Restore`, `Trash`.\n- **The trash** (`src/model/Trash.js`, 135 lines): the session's `Trash()`, a collection with `Empty()`.\n- **Twelve operations are faces:** create_folder, rename_folder, delete_folder, move_item, copy_item, archive_item, restore_item, delete_plan, list_trash, empty_trash, export_item, export_project. 31 of the 78 operations now check roles in the model.\n- **The page hears all of it through the listener.** No face of this step tells the page itself.\n- **`src/Operations.js` went from 3,823 to 3,360 lines.**\n\n**How it was checked**\n\n- `test/ModelFolder.test.js`, 9 new tests over a store with no server: every member, every refusal with its sentence, each role from both sides, each event asked and told, a listener refusing each act with the trees left as they were, ten folders added at once, two renames from one version, moves and a delete at once, one plan trashed twice at once.\n- All non-browser test files: 339 of 339, and **no existing test was changed.**\n- The definitions of the 78 operations compared with the last commit: Name, route, Description, Parameters and Events are all the same.\n- Mutation: the role check taken out of move and copy failed the model's test of roles, and was put back. No API test failed: no existing test asks someone who may not manage to move an item.\n- Ui: 49 of 49. Plugin pages: 9 of 9, each file run alone.\n- **One failure seen once and not reproduced:** during the mutation run, the ModelPlan test \"writes that arrive together on one plan\" failed. It passed in six runs alone and three more runs of the whole set. I did not capture its message. I suspect the store's file writes under load on Windows, but that is a guess.\n- Not run: the desktop tests, the smoke, InteractionUi, LivePreview, ClerkSmoke.\n\n**Model:** Claude Fable 5.2\n\n**Departures** (a thread each)\n\n1. An event may carry what else changed with it, beside its values; and three small changes in what the page is told.\n2. Members of the Folder, the session and the trash that Consensus Object Model does not name.\n3. Two faces call the tree and not an object; two files of the model are not objects.\n4. More of the Project before its step: its folders, its export, and finding it by its id.\n\n**Structure**\n\n- **Grew:** `src/model/Items.js` at 633 lines is the largest new file; `Move` alone is about 110 lines, as it was in the operation. `src/model/Model.js` is 686 lines and still holds the project's queue and the places of the tree.\n- **Written more than once:** every act in `Items.js` opens with the same four lines (the id as a string, the project, who may, the Readme kept). The three acts of `Folder.js` share a frame too. Both could be cut out once the Project's acts show the same shape.\n- **Written more than once:** `change_project` is in the model and, as a wrapper that tells the page, in `Operations.js` for the operations of a project. It goes with Step 4.\n- **Could be cut out:** `tree_of` in the new test (a project's tree as words) is useful to every later test of the tree and belongs in `test/support/Model.js`.\n\n**To look at**\n\n- **A finding, left as it was:** move_item and copy_item check the role in the project the item is in, and nothing in the project it goes into. An Owner of one project can move or copy an item into a project where they have no role. This is how it was before this plan; I moved it unchanged.\n- `src/model/Folder.js`, the header: the Folder as a script will meet it.\n- The running Sidecar still has the old code until you restart it."
+			}
+		]
+	},
+	{
+		"Id": "thr-x2j-ph5-hvw",
+		"Anchor": {
+			"Text": "The page is told once for each event",
+			"Prefix": ", so none waits behind another. ",
+			"Suffix": ": a reply that also resolves tel"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T03:00:21.845Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T03:02:01.008Z",
+			"Revision": 14,
+			"RevisionId": "rev-u73-a03-cv5",
+			"Outcome": "An after event may carry, beside its values, what else changed with it, for a listener that shows what changed; a plugin is handed the values alone."
+		},
+		"Created": "2027-01-01T01:45:45.429Z",
+		"Replies": [
+			{
+				"Id": "rep-3hj-503-uux",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T01:45:45.429Z",
+				"Text": "**Departure: what else changed with an event**\n\n**The plan says:** the page's stream is a listener of the model's events, told once for each event.\n\n**What was built:** an event of the tree is of the item named, and what goes with it raises none of its own. The page still needs to know: a plan's Subplans go to the trash with it and their tabs close. So an after event may carry, beside its values, what else changed with it: the ids of the plans (`Plans`) and of the project an item left (`Projects`). The stream reads it. A plugin is handed the values alone, as before.\n\nThree things the page could see:\n\n- Emptying a trash that is empty tells the page nothing. It told `trash` before.\n- Emptying the trash of two projects tells `trash` twice, once an event.\n- A move into another project that is refused at its second step (the item goes back to the root of its first project) tells the page nothing. It told `project` three times before. This needs the target to change between the check and the write.\n\n**Why:** without it the stream could not stay a listener for the tree.\n\n**The passage should read:** The page is told once for each event: a reply that also resolves tells it of the reply and of the resolve, and a reply that reopens a thread is told as a reply. An after event may carry, beside its values, what else changed with it (the Subplans that went with a plan, the project an item left), for a listener that shows what changed; a plugin is handed the values alone."
+			}
+		]
+	},
+	{
+		"Id": "thr-52r-koj-dd5",
+		"Anchor": {
+			"Text": "until the Project's and the Folder's steps a new plan or document is made by",
+			"Prefix": "s text is read with Read(); and ",
+			"Suffix": " Add( Title, Options ) on the se"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T02:59:23.699Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T03:02:01.044Z",
+			"Revision": 15,
+			"RevisionId": "rev-68z-zx3-ou8",
+			"Outcome": "A Folder has Kind, Count and Did; its Parent() and Items() are asked for and waited for, as a Plan's Parent() is; the session finds a project, an item and the trash, and names a place by its ids."
+		},
+		"Created": "2027-01-01T01:45:45.447Z",
+		"Replies": [
+			{
+				"Id": "rep-lvp-y38-3jw",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T01:45:45.447Z",
+				"Text": "**Departure: members that Consensus Object Model does not name**\n\n**The plan says:** its members are the ones Consensus Object Model gives it, under those names.\n\n**What was built:** those, and:\n\n- **Folder:** `Kind` (always `folder`), `Count` (how many it holds), `Did`, `SetName`, and `Plans()`. `Items()` is the collection of what it holds, asked for and waited for; Consensus Object Model lists `Items` as read.\n- **`Parent()` is asked for and waited for,** on a Folder and on a Plan. It answers a Folder, a Plan or the Project, and for a plan that means a read of the store.\n- **The session:** `Project( Id )`, `Item( Id )` (the Folder or the Plan with that id), `Trash()`, and `Place( Project, Parent )`: a place by its ids, not looked at until `MoveTo` or `CopyTo` uses it. A face has only ids, and a place that is wrong must be refused after the check of who may, as it was.\n- **The trash is the session's,** across every project, with `Empty()` and `Emptied` (how many went). Consensus Object Model puts `Trash` on a Project; the two operations are of every project at once.\n- **`Project.Folders()` is every folder of the project,** in the tree's order; a folder's `Folders()` is its own.\n- **A collection finds by name too:** a folder by `Id` or `Name`, what a folder holds by `Id`, `Name` or `Title`.\n- **`Add` is now where Consensus Object Model puts it:** on a folder's `Folders()` and `Plans()` and on a plan's `Subplans()`. `Project.Plans` and `Project.Documents` come with the Project.\n\n**Why:** each is needed to hold the operations still, or follows the pattern of the Thread and the Plan.\n\n**The passage should read:** A Plan has `Did` as a Thread has; a revision's text is read with `Read()`; and until the Project's and the Folder's steps a new plan or document is made by `Add( Title, Options )` on the session's plans. A Folder has `Kind`, `Count` and `Did`, and its `Parent()` and `Items()` are asked for and waited for, as a Plan's `Parent()` is. The session finds a project, an item and the trash of every project, and names a place by its ids for `MoveTo` and `CopyTo`."
+			}
+		]
+	},
+	{
+		"Id": "thr-l1c-cdx-w2b",
+		"Anchor": {
+			"Text": "its body finds the object and calls the member",
+			"Prefix": "ription and its Parameters, and ",
+			"Suffix": ". What it answers does not chang"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T02:59:41.445Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T03:02:01.084Z",
+			"Revision": 16,
+			"RevisionId": "rev-crq-p4n-9wg",
+			"Outcome": "archive_item and restore_item are asked of any item and call the tree itself (Items.js), which refuses what is not a plan."
+		},
+		"Created": "2027-01-01T01:45:45.465Z",
+		"Replies": [
+			{
+				"Id": "rep-wsq-23d-e29",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T01:45:45.465Z",
+				"Text": "**Departure: two faces call the tree, and two files are not objects**\n\n**The plan says:** an operation becomes a face; its body finds the object and calls the member. The objects are each a file of `src/model/`.\n\n**What was built:**\n\n- archive_item and restore_item are asked of any item. A folder has no `Archive`, and must still be refused with \"only a plan is archived\" as before. So these two faces call the tree itself (`Items.Archive`, `Items.Restore`), which a plan's own `Archive` and `Restore` call too.\n- `src/model/Items.js` is not an object: it is what a Folder and a Plan share in the tree. `src/model/Trash.js` is a collection with its act, not a row of the table.\n\n**Why:** moving and copying are the same act for a folder and a plan; writing them twice would be worse. Giving a Folder an `Archive` that always refuses would be a member that does nothing.\n\n**The passage should read:** It keeps its Name, its route, its Description and its Parameters, and its body finds the object and calls the member. Two faces, archive_item and restore_item, are asked of any item and call the tree itself (`Items.js`, what a Folder and a Plan share), which refuses what is not a plan."
+			}
+		]
+	},
+	{
+		"Id": "thr-cor-mil-yte",
+		"Anchor": {
+			"Text": "which holds of the Project only its",
+			"Prefix": "Plan's step that is Project.js, ",
+			"Suffix": " Id and Name until the Project's"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T03:01:05.196Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T03:02:01.120Z",
+			"Revision": 17,
+			"RevisionId": "rev-6fj-j1a-hq1",
+			"Outcome": "The Folder's step adds the project's folders and its export, and the session finds a project by its id; the rest of the Project comes with its own step."
+		},
+		"Created": "2027-01-01T01:45:45.483Z",
+		"Replies": [
+			{
+				"Id": "rep-lg2-f79-qqr",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T01:45:45.483Z",
+				"Text": "**Departure: more of the Project before its step**\n\n**The plan says:** for the Plan's step, `Project.js` holds of the Project only its `Id` and `Name` until the Project's own step.\n\n**What was built:** `Project.js` (124 lines) now also has `Folders()` and `Export()`, and the session finds a project by its id (`Session.Project`). The faces of a folder reach the folder through its project, and export_project is in this step's row of the table (\"the exports\").\n\n**Why:** the table puts the folders and the exports in this step, and both start from a project.\n\n**The passage should read:** For the Plan's step that is `Project.js`, which holds of the Project only its `Id` and `Name`, and in `Model.js` what making a plan needs of the tree and the project. The Folder's step adds the project's folders and its export, and the session finds a project by its id; the rest of the Project comes with its own step."
+			}
+		]
 	}
 ]
