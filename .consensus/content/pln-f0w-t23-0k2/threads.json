@@ -827,7 +827,7 @@
 	{
 		"Id": "thr-6dh-ww1-n5m",
 		"Anchor": {
-			"Text": "The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; the Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, in the same way; drawing the ports is The Model's Ports.",
+			"Text": "The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; the Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, in the same way; the Server's own is handed the registry of accounts, what asks a connection's service, and the address, the guide and whether people are identified, which the instructions are made with; drawing the ports is The Model's Ports.",
 			"Prefix": "oved. What this plan leaves out ",
 			"Suffix": " The script's way of writing, wh"
 		},
@@ -986,6 +986,167 @@
 				"Service": "Claude-CLI",
 				"At": "2027-01-01T07:16:51.462Z",
 				"Text": "**Departure: the model is handed what runs the plugins**\n\n**The plan says:** nothing of it, beyond the runner (Step 5).\n\n**What was built:** the model is made with what runs the plugins (`Plugins.js`), what asks on their behalf (`PluginGate.js`) and, in a Sidecar, what debugs one (`PluginDebug.js`), and `Plugin.js` uses them as they are. The model holds who may, the two events and what is answered; it runs no script. A model handed none of them has no plugins, no questions and no answers, and refuses debugging as a Server does.\n\n**Why:** Consensus Object Model keeps plugins in the model as records and never runs them there; the three are used as the store and the runner are until The Model's Ports.\n\n**The passage should read:** The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; the Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, in the same way; drawing the ports is The Model's Ports."
+			}
+		]
+	},
+	{
+		"Id": "thr-w2w-lyo-y2h",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T18:36:48.148Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T18:37:40.532Z",
+			"Revision": 30,
+			"RevisionId": "rev-mm4-oc8-39v",
+			"Outcome": "Step 7 accepted: the accounts and their tokens, the LLM connections, the settings, the look and the instructions are objects of the model, and the last 21 operations are faces. All seven steps are built and every one of the 78 operations is a face over the model."
+		},
+		"Created": "2027-01-01T08:04:44.761Z",
+		"Replies": [
+			{
+				"Id": "rep-al3-yfo-7xc",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T08:04:44.761Z",
+				"Text": "**Build log, Step 7: the Server's own**\n\nThis is the last of the seven objects. With it every one of the 78 operations is a face over the model.\n\n**What was built**\n\n- **The accounts and their tokens** (`src/model/User.js`, new): a User with its `Tokens`, and `Update`, `Delete` and `Activity`; a Token with `Revoke`. The session answers `Users()` and `User( Id )`; a Project answers `SessionToken()`.\n- **The LLM connections** (`src/model/Llm.js`, new): an Llm with `Update`, `Check` and `Delete`. The session answers `Llms()` (with `Add` and `Check`) and `Llm( Id )`.\n- **The settings, the look, the instructions and who you are** (`src/model/Settings.js`, new). The session answers `Settings()`, `View()`, `Instructions()` and `Me()`.\n- **21 operations are faces:** me, read_view, write_view, instructions, instructions_token, read_settings, write_settings, the six of the connections, the eight of the accounts and tokens.\n- **`src/Operations.js` went from 2,690 to 2,102 lines.** It holds no rule any more: the definitions, the faces and the page's stream.\n- **What the model lent the operations is gone:** `Shared` of `Model.js` is removed, since nothing uses it.\n- **The page's stream** hears of the accounts, the connections and the settings from the model's events. A write that changes nothing is told by its face, as a project's is.\n\n**How it was checked**\n\n- `test/ModelServer.test.js`, 7 new tests over a store, the real registry of accounts and a stand-in for what asks a connection's service: every member, every refusal with its sentence, from the owner, a Manager, a user with no role, a Member and a Service account, each event with what it is handed, a listener that refuses, a store that is read only, a store that holds one project alone, and a model that keeps no accounts.\n- All non-browser test files: 368 of 368. **One existing assertion was changed** (departure 3).\n- The definitions of the 78 operations compared with the commit before the objects: all the same. 78 of 78 check roles in the model.\n- Mutation: the checks of who may taken out of the three files at once failed four API tests (users and roles, Clerk, Managers, the look), the test of `Perform`, and all seven of the model; put back.\n- Ui: run once, 49 of 49.\n- Not run: the desktop tests, the smoke, InteractionUi, LivePreview, ClerkSmoke.\n\n**Model:** Claude Fable 5.2\n\n**Departures** (a thread each)\n\n1. Members that Consensus Object Model does not name, and `me` built in this step.\n2. Eight faces call the accounts and the connections themselves.\n3. One assertion of an existing test was changed, and three sentences are no longer said.\n4. The model is handed what asks a connection's service, and what the instructions are made with.\n\n**Structure**\n\n- **Three files for one row of the table:** `User.js`, `Llm.js` and `Settings.js`. `Settings.js` holds four things that share little (the settings, the look, the instructions, `Me`).\n- **A name used twice:** `src/Llm.js` asks a service and `src/model/Llm.js` is the connection as an object; `src/Server.js` and the model's \"Server's own\" are close too.\n- **Left with nothing to do:** `check` in `src/Api.js` and `authorize_operation` are no longer reached for any operation, since every one checks itself. The route table of `src/Roles.js` still gives each operation its Action, which nothing checks against.\n- **Out of date:** the header of `src/Operations.js` still says every rule lives there.\n- **Written more than once:** `object_of` and `text_of` in each file of the model; \"read only, so not written\" in `Llm.js` and `Settings.js`.\n- **Still in `Operations.js`:** the plugins are joined to the model's events there.\n\n**To look at**\n\n- **A test that depends on timing:** `test/ModelThread.test.js`, \"writes that arrive together\", failed once in a full run (which of two applies made at once is written first) and passed four times alone. Not changed. It may be the one-off failure reported in an earlier step.\n- **`Llm.Runs` of Consensus Object Model is not a member:** the runs of a connection are `Session.Runs( { Llm } )`, built in Step 5.\n- **The page hears of an account, a connection or the settings a moment later than before:** after the listeners' turn, where it was before the answer.\n- With this accepted the plan has no step left: its state is yours to set.\n- The running Sidecar still has the old code until you restart it."
+			}
+		]
+	},
+	{
+		"Id": "thr-vrn-rlw-d4f",
+		"Anchor": {
+			"Text": "how debugging stands, Questions(), Answers() and StopDebug().",
+			"Prefix": "he session (Session.Plugins()): ",
+			"Suffix": " A property is read. It holds wh"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T18:35:17.915Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T18:37:40.409Z",
+			"Revision": 27,
+			"RevisionId": "rev-wn6-dwp-2si",
+			"Outcome": "The Server's own is asked of the session: Me(), Users() and User( Id ), Llms() and Llm( Id ), Settings(), View() and Instructions(); the settings and the look are each an object with Update, and each object reads what its operation answers."
+		},
+		"Created": "2027-01-01T08:04:44.795Z",
+		"Replies": [
+			{
+				"Id": "rep-1xj-5d4-2cc",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T08:04:44.795Z",
+				"Text": "**Departure: members that Consensus Object Model does not name, and me built in this step**\n\n**The plan says:** its members are the ones Consensus Object Model gives it, under those names; and the row of the Server's own is \"accounts and tokens, LLM connections, settings, the look, the instructions\".\n\n**What was built:** those, and:\n\n- **`me` is a face in this step,** over `Session.Me()`. No row of the table names it, and it was the one operation left.\n- **Asked of the session,** where Consensus Object Model says `Consensus.`: `Users()`, `User( Id )`, `Llms()`, `Llm( Id )`, `Settings()`, `View()`, `Instructions()`.\n- **A User, read:** `Id`, `Clerk`, `Plan`, `Manager`, `Created`, `Admin`, `Did`. **A Token:** `Name`, `Created`, `LastUsed`, `User`, `Did`, and `Value` on the one minting answers.\n- **An Llm, read:** `Running`, `Did`. **The accounts:** `Admin`, `Manage`. **The connections:** `Kinds`, `DefaultPrompts`, `Runs`.\n- **The settings** are an object with `Settings`, `Path`, `Restart`, `Did` and `Update`; **the look** one with `View`, `Writable`, `Kept`, `Project`, `Shape`, `Did` and `Update`. Consensus Object Model says each is \"read and set\".\n\n**Why:** each holds what an operation answers today.\n\n**The passage should read:** What of the plugins belongs to no project is asked of the session (`Session.Plugins()`): how debugging stands, `Questions()`, `Answers()` and `StopDebug()`. The Server's own is asked of the session too: `Me()`, `Users()` and `User( Id )`, `Llms()` and `Llm( Id )`, `Settings()`, `View()` and `Instructions()`; the settings and the look are each an object with `Update`, and each object reads what its operation answers."
+			}
+		]
+	},
+	{
+		"Id": "thr-e6o-ff2-f8e",
+		"Anchor": {
+			"Text": "call the plugins themselves (Plugin.js) in the same way.",
+			"Prefix": "stion and forget_plugin_answer, ",
+			"Suffix": " What it answers does not change"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T18:36:22.387Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T18:37:40.437Z",
+			"Revision": 28,
+			"RevisionId": "rev-ao6-7qt-6e2",
+			"Outcome": "create_user, delete_user, mint_token, revoke_token, instructions_token, update_llm, check_saved_llm and delete_llm call the accounts (User.js) and the connections (Llm.js) themselves, as the faces of a run call the runs."
+		},
+		"Created": "2027-01-01T08:04:44.807Z",
+		"Replies": [
+			{
+				"Id": "rep-woi-cpt-1j4",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T08:04:44.807Z",
+				"Text": "**Departure: eight faces call the accounts and the connections themselves**\n\n**The plan says:** an operation's body finds the object and calls the member.\n\n**What was built:** thirteen of the 21 do that. create_user, delete_user, mint_token, revoke_token and instructions_token call `User.js` itself, and update_llm, check_saved_llm and delete_llm call `Llm.js` itself, handed the session and the id. The members of a User, a Token, an Llm and a Project call the same functions.\n\n**Why:** finding the object first would change answers.\n\n- **A connection or an account that is not there:** one who does not manage is told it is the Administrator's and the Managers' before \"no LLM connection with the id\", and before \"no account with the id\" on delete.\n- **A token:** another account's is refused as \"another account's tokens\", where finding the account says \"another account's page\".\n- **A new account on a Server that keeps none:** one who does not manage is refused before \"this server keeps no users\".\n\n**The passage should read:** Four more, debug_plugin, stop_plugin_debug, answer_plugin_question and forget_plugin_answer, call the plugins themselves (`Plugin.js`) in the same way. Eight more, create_user, delete_user, mint_token, revoke_token, instructions_token, update_llm, check_saved_llm and delete_llm, call the accounts (`User.js`) and the connections (`Llm.js`) themselves in the same way."
+			}
+		]
+	},
+	{
+		"Id": "thr-t8w-u7e-7n8",
+		"Anchor": {
+			"Text": "The tests Consensus has, run whole, unchanged.",
+			"Prefix": "ject turned into faces over it. ",
+			"Suffix": " The page's stream is a listener"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T18:36:36.315Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T18:37:40.472Z",
+			"Revision": 29,
+			"RevisionId": "rev-37u-wsr-jgc",
+			"Outcome": "One assertion of test/Operations.test.js was changed in Step 7: it now expects the sentence every request is answered with."
+		},
+		"Created": "2027-01-01T08:04:44.820Z",
+		"Replies": [
+			{
+				"Id": "rep-y2r-0w3-7gu",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T08:04:44.820Z",
+				"Text": "**Departure: one assertion of an existing test was changed, and three sentences are no longer said**\n\n**The plan says:** the tests Consensus has, run whole, unchanged.\n\n**What was built:** one assertion of `test/Operations.test.js` was changed. It performs read_settings as a Watcher with no check before it, and expected \"only the Administrator and the Managers read the settings\". It now expects \"the Administrator's and the Managers'\".\n\n**Why:** two sentences said the same refusal. The route's check said \"the Administrator's and the Managers'\" first, to every request of the API, the MCP server and a run. The operation's own sentence was reached only by that test, which calls the operation past the check. With the check in the member there is one place and one sentence, and I kept the one every caller was answered with.\n\nThe same holds for two more that no test reached: \"only the Administrator and the Managers write the settings\" and \"only the Administrator and the Managers change the LLM connections\". \"only the Administrator and the Managers change the look on a Server\" stays: the look's route is open, and that sentence is the one answered.\n\n**The passage should read:** The tests Consensus has, run whole, unchanged. One assertion was changed, in Step 7: a test that performed read_settings past the route's check expected a sentence no request was ever answered with, and now expects the one every request is."
+			}
+		]
+	},
+	{
+		"Id": "thr-v45-3jb-18d",
+		"Anchor": {
+			"Text": "what asks on their behalf and what debugs one, in the same way;",
+			"Prefix": "s handed what runs the plugins, ",
+			"Suffix": " drawing the ports is The Model'"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T18:36:41.450Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T18:37:40.510Z",
+			"Revision": 30,
+			"RevisionId": "rev-mm4-oc8-39v",
+			"Outcome": "The Server's own is handed the registry of accounts, what asks a connection's service, and the address, the guide and whether people are identified."
+		},
+		"Created": "2027-01-01T08:04:44.839Z",
+		"Replies": [
+			{
+				"Id": "rep-x42-0ht-3z2",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T08:04:44.839Z",
+				"Text": "**Departure: the model is handed what asks a connection's service, and what the instructions are made with**\n\n**The plan says:** nothing of it.\n\n**What was built:**\n\n- **Checking a connection** asks its service over the network. The model is handed the function that asks (`LlmCheck`), and uses `Check` of `src/Llm.js` when it is handed none.\n- **The instructions** need the address the API is reached at, where the guide is, and whether the Server identifies people. The model is handed `Url`, `Guide` and `People`, and makes the text with `src/Instructions.js`.\n- **`Me`** reads the version of Consensus and of the engine from their package.json.\n\n**Why:** each is outside the model and an operation answered with it; handing it in lets a test put a stand-in for the network.\n\n**The passage should read:** the Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, in the same way; the Server's own is handed the registry of accounts, what asks a connection's service, and the address, the guide and whether people are identified, which the instructions are made with; drawing the ports is The Model's Ports."
 			}
 		]
 	}

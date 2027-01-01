@@ -49,6 +49,7 @@
 //     Interaction()             async: its switches of interaction: { Switches, Text }
 //     Runs()                    async: its runs, newest first, a collection (Run.js)
 //     Tasks()                   async: the tasks it enables, a collection (Run.js)
+//     SessionToken()            async: a token for the one asking, for an LLM session in it (User.js)
 //     Plugins()                 async: the plugins that are on for it, its own and the machine's, in the order
 //                               they run: a collection (Plugin.js)
 //     Packable( Llm?, Plan? )   async: what a run in it could be given, on that plan where one is named (Run.js)
@@ -157,6 +158,10 @@ function Projects( Core )
 			{
 				await Session.May( 'read', Project );
 				return await Core.Runs.Tasks( Session, id );
+			},
+			SessionToken: async function ()
+			{
+				return await Core.Accounts.SessionToken( Session, id );
 			},
 			Plugins: async function ()
 			{

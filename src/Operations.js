@@ -27,28 +27,20 @@
 //     Perform( Name, Participant, Arguments ): the same, by name; an unknown name is a Refusal 404
 //     ChecksItself( Method, Path ): whether the request is an operation with Checks
 //     Model: the model the operations are faces over (model/Model.js)
-//     Shared: { RolesOf, NeededPlan, ClearRoles }, what the API's identify and Clerk's webhook need of this module;
+//     Shared: { RolesOf, NeededPlan, ClearRoles, InstructionsAdded }, what the API's identify, Clerk's webhook and
+//             the instructions page need of the model;
 //             and PluginsSettled(), which resolves when the plugins told of a moment have all run (the tests wait on it)
 //   Refusal( Status, Message, Extra? )   the error an operation throws: { Status, Error, Extra }; the route sends it
 //   Answer( Status, Body, Type? )        an answer with its own status, or a text with a content type (the reports)
 //   IsRefusal( error ), IsAnswer( value )
 
 const PARTICIPANTS = require( './Participants.js' );
-const TREE = require( './Tree.js' );
-const LLMS = require( './Llms.js' );
-const TASKS = require( './Tasks.js' );
 const ROLES = require( './Roles.js' );
 const LLM = require( './Llm.js' );
-const INSTRUCTIONS = require( './Instructions.js' );
-const VIEW = require( './View.js' );
 const MODEL = require( './model/Model.js' );
 const MODEL_EVENTS = require( './model/Events.js' );
 const REFUSAL = require( './model/Refusal.js' );
 
-const CONNECTIONS_HOST_LINE = 'Connections are managed by the Server';		// plan Rearchitecturation, Step 4
-const SETTINGS_HOST_LINE = 'The settings are managed by the Server';
-const SESSION_TOKEN_PREFIX = 'LLM session: ';		// plan The Server, Step 5
-const VERSION = require( '../package.json' ).version;
 
 // What the page's stream is told for an event of the model (plan The Model's Objects): the word of the change.
 const STREAM_KINDS = {
@@ -86,7 +78,15 @@ const STREAM_TREE = [
 	'Folder_Created', 'Folder_Renamed', 'Folder_Deleted', 'Folder_Moved', 'Folder_Copied',
 ];
 
-const ACTIVITY_LIMIT = 200;	// the entries an account's activity page lists
+// The events of the Server's own that the page's stream is told of, and the word it is told.
+const STREAM_SERVER = {
+	User_Created: 'users',
+	User_Changed: 'users',
+	User_Deleted: 'users',
+	Llm_Created: 'llms',
+	Llm_Changed: 'llms',
+	Llm_Deleted: 'llms',
+};
 
 
 //---------------------------------------------------------------------
@@ -127,12 +127,12 @@ function Operations( Context )
 	// The model (plan The Model's Objects; model/Model.js). The operations whose object is built are faces over it:
 	// each finds the object through a session and calls the member. It owns the model's events (plan The Model's
 	// Events).
-	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner, Plugins: plugins, PluginGate: Context.PluginGate || null, PluginDebug: Context.PluginDebug || null } );
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner, Plugins: plugins, PluginGate: Context.PluginGate || null, PluginDebug: Context.PluginDebug || null, LlmCheck: LLM.Check, People: !!Context.People, Url: Context.Url || null, Guide: Context.Guide || null } );
 	let model_events = model.Events;
 
 	// The page's stream is a listener of the model's events (plan The Model's Objects): for each event of an object
-	// that is built, the page is told that the plan changed, with the word of the change. An act that is two events
-	// tells the page twice. The operations whose object is not built yet still tell the page themselves (changed).
+	// the page is told what changed, with the word of the change. An act that is two events tells the page twice. A
+	// write that changes nothing raises no event: its face tells the page itself.
 	model_events.On( MODEL_EVENTS.EVERY, function ( handed, name )
 	{
 		if ( !events )
@@ -144,6 +144,25 @@ function Operations( Context )
 		if ( name === 'Trash_Emptied' )
 		{
 			events.Send( { Kind: 'trash' } );
+			return;
+		}
+		// The Server's own: its accounts, its connections, its settings (the look on a Server tells nobody).
+		if ( STREAM_SERVER[ name ] === 'users' )
+		{
+			events.Send( { Kind: 'users' } );
+			return;
+		}
+		if ( STREAM_SERVER[ name ] === 'llms' )
+		{
+			events.Send( { Kind: 'llms', Llm: values[ 0 ].Id } );
+			return;
+		}
+		if ( name === 'Settings_Changed' )
+		{
+			if ( values[ 0 ] !== 'View' )
+			{
+				events.Send( { Settings: true, Kind: 'settings' } );
+			}
 			return;
 		}
 		let copied = ( name === 'Plan_Copied' || name === 'Folder_Copied' );
@@ -192,17 +211,6 @@ function Operations( Context )
 	} );
 	let event_names = model.Names;		// every event an operation says it raises (its Events), each once, in the order defined
 
-	// What the operations that are not moved yet still use of the model, until their object's step.
-	let shared = model.Shared;
-	let text_of = shared.TextOf;
-	let may_manage = shared.MayManage;
-	let speakers = shared.Speakers;
-	let plugin_plan = shared.HandedPlan;
-	let plugin_project = shared.HandedProject;
-	let plugin_by = shared.By;
-	let handed_of = shared.HandedOf;
-	let tell = model.Tell;
-	let states = shared.States;
 	let list = [];
 	let by_name = {};
 
@@ -277,23 +285,6 @@ function Operations( Context )
 	}
 
 
-	// A refusal from a function the operations share, as a value: sent() turns it into a Refusal.
-	function refused( status, message, extra )
-	{
-		return { Refused: { Status: status, Error: message, Extra: extra } };
-	}
-
-
-	function sent( result )
-	{
-		if ( result && result.Refused )
-		{
-			throw new Refusal( result.Refused.Status, result.Refused.Error, result.Refused.Extra );
-		}
-		return result;
-	}
-
-
 	function string_of( value )
 	{
 		return ( value === undefined || value === null ) ? '' : String( value );
@@ -324,52 +315,10 @@ function Operations( Context )
 
 
 	//-----------------------------------------------------------------
-	// The model's events (plan The Model's Events; model/Events.js). An operation that changes something raises them
-	// from inside itself, and names them in its Events: once the request is checked and before anything is written
-	// its before event is asked, and a listener may refuse it (the operation answers 409 with the listener's
-	// sentence); once it is written its after events are told, and the operation does not wait for the listeners.
-	// Step 2: every change of a plan and of a thread raises its events; folders, runs, projects and what belongs to no
-	// project raise none yet. The plugins (plan Plugins, Step 1; Plugins.js) are a listener: an event has the name of
-	// the procedure a plugin answers it with, and is handed the values that procedure is called with, last the one
-	// who did it.
-
-	// An account as a script reads it.
-	function plugin_user( record )
-	{
-		return { Id: record.Id || '', Login: record.Login || '', Display: record.Display || '', Type: record.Type || '', Manager: record.Manager === true };
-	}
-
-
-	// An LLM connection as a script reads it: never its Key.
-	function plugin_llm( llm )
-	{
-		return { Id: llm.Id || '', Name: llm.Name || '', Kind: llm.Kind || '', Model: llm.Model || '', Url: llm.Url || '' };
-	}
-
-
-	// The names of the fields that are not in Given what they are in Kept. Nothing, null, false and no text are one.
-	function changed_fields( kept, given, fields )
-	{
-		function plain( value )
-		{
-			return ( value === undefined || value === null || value === false || value === '' ) ? 'null' : JSON.stringify( value );
-		}
-		return fields.filter( function ( field ) { return plain( kept[ field ] ) !== plain( given[ field ] ); } );
-	}
-
-
-	// Before an act: its before event is asked, once the request is checked and before anything is written. Answers
-	// the first listener's refusal as a value (409 with its sentence; sent() throws it), or null.
-	async function asked( name, project, values, participant )
-	{
-		let stopped = await model.Ask( name, project, values, participant );
-		if ( !stopped )
-		{
-			return null;
-		}
-		return refused( 409, stopped.Sentence, { Plugin: stopped.Plugin } );
-	}
-
+	// The model's events (plan The Model's Events; model/Events.js) are raised by the members of the model: a before
+	// is asked once what was handed is checked and before anything is written, and a listener may refuse it (409 with
+	// its sentence); the afters are told once it is written, and nothing waits for the listeners. An operation names
+	// in its Events what its member raises. The plugins (plan Plugins, Step 1; Plugins.js) are a listener.
 
 	async function plugins_settled()
 	{
@@ -378,108 +327,10 @@ function Operations( Context )
 	}
 
 
-	// While the LLM Instructions are made (plan The Model's Events, Step 5): Instructions_Requested is raised, handed
-	// the project (one with no Id where the instructions are of no project) and who asked (the owner where nobody
-	// is known). Answers the text to add: what each plugin returned, under a heading that names the plugin.
-	async function instructions_added( project, participant )
-	{
-		let asker = participant || { Name: PARTICIPANTS.Owner( settings ).Name };
-		let gathered = await model_events.Gather( 'Instructions_Requested', handed_of( project || null, [ plugin_project( project ), plugin_by( asker ) ], asker ) );
-		let lines = [];
-		for ( let answers of gathered )
-		{
-			for ( let answer of ( Array.isArray( answers ) ? answers : [] ) )
-			{
-				lines.push( '# From the plugin ' + answer.Plugin, '', answer.Text, '' );
-			}
-		}
-		return lines.length ? lines.join( '\n' ) + '\n' : '';
-	}
-
-
-	// The Administrator alone (the owner of a Local server is it): assigning Managers, the Clerk section.
-	function is_administrator( account )
-	{
-		return !!account && ( account.Role === 'owner' || account.Admin === true );
-	}
-
-
-	// An account a Manager may not change or delete: the Administrator's and the Managers' (theirs to the Administrator).
-	function guarded( record )
-	{
-		return users.IsAdmin( settings, record ) || users.IsManager( settings, record );
-	}
-
-
-	function may_see( account, id )
-	{
-		return may_manage( account ) || ( !!account && account.Id === id );
-	}
-
-
-	// An account's roles by project id, for me; empty for the owner, who needs none.
-	async function roles_of( account )
-	{
-		let roles = {};
-		if ( account.Role === 'owner' )
-		{
-			return roles;
-		}
-		for ( let project of await store.ListProjects() )
-		{
-			let role = ROLES.RoleOf( project, account.Id );
-			if ( role )
-			{
-				roles[ project.Id ] = role;
-			}
-		}
-		return roles;
-	}
-
-
-	// The plan a person needs (plan Clerk, Step 5): Personal for the Administrator (plan The Server, Step 2;
-	// Professional before), none for anyone else whatever their roles (plan The Server, Step 4: the Server runs under
-	// the Administrator's license); the owner of a Local server needs none.
-	async function needed_plan( account )
-	{
-		if ( account.Type === 'owner' )
-		{
-			return null;
-		}
-		if ( account.Admin )
-		{
-			return 'personal';
-		}
-		return null;
-	}
-
-
-	// An account out of every project's role folders (an account deleted, or removed by Clerk).
-	async function clear_roles( account_id )
-	{
-		for ( let project of await store.ListProjects() )
-		{
-			if ( ROLES.RoleOf( project, account_id ) )
-			{
-				await change_project( project.Id, undefined, async function ( held )
-				{
-					let roles = ROLES.Clean( held.Roles );
-					for ( let role of ROLES.ROLES )
-					{
-						roles[ role ] = roles[ role ].filter( function ( id ) { return id !== account_id; } );
-					}
-					held.Roles = roles;
-				} );
-			}
-		}
-	}
-
-
 	//-----------------------------------------------------------------
-	// Views: what a plan looks like to the account asking.
-
-	//-----------------------------------------------------------------
-	// Me
+	// Me, and the Server's own (plan The Model's Objects, Step 7; model/Settings.js, model/User.js, model/Llm.js):
+	// the look, the instructions, the settings, the LLM connections and the accounts are objects of the model, and
+	// these are faces.
 
 	define( {
 		Name: 'me',
@@ -487,15 +338,10 @@ function Operations( Context )
 		Path: '/me',
 		Description: 'Who you are to this server: your account, your roles by project, the speakers the rules run over, the default states and the server\'s version, the version of its BasicScript engine, and its name.',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			let account = ( users && participant.Id ) ? users.Public( users.Get( participant.Id ), false ) : null;
-			// Sidecar (plan The Server, Step 4): the Desktop's sidecar mode, over the Server's file read-only: no
-			// connections, no tasks, and the page shows no LLMs, Users or roles.
-			let sidecar = !!( store && store.ReadOnly );
-			// The engine that runs the plugins' scripts, as it is installed: the copy this process loads.
-			let engine_version = require( '@mchiver/basic-script/package.json' ).version;
-			return { Me: PARTICIPANTS.Public( participant ), Account: account, Admin: is_administrator( participant ), Manager: !is_administrator( participant ) && participant.Manager === true, Manage: may_manage( participant ), Roles: await roles_of( participant ), Participants: await speakers( null, [], participant ), States: states(), Version: VERSION, EngineVersion: engine_version, Server: settings.Name || null, Sidecar: sidecar, People: !!Context.People, View: await view_now(), ViewWritable: may_manage( participant ) };
+			return await model.As( participant ).Me();
 		},
 	} );
 
@@ -505,33 +351,17 @@ function Operations( Context )
 	// `consensus <folder>`) keeps it in the project's project.json; a Server keeps its own in consensus.json, one for
 	// everyone on it, and never reads a project's. On a Server only the Administrator and the Managers change it.
 
-	function view_project()
-	{
-		return ( store && typeof store.Isolated === 'function' ) ? store.Isolated() : null;
-	}
-
-
-	async function view_now()
-	{
-		let isolated = view_project();
-		if ( isolated )
-		{
-			let project = await store.ReadProject( isolated );
-			return VIEW.Clean( project ? project.View : null ).View;
-		}
-		return VIEW.Clean( settings.View ).View;
-	}
-
-
 	define( {
 		Name: 'read_view',
 		Method: 'GET',
 		Path: '/view',
 		Description: 'The look: the project\'s in the Sidecar, the Server\'s on a Server (Margins, Highlight, Editor, PreviewHidden, Source, ThreadsHidden, TreeHidden, ShowUpdated, SidebarWidth, ThreadsWidth, PreviewWidth), whether you may change it, where it is kept, and its Shape (the choices, the switches, the widths and the defaults, for a form).',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			return { View: await view_now(), Writable: may_manage( participant ), Kept: view_project() ? 'project' : 'server', Shape: VIEW.Shape() };
+			let look = await model.As( participant ).View();
+			return { View: look.View, Writable: look.Writable, Kept: look.Kept, Shape: look.Shape };
 		},
 	} );
 
@@ -545,71 +375,15 @@ function Operations( Context )
 			View: { Type: 'object', Required: true, Description: 'the fields to change' },
 		},
 		Events: [ 'Project_BeforeChange', 'Project_Changed', 'Settings_BeforeChange', 'Settings_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !may_manage( participant ) )
+			let look = await ( await model.As( participant ).View() ).Update( object_of( args ).View );
+			if ( look.Project )
 			{
-				refuse( 403, 'only the Administrator and the Managers change the look on a Server' );
+				told_unchanged( { Id: look.Project, Did: look.Did }, 'project' );
 			}
-			let body = object_of( args );
-			if ( !body.View || typeof body.View !== 'object' || Array.isArray( body.View ) )
-			{
-				refuse( 400, 'View must be an object of the look\'s fields' );
-			}
-			let isolated = view_project();
-			let merged = VIEW.Merge( await view_now(), body.View );
-			if ( merged.Problems.length )
-			{
-				refuse( 400, merged.Problems.join( '; ' ) );
-			}
-			// The look is the project's in a Sidecar and the server's settings elsewhere: its events are the one's or
-			// the other's. The look it has raises nothing.
-			let by = plugin_by( participant );
-			if ( isolated )
-			{
-				let done = await model.Projects.Change( participant, isolated, undefined, async function ( project )
-				{
-					let same = ( JSON.stringify( project.View || {} ) === JSON.stringify( merged.View ) );
-					return {
-						Changes: same ? [] : [ 'View' ],
-						Apply: function ()
-						{
-							if ( Object.keys( merged.View ).length )
-							{
-								project.View = merged.View;
-							}
-							else
-							{
-								delete project.View;
-							}
-						},
-					};
-				} );
-				told_unchanged( { Id: isolated, Did: done.Changes }, 'project' );
-			}
-			else
-			{
-				host_only( SETTINGS_HOST_LINE );
-				let differs = JSON.stringify( settings.View || {} ) !== JSON.stringify( merged.View );
-				if ( differs )
-				{
-					sent( await asked( 'Settings_BeforeChange', null, [ 'View', by ], participant ) );
-				}
-				if ( Object.keys( merged.View ).length )
-				{
-					settings.View = merged.View;
-				}
-				else
-				{
-					delete settings.View;
-				}
-				await store.WriteSettings( settings );
-				if ( differs )
-				{
-					tell( [ [ 'Settings_Changed', null, [ 'View', by ] ] ], participant );
-				}
-			}
-			return { View: merged.View, Writable: true, Kept: isolated ? 'project' : 'server' };
+			return { View: look.View, Writable: look.Writable, Kept: look.Kept };
 		},
 	} );
 
@@ -623,14 +397,10 @@ function Operations( Context )
 		Description: 'The instructions for an LLM working with this server: what Consensus is, how to call it, what your user\'s words mean ("check consensus", "your turn", "build it"), the turn and the build loop; This server first, with the API\'s address and how to say who you are; then what the plugins add, each under a heading that names it. Read it first.',
 		Parameters: {},
 		Events: [ 'Instructions_Requested' ],
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			let base = ( typeof Context.Url === 'function' ) ? String( Context.Url() || '' ).replace( /\/+$/, '' ) : '';
-			// a sidecar's one project (plan Rearchitecturation, Step 3), named first
-			let isolated = ( store && typeof store.Isolated === 'function' ) ? store.Isolated() : null;
-			let project = isolated ? await store.ReadProject( isolated ) : null;
-			let added = await instructions_added( project, participant );
-			return Answer( 200, INSTRUCTIONS.Make( settings, base || 'http://<server>:<port>', await INSTRUCTIONS.Guide( Context.Guide || null ), null, project, !!Context.People, added ), 'text/plain; charset=utf-8' );
+			return Answer( 200, await model.As( participant ).Instructions(), 'text/plain; charset=utf-8' );
 		},
 	} );
 
@@ -648,35 +418,13 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 		},
 		Events: [ 'Token_BeforeMint', 'Token_Minted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !users || !participant.Id || !users.Get( participant.Id ) )
-			{
-				refuse( 400, 'this request has no account to mint a token for' );
-			}
-			let project = await store.ReadProject( string_of( object_of( args ).Project ) );
-			if ( !project )
-			{
-				refuse( 404, 'no project with the id ' + string_of( object_of( args ).Project ) );
-			}
-			let name = session_token_name( project );
-			let by = plugin_by( participant );
-			let user = plugin_user( users.Get( participant.Id ) );
-			sent( await asked( 'Token_BeforeMint', null, [ user, name, by ], participant ) );
-			users.RevokeToken( participant.Id, name );
-			let value = users.MintToken( participant.Id, name );
-			tell( [ [ 'Token_Minted', null, [ user, name, by ] ] ], participant );
-			return { Name: name, Token: value };
+			let token = await model.Users.SessionToken( model.As( participant ), object_of( args ).Project );
+			return { Name: token.Name, Token: token.Value };
 		},
 	} );
-
-
-	// "LLM session: " and the project's name in the letters a token name takes, up to 40 in all.
-	function session_token_name( project )
-	{
-		let kept = String( project.Name || '' ).replace( /[^A-Za-z0-9 ._:-]+/g, ' ' ).replace( /\s+/g, ' ' ).trim();
-		return ( SESSION_TOKEN_PREFIX + ( kept || project.Id ) ).slice( 0, 40 ).trim();
-	}
 
 
 	//-----------------------------------------------------------------
@@ -692,13 +440,11 @@ function Operations( Context )
 		Path: '/settings',
 		Description: 'The server\'s settings file, whole, and its path; the Administrator\'s and the Managers\'.',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			if ( !may_manage( participant ) )
-			{
-				refuse( 403, 'only the Administrator and the Managers read the settings' );
-			}
-			return { Settings: settings_shown(), Path: store.SettingsPath() };
+			let kept = await model.As( participant ).Settings();
+			return { Settings: kept.Settings, Path: kept.Path };
 		},
 	} );
 
@@ -712,74 +458,17 @@ function Operations( Context )
 			Settings: { Type: 'object', Description: 'the settings to write; the fields may also be given at the top level' },
 		},
 		Events: [ 'Settings_BeforeChange', 'Settings_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !may_manage( participant ) )
+			let written = await ( await model.As( participant ).Settings() ).Update( args || {} );
+			if ( !written.Did.length )
 			{
-				refuse( 403, 'only the Administrator and the Managers write the settings' );
+				events.Send( { Settings: true, Kind: 'settings' } );
 			}
-			host_only( SETTINGS_HOST_LINE );
-			let body = args || {};
-			let clean = PARTICIPANTS.Clean( body.Settings || body );
-			// The Clerk section is the file's since 2026-10-20 (it left the Settings popup): a body without one keeps it.
-			// Plan The Server, Step 2: the Clerk section (its AdminEmail names the Administrator) is the Administrator's alone;
-			// the file's is kept cleaned, so an old SecretKey goes at this save.
-			let keep_clerk = ( ( body.Settings || body ).Clerk === undefined ) || !is_administrator( participant );
-			if ( keep_clerk )
-			{
-				let kept = PARTICIPANTS.Clean( { Clerk: settings.Clerk } ).Clerk;
-				clean.Clerk = kept;
-				if ( kept === undefined )
-				{
-					delete clean.Clerk;
-				}
-			}
-			let problems = PARTICIPANTS.Validate( clean );
-			if ( problems.length )
-			{
-				refuse( 400, 'the settings have problems: ' + problems[ 0 ], { Problems: problems } );
-			}
-			let before = { Scope: PARTICIPANTS.Scope( settings ), Port: settings.Port };
-			// Plan Clerk, Step 5: a server goes Public from a session with a Professional license alone (the tiers of plan Rearchitecturation, Step 6).
-			if ( clean.Scope === 'Public' && before.Scope !== 'Public' && ROLES.PlanRank( participant.Plan ) < ROLES.PlanRank( 'professional' ) )
-			{
-				refuse( 403, 'a Professional license is required to run a Public server: sign in with one first', { Plan: 'professional' } );
-			}
-			// The settings as they are raise nothing.
-			let by = plugin_by( participant );
-			let changes = changed_fields( settings, clean, PARTICIPANTS.SETTINGS_FIELDS ).join( ', ' );
-			if ( changes )
-			{
-				sent( await asked( 'Settings_BeforeChange', null, [ changes, by ], participant ) );
-			}
-			for ( let field of PARTICIPANTS.SETTINGS_FIELDS )
-			{
-				delete settings[ field ];
-			}
-			Object.assign( settings, clean );
-			TASKS.Prepare( settings );
-			let restart = ( settings.Scope !== before.Scope ) || ( settings.Port !== before.Port );
-			await store.WriteSettings( settings );
-			if ( changes )
-			{
-				tell( [ [ 'Settings_Changed', null, [ changes, by ] ] ], participant );
-			}
-			events.Send( { Settings: true, Kind: 'settings' } );
-			return { Settings: settings_shown(), Restart: restart };
+			return { Settings: written.Settings, Restart: written.Restart };
 		},
 	} );
-
-
-	// The settings as an answer carries them: every connection without its Key (plan Tool calls only, Step 2).
-	function settings_shown()
-	{
-		let shown = Object.assign( {}, settings );
-		if ( Array.isArray( settings.Llms ) )
-		{
-			shown.Llms = settings.Llms.map( LLMS.Hidden );
-		}
-		return shown;
-	}
 
 
 	//-----------------------------------------------------------------
@@ -1220,20 +909,6 @@ function Operations( Context )
 	//-----------------------------------------------------------------
 	// Projects: each holds a tree of folders and items (Tree.js). Writes to one project run through its queue;
 	// a write that names a Version is refused (409) when the project has moved on, as a stale revision is.
-
-	// Change( project ) edits the project in place, or returns a refusal to leave it as it was. The change itself is
-	// the model's (model/Model.js); here the page is told of it, for the operations whose object is not built yet.
-	// Returns { Project } or { Refused: { Status, Error, Extra } }.
-	async function change_project( id, version, change )
-	{
-		let result = await shared.ChangeProject( id, version, change );
-		if ( !result.Refused )
-		{
-			events.Send( { Project: id, Kind: 'project' } );
-		}
-		return result;
-	}
-
 
 	define( {
 		Name: 'list_projects',
@@ -1878,97 +1553,9 @@ function Operations( Context )
 	// reading "<Name> by <owner>" (plan User Management, Step 2). Everyone sees the list (its public part); the owner
 	// writes it and sees the whole records. A connection's Check asks its service or its Ollama, saved or not.
 
-	function llm_running( llm )
-	{
-		return runs ? runs.Running( llm.Id ) : null;
-	}
-
-
-	function present_llm( llm, participant )
-	{
-		let shown = LLMS.Public( llm, settings, may_manage( participant ) );
-		shown.Running = llm_running( llm );
-		return shown;
-	}
-
-
-	// The LLM connections are managed by the Administrator and the Managers (the owner of a Local server is the
-	// Administrator), as the settings are (plan The Server: the fix after Step 4).
-	function manages_llms( participant )
-	{
-		if ( !may_manage( participant ) )
-		{
-			refuse( 403, 'only the Administrator and the Managers change the LLM connections' );
-		}
-	}
-
-
-	function llm_of( id )
-	{
-		let llm = LLMS.ById( settings, id );
-		if ( !llm )
-		{
-			refuse( 404, 'no LLM connection with the id ' + id );
-		}
-		return llm;
-	}
-
-
 	function object_of( args )
 	{
 		return ( args && typeof args === 'object' ) ? args : {};
-	}
-
-
-	// The Desktop reads the Server's file and never writes it (plan Rearchitecturation, Step 4): a write is refused.
-	function host_only( line )
-	{
-		if ( store && store.ReadOnly )
-		{
-			refuse( 403, line || CONNECTIONS_HOST_LINE );
-		}
-	}
-
-
-	// A connection saved: the given fields over the record (a new one: over the defaults, with a new id),
-	// filled and checked with the rest; a new one goes to the end of the list. An empty Key keeps the one it has.
-	async function save_llm( participant, fields, existing )
-	{
-		host_only();
-		let given = LLMS.Given( fields );
-		let filled = existing ? LLMS.Fill( Object.assign( {}, existing, given, { Id: existing.Id } ) ) : LLMS.Fill( Object.assign( {}, given, { Id: undefined } ) );
-		let kept = ( settings.Llms || [] ).filter( function ( one ) { return one.Id !== filled.Id; } );
-		let index = ( settings.Llms || [] ).findIndex( function ( one ) { return one.Id === filled.Id; } );
-		kept.splice( ( index < 0 ) ? kept.length : index, 0, filled );
-		let problems = LLMS.Problems( Object.assign( {}, settings, { Llms: kept } ) );
-		if ( problems.length )
-		{
-			refuse( 400, problems.join( '; ' ), { Problems: problems } );
-		}
-		// A new connection is asked about by its name and kind, a saved one by what changes in it (the names of the
-		// fields, never a Key); one saved as it is raises nothing.
-		let by = plugin_by( participant );
-		let changes = existing ? changed_fields( existing, filled, Object.keys( filled ) ).join( ', ' ) : '';
-		if ( !existing )
-		{
-			sent( await asked( 'Llm_BeforeCreate', null, [ filled.Name || '', filled.Kind || '', by ], participant ) );
-		}
-		else if ( changes )
-		{
-			sent( await asked( 'Llm_BeforeChange', null, [ plugin_llm( existing ), changes, by ], participant ) );
-		}
-		settings.Llms = kept;
-		await store.WriteSettings( settings );
-		if ( !existing )
-		{
-			tell( [ [ 'Llm_Created', null, [ plugin_llm( filled ), by ] ] ], participant );
-		}
-		else if ( changes )
-		{
-			tell( [ [ 'Llm_Changed', null, [ plugin_llm( filled ), by ] ] ], participant );
-		}
-		events.Send( { Kind: 'llms', Llm: filled.Id } );
-		return Answer( existing ? 200 : 201, { Llm: present_llm( filled, participant ) } );
 	}
 
 
@@ -1996,10 +1583,10 @@ function Operations( Context )
 		Path: '/llms',
 		Description: 'The server\'s LLM connections (their public part; the whole records for the Administrator and the Managers), each with its running run; the kinds and the default prompts; whether this server runs LLMs at all.',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			let llms = ( settings.Llms || [] ).map( function ( llm ) { return present_llm( llm, participant ); } );
-			return { Llms: llms, Kinds: LLMS.KINDS, DefaultPrompts: LLMS.DEFAULT_PROMPTS, Runs: !!runner };
+			return model.Llms.ListView( await model.As( participant ).Llms() );
 		},
 	} );
 
@@ -2015,10 +1602,11 @@ function Operations( Context )
 			Kind: { Type: 'string', Description: 'one of the kinds list_llms names' },
 		},
 		Events: [ 'Llm_BeforeCreate', 'Llm_Created' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			manages_llms( participant );
-			return await save_llm( participant, object_of( args ), null );
+			let llm = await ( await model.As( participant ).Llms() ).Add( args );
+			return { Llm: model.Llms.View( llm ) };
 		},
 	} );
 
@@ -2032,10 +1620,10 @@ function Operations( Context )
 		Parameters: {
 			Kind: { Type: 'string' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			manages_llms( participant );
-			return await LLM.Check( LLMS.Fill( LLMS.Given( object_of( args ) ) ) );
+			return await ( await model.As( participant ).Llms() ).Check( args );
 		},
 	} );
 
@@ -2049,11 +1637,15 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the connection\'s id' },
 		},
 		Events: [ 'Llm_BeforeChange', 'Llm_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			manages_llms( participant );
-			let llm = llm_of( string_of( args.Id ) );
-			return await save_llm( participant, object_of( args ), llm );
+			let llm = await model.Llms.Update( model.As( participant ), args.Id, args );
+			if ( !llm.Did.length )
+			{
+				events.Send( { Kind: 'llms', Llm: llm.Id } );
+			}
+			return { Llm: model.Llms.View( llm ) };
 		},
 	} );
 
@@ -2066,11 +1658,10 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the connection\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			manages_llms( participant );
-			let llm = llm_of( string_of( args.Id ) );
-			return await LLM.Check( LLMS.Fill( Object.assign( {}, llm, LLMS.Given( object_of( args ) ), { Id: llm.Id } ) ) );
+			return await model.Llms.CheckSaved( model.As( participant ), args.Id, args );
 		},
 	} );
 
@@ -2084,21 +1675,10 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the connection\'s id' },
 		},
 		Events: [ 'Llm_BeforeDelete', 'Llm_Deleted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			manages_llms( participant );
-			host_only();
-			let llm = llm_of( string_of( args.Id ) );
-			if ( llm_running( llm ) )
-			{
-				refuse( 409, 'the connection "' + llm.Name + '" is running; stop it first' );
-			}
-			let by = plugin_by( participant );
-			sent( await asked( 'Llm_BeforeDelete', null, [ plugin_llm( llm ), by ], participant ) );
-			settings.Llms = settings.Llms.filter( function ( one ) { return one.Id !== llm.Id; } );
-			await store.WriteSettings( settings );
-			tell( [ [ 'Llm_Deleted', null, [ plugin_llm( llm ), by ] ] ], participant );
-			events.Send( { Kind: 'llms', Llm: llm.Id } );
+			let llm = await model.Llms.Delete( model.As( participant ), args.Id );
 			return { Deleted: llm.Id };
 		},
 	} );
@@ -2260,36 +1840,16 @@ function Operations( Context )
 	// account's own page or the Administrator's seeing a page; the tokens minted and revoked there, the value shown
 	// once; the activity read from what the threads and revisions record; and a project's role folders (Roles.js).
 
-	function needs_users()
-	{
-		if ( !users )
-		{
-			refuse( 503, 'this server keeps no users' );
-		}
-	}
-
-
-	function user_of( id )
-	{
-		let record = users.Get( id );
-		if ( !record )
-		{
-			refuse( 404, 'no account with the id ' + id );
-		}
-		return record;
-	}
-
-
 	define( {
 		Name: 'list_users',
 		Method: 'GET',
 		Path: '/users',
 		Description: 'The server\'s accounts (the owner, the users, the Service accounts), their public part; whether you are the Administrator, and whether you manage (the Administrator or a Manager).',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			needs_users();
-			return { Users: users.List().map( function ( record ) { return users.Public( record, false ); } ), Admin: is_administrator( participant ), Manage: may_manage( participant ) };
+			return model.Users.ListView( await model.As( participant ).Users() );
 		},
 	} );
 
@@ -2308,26 +1868,11 @@ function Operations( Context )
 			Email: { Type: 'string' },
 		},
 		Events: [ 'User_BeforeCreate', 'User_Created' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let body = object_of( args );
-			let record = null;
-			// The account's own checks (a login that is taken, an email that is missing) are made as it is written,
-			// in Users.js: the before is asked ahead of them.
-			let by = plugin_by( participant );
-			sent( await asked( 'User_BeforeCreate', null, [ text_of( body.Login ).trim(), text_of( body.Type ), by ], participant ) );
-			try
-			{
-				record = users.Create( { Type: body.Type, Login: body.Login, Display: body.Display, Email: body.Email } );
-			}
-			catch ( error )
-			{
-				refuse( 400, error.message );
-			}
-			tell( [ [ 'User_Created', null, [ plugin_user( record ), by ] ] ], participant );
-			events.Send( { Kind: 'users' } );
-			return { User: users.Public( record, true ) };
+			let user = await model.Users.Add( model.As( participant ), args );
+			return { User: model.Users.View( user ) };
 		},
 	} );
 
@@ -2340,15 +1885,10 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the account\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let record = user_of( string_of( args.Id ) );
-			if ( !may_see( participant, record.Id ) )
-			{
-				refuse( 403, 'another account\'s page' );
-			}
-			return { User: users.Public( record, true ), Admin: users.IsAdmin( settings, record ), Manager: users.IsManager( settings, record ) };
+			return model.Users.PageView( await model.As( participant ).User( args.Id ) );
 		},
 	} );
 
@@ -2368,50 +1908,15 @@ function Operations( Context )
 			Manager: { Type: 'boolean', Description: 'whether the user is a Manager; the Administrator sets it' },
 		},
 		Events: [ 'User_BeforeChange', 'User_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let record = user_of( string_of( args.Id ) );
-			if ( !may_see( participant, record.Id ) )
+			let user = await ( await model.As( participant ).User( args.Id ) ).Update( args );
+			if ( !user.Did.length )
 			{
-				refuse( 403, 'another account\'s page' );
+				events.Send( { Kind: 'users' } );
 			}
-			let body = object_of( args );
-			let administrator = is_administrator( participant );
-			let details = administrator || ( may_manage( participant ) && !guarded( record ) );
-			let fields = details ? { Login: body.Login, Display: body.Display, Email: body.Email } : { Display: body.Display };
-			if ( body.Manager !== undefined )
-			{
-				if ( !administrator )
-				{
-					refuse( 403, 'only the Administrator assigns Managers' );
-				}
-				fields.Manager = body.Manager;
-			}
-			// What changes, by the names of the fields given that are not what the account has; none, and nothing is
-			// raised. As for a new account, the before is asked ahead of the account's own checks.
-			let by = plugin_by( participant );
-			let given = Object.keys( fields ).filter( function ( field ) { return fields[ field ] !== undefined; } );
-			let changes = changed_fields( record, fields, given ).join( ', ' );
-			if ( changes )
-			{
-				sent( await asked( 'User_BeforeChange', null, [ plugin_user( record ), changes, by ], participant ) );
-			}
-			let changed_record = null;
-			try
-			{
-				changed_record = users.Update( record.Id, fields );
-			}
-			catch ( error )
-			{
-				refuse( 400, error.message );
-			}
-			if ( changes )
-			{
-				tell( [ [ 'User_Changed', null, [ plugin_user( changed_record ), by ] ] ], participant );
-			}
-			events.Send( { Kind: 'users' } );
-			return { User: users.Public( changed_record, true ) };
+			return { User: model.Users.View( user ) };
 		},
 	} );
 
@@ -2426,26 +1931,11 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the account\'s id' },
 		},
 		Events: [ 'User_BeforeDelete', 'User_Deleted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let record = user_of( string_of( args.Id ) );
-			if ( record.Type === 'owner' )
-			{
-				refuse( 409, 'the owner is not deleted' );
-			}
-			if ( !is_administrator( participant ) && guarded( record ) )
-			{
-				refuse( 403, 'the Administrator\'s and the Managers\' accounts are the Administrator\'s to delete' );
-			}
-			let by = plugin_by( participant );
-			let user = plugin_user( record );
-			sent( await asked( 'User_BeforeDelete', null, [ user, by ], participant ) );
-			await clear_roles( record.Id );
-			users.Delete( record.Id );
-			tell( [ [ 'User_Deleted', null, [ user, by ] ] ], participant );
-			events.Send( { Kind: 'users' } );
-			return { Deleted: record.Id };
+			let user = await model.Users.Delete( model.As( participant ), args.Id );
+			return { Deleted: user.Id };
 		},
 	} );
 
@@ -2462,31 +1952,11 @@ function Operations( Context )
 			Name: { Type: 'string', Required: true, Description: 'the token\'s name, unique for the account' },
 		},
 		Events: [ 'Token_BeforeMint', 'Token_Minted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let record = user_of( string_of( args.Id ) );
-			if ( !may_see( participant, record.Id ) || ( record.Type === 'service' && !may_manage( participant ) ) )
-			{
-				refuse( 403, 'another account\'s tokens' );
-			}
-			let name = text_of( object_of( args ).Name ).trim();
-			let value = null;
-			// A token's value is handed to no plugin: its account and its name are. The before is asked ahead of the
-			// account's own checks (a name that is taken).
-			let by = plugin_by( participant );
-			let user = plugin_user( record );
-			sent( await asked( 'Token_BeforeMint', null, [ user, name, by ], participant ) );
-			try
-			{
-				value = users.MintToken( record.Id, name );
-			}
-			catch ( error )
-			{
-				refuse( 400, error.message );
-			}
-			tell( [ [ 'Token_Minted', null, [ user, name, by ] ] ], participant );
-			return { Token: value, Name: name };
+			let token = await model.Users.Mint( model.As( participant ), args.Id, object_of( args ).Name );
+			return { Token: token.Value, Name: token.Name };
 		},
 	} );
 
@@ -2501,21 +1971,11 @@ function Operations( Context )
 			Name: { Type: 'string', Required: true, Description: 'the token\'s name' },
 		},
 		Events: [ 'Token_Revoked' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let record = user_of( string_of( args.Id ) );
-			if ( !may_see( participant, record.Id ) )
-			{
-				refuse( 403, 'another account\'s tokens' );
-			}
-			let name = string_of( args.Name );
-			if ( !users.RevokeToken( record.Id, name ) )
-			{
-				refuse( 404, 'no token named ' + name );
-			}
-			tell( [ [ 'Token_Revoked', null, [ plugin_user( record ), name, plugin_by( participant ) ] ] ], participant );
-			return { Revoked: name };
+			let token = await model.Users.Revoke( model.As( participant ), args.Id, args.Name );
+			return { Revoked: token.Name };
 		},
 	} );
 
@@ -2530,58 +1990,10 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the account\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
-			let record = user_of( string_of( args.Id ) );
-			if ( !may_see( participant, record.Id ) )
-			{
-				refuse( 403, 'another account\'s page' );
-			}
-			let entries = [];
-			function note( kind, at, project, plan, more )
-			{
-				entries.push( Object.assign( { Kind: kind, At: at, Project: { Id: project.Id, Name: project.Name }, Plan: { Id: plan.Id, Title: plan.Title } }, more || {} ) );
-			}
-			for ( let project of await store.ListProjects() )
-			{
-				let ids = TREE.ItemIds( project.Items || [] ).concat( TREE.ItemIds( project.Archive || [] ) );
-				for ( let id of ids )
-				{
-					let read = await store.ReadPlan( id );
-					if ( !read )
-					{
-						continue;
-					}
-					for ( let thread of read.Threads || [] )
-					{
-						( thread.Replies || [] ).forEach( function ( reply, index )
-						{
-							if ( reply.By === record.Login )
-							{
-								note( index ? 'reply' : 'thread', reply.At, project, read.Plan, { Thread: thread.Id, Text: String( reply.Text || '' ).slice( 0, 160 ) } );
-							}
-						} );
-						if ( thread.Resolved && thread.Resolved.By === record.Login )
-						{
-							note( 'resolved', thread.Resolved.At, project, read.Plan, { Thread: thread.Id } );
-						}
-						if ( thread.Applied && thread.Applied.By === record.Login )
-						{
-							note( 'applied', thread.Applied.At, project, read.Plan, { Thread: thread.Id, Text: String( thread.Applied.Outcome || '' ).slice( 0, 160 ) } );
-						}
-					}
-					for ( let revision of await store.ListRevisions( id ) )
-					{
-						if ( revision.By === record.Login )
-						{
-							note( 'revision', revision.At, project, read.Plan, { Revision: revision.Revision, Reason: revision.Reason || null } );
-						}
-					}
-				}
-			}
-			entries.sort( function ( a, b ) { return ( a.At < b.At ) ? 1 : ( ( a.At > b.At ) ? -1 : 0 ); } );
-			return { User: users.Public( record, false ), Activity: entries.slice( 0, ACTIVITY_LIMIT ) };
+			return await ( await model.As( participant ).User( args.Id ) ).Activity();
 		},
 	} );
 
@@ -2623,11 +2035,11 @@ function Operations( Context )
 		Model: model,
 		Perform: Perform,
 		Shared: {
-			RolesOf: roles_of,
-			NeededPlan: needed_plan,
-			ClearRoles: clear_roles,
+			RolesOf: model.Users.RolesOf,
+			NeededPlan: model.Users.NeededPlan,
+			ClearRoles: model.Users.ClearRoles,
 			PluginsSettled: plugins_settled,
-			InstructionsAdded: instructions_added,
+			InstructionsAdded: model.Settings.InstructionsAdded,
 		},
 	};
 }

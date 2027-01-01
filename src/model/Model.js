@@ -5,12 +5,15 @@
 // above it: no HTTP, no page, no script. It owns the model's events (Events.js). An application reaches the objects
 // through a session, which acts as one participant.
 //
-//   Model( { Store, Settings, Users?, Git?, Runs?, Runner?, Plugins?, PluginGate?, PluginDebug? } ) -> { As, Check,
-//                                  Events, Names, Ask, Tell, Threads, Plans, Folders, Items, Projects, Trash, Runs,
-//                                  Plugins, Shared }
+//   Model( { Store, Settings, Users?, Git?, Runs?, Runner?, Plugins?, PluginGate?, PluginDebug?, LlmCheck?, People?,
+//            Url?, Guide? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Folders, Items, Projects,
+//                                  Trash, Runs, Plugins, Users, Llms, Settings }
 //     Runs and Runner are the records of runs (Runs.js) and what carries a run out (Runner.js): the model is handed
 //     them and uses them as they are. Plugins, PluginGate and PluginDebug are what runs the plugins (Plugins.js),
-//     what asks on their behalf (PluginGate.js) and what debugs one (PluginDebug.js): handed in the same way
+//     what asks on their behalf (PluginGate.js) and what debugs one (PluginDebug.js): handed in the same way.
+//     Users is the registry of accounts (Users.js). LlmCheck asks a connection's service what it answers (Check of
+//     Llm.js, which is used when none is handed). People says the Server identifies people; Url() answers the
+//     address the API is reached at, and Guide is where the guide is: what the instructions are made with
 //
 //   As( Participant ) -> a session, frozen:
 //     Participant                  the one it acts as, as the application made it (Participants.js)
@@ -32,6 +35,14 @@
 //                                  and the answers (Plugin.js); the Administrator's and the Managers'
 //     Tasks( Project? )            async: the tasks a run can be asked for, a collection (Run.js): the Server's, or
 //                                  the ones the project with that id enables
+//     Me()                         async: who the participant is to this Server, as the API answers it (Settings.js)
+//     Users()                      async: the accounts, a collection (User.js)
+//     User( Id )                   async: a User (User.js): the participant's own, or any for one who manages
+//     Llms()                       async: the LLM connections, a collection (Llm.js)
+//     Llm( Id )                    async: an Llm (Llm.js); refuses when there is none
+//     Settings()                   async: the Server's settings (Settings.js); the Administrator's and the Managers'
+//     View()                       async: the look that is kept (Settings.js)
+//     Instructions()               async: what an LLM is told of this Server, a text (Settings.js)
 //     Waiting()                    async: the threads that wait on the participant, a collection (Thread.js)
 //
 //   Check( Account, Action, Find, Missing? )   async: who may, by role (plan User Management, Step 3), in the one place
@@ -44,9 +55,8 @@
 //   Ask( Name, Project, Values, Participant )   async: the before event; answers the listener's refusal
 //                                  ({ Sentence, Plugin? }), or null
 //   Tell( After, Participant )     the after events, in order, each [ Name, Project, Values ]; nothing waits
-//   Threads, Plans, Folders, Items, Projects, Trash, Runs, Plugins   what the faces need of each object: View and the rest
+//   Threads, Plans, Folders, Items, Projects, Trash, Runs, Plugins, Users, Llms, Settings   what the faces need of each object: View and the rest
 //   CONTEXT_KEPT, PARENT_REFUSED   two sentences of refusal that more than one object says
-//   Shared                         what the operations that are not moved yet still use of the model, until their step
 
 const RULES = require( '../Rules.js' );
 const ANCHORS = require( '../Anchors.js' );
@@ -64,6 +74,10 @@ const ITEMS = require( './Items.js' );
 const TRASH = require( './Trash.js' );
 const RUN = require( './Run.js' );
 const PLUGIN = require( './Plugin.js' );
+const USER = require( './User.js' );
+const LLM = require( './Llm.js' );
+const SETTINGS = require( './Settings.js' );
+const LLM_CLIENT = require( '../Llm.js' );
 
 const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
 const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
@@ -117,6 +131,17 @@ function Model( Context )
 			return project.States;
 		}
 		return states();
+	}
+
+
+	// The names of the fields that are not in Given what they are in Kept. Nothing, null, false and no text are one.
+	function changed_fields( kept, given, fields )
+	{
+		function plain( value )
+		{
+			return ( value === undefined || value === null || value === false || value === '' ) ? 'null' : JSON.stringify( value );
+		}
+		return fields.filter( function ( field ) { return plain( kept[ field ] ) !== plain( given[ field ] ); } );
 	}
 
 
@@ -585,6 +610,17 @@ function Model( Context )
 		PluginDebug: context.PluginDebug || null,
 		Names: event_names,
 		Plugins: null,
+		LlmCheck: context.LlmCheck || LLM_CLIENT.Check,
+		People: context.People === true,
+		Url: context.Url || null,
+		Guide: context.Guide || null,
+		Events: model_events,
+		States: states,
+		ChangedFields: changed_fields,
+		HandedOf: handed_of,
+		Accounts: null,
+		Llms: null,
+		ServerSettings: null,
 		Now: now,
 		TextOf: text_of,
 		IsDocument: is_document,
@@ -612,6 +648,9 @@ function Model( Context )
 	core.Threads = THREAD.Threads( core );
 	core.Runs = RUN.Runs( core );
 	core.Plugins = PLUGIN.Plugins( core );
+	core.Accounts = USER.Users( core );
+	core.Llms = LLM.Llms( core );
+	core.ServerSettings = SETTINGS.Settings( core );
 
 
 	//-----------------------------------------------------------------
@@ -677,6 +716,38 @@ function Model( Context )
 			{
 				return await core.Runs.Tasks( session, Project );
 			},
+			Me: async function ()
+			{
+				return await core.ServerSettings.Me( session );
+			},
+			Users: async function ()
+			{
+				return await core.Accounts.List( session );
+			},
+			User: async function ( Id )
+			{
+				return await core.Accounts.Find( session, Id );
+			},
+			Llms: async function ()
+			{
+				return await core.Llms.List( session );
+			},
+			Llm: async function ( Id )
+			{
+				return await core.Llms.Find( session, Id );
+			},
+			Settings: async function ()
+			{
+				return await core.ServerSettings.Read( session );
+			},
+			View: async function ()
+			{
+				return await core.ServerSettings.Look( session );
+			},
+			Instructions: async function ()
+			{
+				return await core.ServerSettings.Instructions( session );
+			},
 			Waiting: async function ()
 			{
 				return await core.Threads.Waiting( session );
@@ -701,31 +772,9 @@ function Model( Context )
 		Trash: core.Trash,
 		Runs: core.Runs,
 		Plugins: core.Plugins,
-		Shared: {
-			Now: now,
-			TextOf: text_of,
-			IsDocument: is_document,
-			MayManage: may_manage,
-			VisibleProjects: visible_projects,
-			VisiblePlanIds: visible_plan_ids,
-			Speakers: speakers,
-			Summarize: summarize,
-			Refind: refind,
-			PlaceAnchor: place_anchor,
-			HandedPlan: handed_plan,
-			HandedProject: handed_project,
-			HandedThread: handed_thread,
-			HandedPlace: handed_place,
-			HandedFolder: handed_folder,
-			PlaceAt: place_at,
-			States: states,
-			ProjectStates: project_states,
-			IsContextItem: is_context_item,
-			ProjectQueue: project_queue,
-			ChangeProject: change_project,
-			By: by_of,
-			HandedOf: handed_of,
-		},
+		Users: core.Accounts,
+		Llms: core.Llms,
+		Settings: core.ServerSettings,
 	};
 }
 
