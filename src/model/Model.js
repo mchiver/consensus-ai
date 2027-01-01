@@ -14,7 +14,10 @@
 //                                  when not. Missing is the sentence when there is no project
 //     Plan( Id )                   async: a Plan (Plan.js); refuses when there is none, or the participant may not read it
 //     Plans()                      async: every plan and document the participant may see, a collection (Plan.js)
-//     Project( Id )                async: a Project (Project.js); refuses as Plan does
+//     Project( Id?, Options? )     async: a Project (Project.js): the one with that id, or the one project of a store
+//                                  that holds one alone; refuses when there is none, or the participant may not do
+//                                  what it is found for (Options.For, an action; read when not given)
+//     Projects()                   async: every project the participant may see, a collection (Project.js)
 //     Item( Id )                   async: the Folder or the Plan with that id, in whichever project holds it (Items.js)
 //     Place( Project, Parent? )    a place in a tree by its ids, for MoveTo and CopyTo (Items.js)
 //     Trash()                      async: the trashed items of every project, a collection (Trash.js)
@@ -544,6 +547,9 @@ function Model( Context )
 		CONTEXT_KEPT: CONTEXT_KEPT,
 		PARENT_REFUSED: PARENT_REFUSED,
 		ProjectStates: project_states,
+		ProjectQueue: project_queue,
+		VisibleProjects: visible_projects,
+		Users: users,
 		IsContextItem: is_context_item,
 		ChangeProject: change_project,
 		ChangedProject: changed_project,
@@ -612,9 +618,13 @@ function Model( Context )
 			{
 				return await core.Plans.List( session );
 			},
-			Project: async function ( Id )
+			Project: async function ( Id, Options )
 			{
-				return await core.Projects.Find( session, Id );
+				return await core.Projects.Find( session, Id, Options );
+			},
+			Projects: async function ()
+			{
+				return await core.Projects.List( session );
 			},
 			Item: async function ( Id )
 			{

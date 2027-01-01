@@ -109,13 +109,19 @@ function Items( Core )
 		{
 			return Core.Projects.Make( Session, Project );
 		}
+		await Session.May( 'read', Project );
 		return await Object_( Session, Project, parent );
 	}
 
 
-	// What an item holds itself, as objects; Kinds keeps the nodes of those kinds.
+	// What an item holds itself, as objects; Kinds keeps the nodes of those kinds. Read by who may read the project:
+	// a Project is handed to one who manages the Server too (Project.js), and what it holds is not theirs by that.
 	async function Under( Session, Project, Id, Kinds )
 	{
+		if ( Project )
+		{
+			await Session.May( 'read', Project );
+		}
 		let found = Project ? ( TREE.Find( Project.Items, Id ) || TREE.Find( Project.Archive || [], Id ) ) : null;
 		let nodes = ( found && Array.isArray( found.Node.Items ) ) ? found.Node.Items : [];
 		let objects = [];

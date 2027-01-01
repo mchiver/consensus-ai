@@ -35,14 +35,12 @@
 
 const PARTICIPANTS = require( './Participants.js' );
 const TREE = require( './Tree.js' );
-const PORT = require( './ProjectPort.js' );
 const LLMS = require( './Llms.js' );
 const TASKS = require( './Tasks.js' );
 const ROLES = require( './Roles.js' );
 const LLM = require( './Llm.js' );
 const INSTRUCTIONS = require( './Instructions.js' );
 const VIEW = require( './View.js' );
-const INTERACTION = require( './Interaction.js' );
 const PLUGINS = require( './Plugins.js' );
 const PLUGIN_GATE = require( './PluginGate.js' );
 const MODEL = require( './model/Model.js' );
@@ -71,9 +69,20 @@ const STREAM_KINDS = {
 	Thread_Moved: 'anchored',
 	Thread_Deleted: 'thread-deleted',
 	Thread_Committed: 'committed',
+	Project_Imported: 'imported',
 };
 
 // The events that change a project's tree: the page is told that the project changed.
+// The events of a project, and what the page is told for each.
+const STREAM_PROJECTS = {
+	Project_Created: 'project',
+	Project_Changed: 'project',
+	Project_Deleted: 'project',
+	Project_Moved: 'project',
+	Project_Imported: 'project',
+	Project_Mounted: 'projects',
+};
+
 const STREAM_TREE = [
 	'Plan_Created', 'Plan_Moved', 'Plan_Copied', 'Plan_Archived', 'Plan_Restored', 'Plan_Trashed',
 	'Folder_Created', 'Folder_Renamed', 'Folder_Deleted', 'Folder_Moved', 'Folder_Copied',
@@ -161,6 +170,10 @@ function Operations( Context )
 				events.Send( { Project: handed.Project.Id, Kind: 'project' } );
 			}
 		}
+		if ( STREAM_PROJECTS[ name ] && values[ 0 ] && values[ 0 ].Id )
+		{
+			events.Send( { Project: values[ 0 ].Id, Kind: STREAM_PROJECTS[ name ] } );
+		}
 		let kind = STREAM_KINDS[ name ];
 		if ( !kind || copied )
 		{
@@ -186,20 +199,15 @@ function Operations( Context )
 
 	// What the operations that are not moved yet still use of the model, until their object's step.
 	let shared = model.Shared;
-	let now = shared.Now;
 	let text_of = shared.TextOf;
 	let may_manage = shared.MayManage;
-	let visible_projects = shared.VisibleProjects;
 	let speakers = shared.Speakers;
-	let summarize = shared.Summarize;
 	let plugin_plan = shared.HandedPlan;
 	let plugin_project = shared.HandedProject;
 	let plugin_by = shared.By;
 	let handed_of = shared.HandedOf;
 	let tell = model.Tell;
 	let states = shared.States;
-	let project_states = shared.ProjectStates;
-	let project_queue = shared.ProjectQueue;
 	let list = [];
 	let by_name = {};
 
@@ -304,6 +312,17 @@ function Operations( Context )
 	function string_of( value )
 	{
 		return ( value === undefined || value === null ) ? '' : String( value );
+	}
+
+
+	// A project written with nothing changed raises no event, and its version went up all the same: the page is
+	// told here, so that it holds the version that is kept.
+	function told_unchanged( project, kind )
+	{
+		if ( !project.Did.length )
+		{
+			events.Send( { Project: project.Id, Kind: kind } );
+		}
 	}
 
 
@@ -448,61 +467,6 @@ function Operations( Context )
 		{
 			// a run's event that could not be told breaks no run
 		} );
-	}
-
-
-	// What a change of a project's settings changes, as the names of its fields: Name and each of Values that is
-	// not what the project has. Nothing, null and false are one; so is an empty list of plugins.
-	function project_changes( project, name, values )
-	{
-		function plain( value, field )
-		{
-			if ( value === undefined || value === null || value === false )
-			{
-				return 'null';
-			}
-			if ( field === 'Plugins' && Array.isArray( value ) && !value.length )
-			{
-				return 'null';
-			}
-			return JSON.stringify( value );
-		}
-		let changes = [];
-		if ( name && name !== project.Name )
-		{
-			changes.push( 'Name' );
-		}
-		for ( let field of Object.keys( values ) )
-		{
-			if ( plain( project[ field ], field ) !== plain( values[ field ], field ) )
-			{
-				changes.push( field );
-			}
-		}
-		return changes;
-	}
-
-
-	// Before a project's settings change: Project_BeforeChange, handed the project as it is and the names of what
-	// changes. A change that changes nothing is not asked about, and neither is one of the list of plugins: no
-	// script keeps itself, or another, switched on.
-	async function asked_change( project, changes, participant )
-	{
-		if ( !changes.length || changes.includes( 'Plugins' ) )
-		{
-			return null;
-		}
-		return await asked( 'Project_BeforeChange', project, [ plugin_project( project ), changes.join( ', ' ), plugin_by( participant ) ], participant );
-	}
-
-
-	// After it: Project_Changed, handed the project as it now is.
-	function tell_change( project, changes, participant )
-	{
-		if ( changes.length )
-		{
-			tell( [ [ 'Project_Changed', project, [ plugin_project( project ), plugin_by( participant ) ] ] ], participant );
-		}
 	}
 
 
@@ -676,25 +640,25 @@ function Operations( Context )
 			let by = plugin_by( participant );
 			if ( isolated )
 			{
-				let changes = [];
-				let result = sent( await change_project( isolated, undefined, async function ( project )
+				let done = await model.Projects.Change( participant, isolated, undefined, async function ( project )
 				{
-					changes = ( JSON.stringify( project.View || {} ) === JSON.stringify( merged.View ) ) ? [] : [ 'View' ];
-					let stopped = await asked_change( project, changes, participant );
-					if ( stopped )
-					{
-						return stopped;
-					}
-					if ( Object.keys( merged.View ).length )
-					{
-						project.View = merged.View;
-					}
-					else
-					{
-						delete project.View;
-					}
-				} ) );
-				tell_change( result.Project, changes, participant );
+					let same = ( JSON.stringify( project.View || {} ) === JSON.stringify( merged.View ) );
+					return {
+						Changes: same ? [] : [ 'View' ],
+						Apply: function ()
+						{
+							if ( Object.keys( merged.View ).length )
+							{
+								project.View = merged.View;
+							}
+							else
+							{
+								delete project.View;
+							}
+						},
+					};
+				} );
+				told_unchanged( { Id: isolated, Did: done.Changes }, 'project' );
 			}
 			else
 			{
@@ -991,12 +955,6 @@ function Operations( Context )
 	}
 
 
-	function present_interaction( project )
-	{
-		return { Project: project.Id, Interaction: INTERACTION.Filled( project.Interaction ), Text: INTERACTION.Lines( project.Interaction ), Shape: INTERACTION.Shape() };
-	}
-
-
 	define( {
 		Name: 'read_interaction',
 		Method: 'GET',
@@ -1005,9 +963,11 @@ function Operations( Context )
 		Parameters: {
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			return present_interaction( await interaction_project( ( args || {} ).Project ) );
+			let project = await model.As( participant ).Project( ( args || {} ).Project, { Missing: 'a Project is needed' } );
+			return model.Projects.InteractionView( project );
 		},
 	} );
 
@@ -1233,39 +1193,14 @@ function Operations( Context )
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
 		Events: [ 'Project_BeforeChange', 'Project_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = object_of( args );
-			if ( !body.Interaction || typeof body.Interaction !== 'object' || Array.isArray( body.Interaction ) )
-			{
-				refuse( 400, 'Interaction must be an object of switches' );
-			}
-			let project = await interaction_project( body.Project );
-			let merged = INTERACTION.Merge( project.Interaction, body.Interaction );
-			if ( merged.Problems.length )
-			{
-				refuse( 400, merged.Problems.join( '; ' ) );
-			}
-			let changes = [];
-			let result = sent( await change_project( project.Id, undefined, async function ( kept )
-			{
-				changes = ( JSON.stringify( kept.Interaction || {} ) === JSON.stringify( merged.Interaction ) ) ? [] : [ 'Interaction' ];
-				let stopped = await asked_change( kept, changes, participant );
-				if ( stopped )
-				{
-					return stopped;
-				}
-				if ( Object.keys( merged.Interaction ).length )
-				{
-					kept.Interaction = merged.Interaction;
-				}
-				else
-				{
-					delete kept.Interaction;
-				}
-			} ) );
-			tell_change( result.Project, changes, participant );
-			return present_interaction( result.Project );
+			let project = await model.As( participant ).Project( body.Project, { For: 'settings', Missing: 'a Project is needed' } );
+			let switched = await project.SetInteraction( body.Interaction );
+			told_unchanged( switched, 'project' );
+			return model.Projects.InteractionView( switched );
 		},
 	} );
 
@@ -1456,95 +1391,17 @@ function Operations( Context )
 	}
 
 
-	// The projects as the page shows them: each item with its title, state and tally, the archived ones too (plan Run
-	// Shapes, Step 2: Archive, read-only); Context names the Context document (and whether it is still empty) and
-	// ContextFolder the folder that holds it; States the project's own; Path its folder.
-	async function present_projects( projects, name )
-	{
-		let views = {};
-		for ( let plan of await store.ListPlans() )
-		{
-			let read = await store.ReadPlan( plan.Id );
-			let summary = await summarize( plan, read ? read.Threads : [], name );
-			views[ plan.Id ] = { Title: summary.Title, State: summary.State, Tally: summary.Tally, StateLine: summary.StateLine, Created: summary.Created, Updated: summary.Updated };
-		}
-		for ( let project of projects )
-		{
-			for ( let id of TREE.ItemIds( project.Archive || [] ) )
-			{
-				let read = await store.ReadPlan( id );
-				if ( read )
-				{
-					let summary = await summarize( read.Plan, read.Threads, name );
-					views[ id ] = { Title: summary.Title, State: summary.State, Tally: summary.Tally, StateLine: summary.StateLine, Created: summary.Created, Updated: summary.Updated, Archived: true };
-				}
-			}
-		}
-		let empty = {};
-		for ( let project of projects )
-		{
-			let read = project.Context ? await store.ReadPlan( project.Context ) : null;
-			empty[ project.Id ] = !read || !read.Text.trim();
-		}
-		return projects.map( function ( project )
-		{
-			let context = project.Context ? { Id: project.Context, Empty: empty[ project.Id ] } : null;
-			return Object.assign( {}, project, { Items: present_items( project.Items, views ), Archive: present_items( project.Archive || [], views ), Context: context, ContextFolder: project.ContextFolder || null, States: project_states( project ), Interaction: INTERACTION.Filled( project.Interaction ), InteractionText: INTERACTION.Lines( project.Interaction ) } );
-		} );
-	}
-
-
-	function present_items( items, views )
-	{
-		return items.map( function ( node )
-		{
-			if ( node.Kind === 'folder' )
-			{
-				return { Kind: 'folder', Id: node.Id, Name: node.Name, Items: present_items( node.Items, views ) };
-			}
-			let view = views[ node.Id ];
-			let presented = view ? Object.assign( { Kind: node.Kind, Id: node.Id }, view ) : { Kind: node.Kind, Id: node.Id, Missing: true };
-			if ( node.Kind === 'plan' && Array.isArray( node.Items ) && node.Items.length )
-			{
-				presented.Items = present_items( node.Items, views );
-			}
-			return presented;
-		} );
-	}
-
-
-	function name_of_body( body )
-	{
-		return text_of( ( body || {} ).Name ).trim();
-	}
-
-
-	// A project is empty when its tree holds only the Context folder with only the Readme.
-	function only_context( project )
-	{
-		if ( project.Items.length !== 1 )
-		{
-			return project.Items.length === 0;
-		}
-		let first = project.Items[ 0 ];
-		if ( first.Id !== project.ContextFolder || !Array.isArray( first.Items ) )
-		{
-			return false;
-		}
-		return first.Items.every( function ( node ) { return node.Id === project.Context; } );
-	}
-
-
 	define( {
 		Name: 'list_projects',
 		Method: 'GET',
 		Path: '/projects',
 		Description: 'Every project you may see with its tree: the folders, the plans with their states and the tally of their threads, the documents of its Context folder, the archive; the id of its Readme (Context) and of its Context folder.',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			let projects = await visible_projects( participant );
-			return { Projects: await present_projects( projects, participant ) };
+			let session = model.As( participant );
+			return { Projects: await model.Projects.Views( session, await session.Projects() ) };
 		},
 	} );
 
@@ -1561,29 +1418,13 @@ function Operations( Context )
 			Mounted: { Type: 'boolean', Required: true },
 		},
 		Events: [ 'Project_Mounted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !may_manage( participant ) )
-			{
-				refuse( 403, 'the Administrator\'s' );
-			}
-			if ( typeof args.Mounted !== 'boolean' )
-			{
-				refuse( 400, 'Mounted must be true or false' );
-			}
-			let was = await store.ReadProject( string_of( args.Project ) );
-			let project = await store.SetMounted( string_of( args.Project ), args.Mounted );
-			if ( !project )
-			{
-				refuse( 404, 'no such project' );
-			}
-			// Mounted as it was raises nothing.
-			if ( !was || ( was.Mounted === true ) !== ( project.Mounted === true ) )
-			{
-				tell( [ [ 'Project_Mounted', null, [ plugin_project( project ), project.Mounted === true, plugin_by( participant ) ] ] ], participant );
-			}
-			events.Send( { Kind: 'projects', Project: project.Id } );
-			return { Project: { Id: project.Id, Name: project.Name, Mounted: project.Mounted } };
+			let project = await model.As( participant ).Project( args.Project, { For: 'admin' } );
+			let mounted = await project.SetMounted( args.Mounted );
+			told_unchanged( mounted, 'projects' );
+			return { Project: { Id: mounted.Id, Name: mounted.Name, Mounted: mounted.Mounted } };
 		},
 	} );
 
@@ -1601,36 +1442,17 @@ function Operations( Context )
 			Path: { Type: 'string', Description: 'the project\'s folder' },
 		},
 		Events: [ 'Project_BeforeCreate', 'Project_Created' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let name = name_of_body( body );
-			let path = ( typeof body.Path === 'string' ) ? body.Path.trim() : '';
-			if ( !name && !path )
+			let projects = await model.As( participant ).Projects();
+			let project = await projects.Add( body.Name, { Path: body.Path } );
+			if ( project.Did.includes( 'opened' ) )
 			{
-				refuse( 400, 'Name is required' );
+				return Answer( 200, { Project: model.Projects.View( project ), Opened: true } );
 			}
-			// A folder that holds a project already is opened, and that is a project made here too: the same events.
-			let by = plugin_by( participant );
-			sent( await asked( 'Project_BeforeCreate', null, [ name || '', path, by ], participant ) );
-			if ( path )
-			{
-				let opened = await store.OpenProject( path );
-				if ( opened )
-				{
-					tell( [ [ 'Project_Created', null, [ plugin_project( opened ), by ] ] ], participant );
-					events.Send( { Project: opened.Id, Kind: 'project' } );
-					return Answer( 200, { Project: opened, Opened: true } );
-				}
-			}
-			if ( !name )
-			{
-				refuse( 400, 'Name is required' );
-			}
-			let project = await store.CreateProject( { Name: name, Path: path || undefined } );
-			tell( [ [ 'Project_Created', null, [ plugin_project( project ), by ] ] ], participant );
-			events.Send( { Project: project.Id, Kind: 'project' } );
-			return { Project: project };
+			return { Project: model.Projects.View( project ) };
 		},
 	} );
 
@@ -1658,138 +1480,16 @@ function Operations( Context )
 			Version: { Type: 'integer', Description: 'the project version the change was made from; refused when it moved on' },
 		},
 		Events: [ 'Project_BeforeChange', 'Project_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let name = name_of_body( body );
-			let fields = project_fields( body );
-			if ( fields.Problems.length )
-			{
-				refuse( 400, fields.Problems[ 0 ], { Problems: fields.Problems } );
-			}
-			if ( !name && !Object.keys( fields.Values ).length )
-			{
-				refuse( 400, 'Name is required' );
-			}
-			let changes = [];
-			let result = sent( await change_project( string_of( body.Project ), body.Version, async function ( project )
-			{
-				if ( fields.Values.States )
-				{
-					for ( let id of TREE.ItemIds( project.Items ) )
-					{
-						let read = await store.ReadPlan( id );
-						if ( read && read.Plan.Kind === 'plan' && read.Plan.State && !fields.Values.States.includes( read.Plan.State ) )
-						{
-							return refused( 400, 'the state "' + read.Plan.State + '" is used by the plan "' + read.Plan.Title + '"' );
-						}
-					}
-				}
-				changes = project_changes( project, name, fields.Values );
-				let stopped = await asked_change( project, changes, participant );
-				if ( stopped )
-				{
-					return stopped;
-				}
-				if ( name )
-				{
-					project.Name = name;
-				}
-				Object.assign( project, fields.Values );
-				if ( project.Tasks === null )
-				{
-					delete project.Tasks;
-				}
-				if ( project.Llm === null )
-				{
-					delete project.Llm;
-				}
-				if ( Array.isArray( project.Plugins ) && !project.Plugins.length )
-				{
-					delete project.Plugins;
-				}
-				for ( let flag of [ 'GitSync', 'AutoCommit' ] )
-				{
-					if ( project[ flag ] === false )
-					{
-						delete project[ flag ];
-					}
-				}
-			} ) );
-			tell_change( result.Project, changes, participant );
-			return { Project: result.Project };
+			let project = await model.As( participant ).Project( body.Project, { For: 'settings' } );
+			let updated = await project.Update( body );
+			told_unchanged( updated, 'project' );
+			return { Project: model.Projects.View( updated ) };
 		},
 	} );
-
-
-	// The project's lists as a body gives them: States (one or more names, none twice), Include, Exclude and Commands
-	// (any lines), Tasks (plan LLM Tasks, Step 1: the enabled ids; null enables them all, the list dropped), and the
-	// Work options GitSync and AutoCommit (Step 3: true or false), and Llm (Step 6: a connection's id, or null). Returns
-	// { Values, Problems }.
-	function project_fields( body )
-	{
-		let values = {};
-		let problems = [];
-		for ( let field of [ 'States', 'Include', 'Exclude', 'Commands' ] )
-		{
-			if ( body[ field ] === undefined )
-			{
-				continue;
-			}
-			let lines = Array.isArray( body[ field ] ) ? body[ field ] : String( body[ field ] || '' ).split( /\r?\n/ );
-			lines = lines.map( function ( line ) { return String( line ).trim(); } ).filter( function ( line ) { return line; } );
-			if ( field === 'States' && !lines.length )
-			{
-				problems.push( 'States must be a list of one or more names' );
-			}
-			if ( field === 'States' && new Set( lines ).size !== lines.length )
-			{
-				problems.push( 'States names a state twice' );
-			}
-			values[ field ] = lines;
-		}
-		if ( body.Tasks === null )
-		{
-			values.Tasks = null;
-		}
-		else if ( body.Tasks !== undefined )
-		{
-			let ids = ( Array.isArray( body.Tasks ) ? body.Tasks : [] ).map( function ( id ) { return String( id ).trim(); } );
-			values.Tasks = ids.filter( function ( id, index ) { return id && ids.indexOf( id ) === index; } );
-		}
-		for ( let flag of [ 'GitSync', 'AutoCommit' ] )
-		{
-			if ( body[ flag ] !== undefined )
-			{
-				values[ flag ] = ( body[ flag ] === true );
-			}
-		}
-		// The project's LLM connection (plan LLM Tasks, Step 6): one of the server's, by id; null clears it.
-		if ( body.Llm === null )
-		{
-			values.Llm = null;
-		}
-		else if ( body.Llm !== undefined )
-		{
-			let id = ( typeof body.Llm === 'string' ) ? body.Llm.trim() : '';
-			if ( !id || !LLMS.ById( settings, id ) )
-			{
-				problems.push( 'Llm names no connection of this server' );
-			}
-			values.Llm = id;
-		}
-		// The project's plugins (plan Plugins, Step 1): their names in the order they run; an empty list drops it.
-		if ( body.Plugins !== undefined )
-		{
-			let names = Array.isArray( body.Plugins ) ? body.Plugins : null;
-			if ( !names || !names.every( PLUGINS.ValidName ) || new Set( names ).size !== names.length )
-			{
-				problems.push( 'Plugins must be a list of plugin names, each a folder of .consensus/plugins and none twice' );
-			}
-			values.Plugins = names || [];
-		}
-		return { Values: values, Problems: problems };
-	}
 
 
 	// Only an empty project is deleted, and never the last one. Its Readme goes to the trash with it.
@@ -1802,39 +1502,12 @@ function Operations( Context )
 			Project: { Type: 'string', Required: true, Description: 'the project\'s id' },
 		},
 		Events: [ 'Project_BeforeDelete', 'Project_Deleted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Project );
-			let by = plugin_by( participant );
-			let deleted = null;
-			let result = await store.Queue( project_queue( id ), async function ()
-			{
-				let project = await store.ReadProject( id );
-				if ( !project )
-				{
-					return refused( 404, 'no such project' );
-				}
-				if ( ( await store.ListProjects() ).length <= 1 )
-				{
-					return refused( 409, 'the last project is never deleted' );
-				}
-				if ( !only_context( project ) || ( project.Archive || [] ).length )
-				{
-					return refused( 409, 'only an empty project is deleted: move or delete what it holds first' );
-				}
-				let stopped = await asked( 'Project_BeforeDelete', null, [ plugin_project( project ), by ], participant );
-				if ( stopped )
-				{
-					return stopped;
-				}
-				deleted = plugin_project( project );
-				await store.DeleteProject( id );
-				return { Deleted: id };
-			} );
-			sent( result );
-			tell( [ [ 'Project_Deleted', null, [ deleted, by ] ] ], participant );
-			events.Send( { Project: id, Kind: 'project' } );
-			return result;
+			let project = await model.As( participant ).Project( args.Project, { For: 'admin' } );
+			let deleted = await project.Delete();
+			return { Deleted: deleted.Id };
 		},
 	} );
 
@@ -1850,24 +1523,14 @@ function Operations( Context )
 			Before: { Type: 'string', Description: 'the id of the project it goes just before' },
 		},
 		Events: [ 'Project_Moved' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
 			let body = args || {};
-			let id = string_of( body.Project );
-			let before = ( typeof body.Before === 'string' && body.Before ) ? body.Before : null;
-			let moved = await store.ReadProject( id );
-			if ( !moved )
-			{
-				refuse( 404, 'no such project' );
-			}
-			if ( before !== null && !await store.ReadProject( before ) )
-			{
-				refuse( 400, 'Before is not a project' );
-			}
-			await store.MoveProject( id, before );
-			tell( [ [ 'Project_Moved', null, [ plugin_project( moved ), plugin_by( participant ) ] ] ], participant );
-			events.Send( { Project: id, Kind: 'project' } );
-			return { Projects: await present_projects( await store.ListProjects(), participant ) };
+			let session = model.As( participant );
+			let project = await session.Project( body.Project, { For: 'admin' } );
+			await project.MoveBefore( body.Before );
+			return { Projects: await model.Projects.Views( session, await session.Projects() ) };
 		},
 	} );
 
@@ -1875,12 +1538,6 @@ function Operations( Context )
 	//-----------------------------------------------------------------
 	// Export and import: a whole project as one json object (ProjectPort.js). The owner, or the llm participant (an
 	// agent session carrying projects from one Consensus server to another).
-
-	function may_port( participant )
-	{
-		return !!participant && participant.Role === 'owner';
-	}
-
 
 	define( {
 		Name: 'export_project',
@@ -1935,51 +1592,17 @@ function Operations( Context )
 			Into: { Type: 'object', Description: '{ Project, Parent? }: the project and folder the items go into' },
 		},
 		Events: [ 'Project_BeforeImport', 'Project_Imported' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !may_port( participant ) )
-			{
-				refuse( 403, 'only the owner or the llm imports a project' );
-			}
 			let body = args || {};
-			let options = { Mode: body.Mode, Preview: !!body.Preview, Into: body.Into };
-			let names = PARTICIPANTS.Speakers( settings ).map( function ( speaker ) { return speaker.Name; } );
-			let context = {
-				Participants: names,
-				ChangeProject: function ( id, change ) { return change_project( id, null, change ); },
-			};
-			// The file is looked at first, with nothing written: what is wrong with it is said before any plugin is asked.
-			let looked = await PORT.Import( store, body.Export, { Mode: body.Mode, Preview: true, Into: body.Into }, context );
-			if ( looked.Problems )
+			let projects = await model.As( participant ).Projects();
+			let imported = await projects.Import( body.Export, { Mode: body.Mode, Preview: !!body.Preview, Into: body.Into } );
+			if ( imported.Preview )
 			{
-				refuse( 400, 'the file cannot be imported: ' + looked.Problems[ 0 ], { Problems: looked.Problems } );
+				return Answer( 200, { Preview: imported.Preview } );
 			}
-			if ( options.Preview )
-			{
-				return Answer( 200, { Preview: looked.Preview } );
-			}
-			// How it comes in: into a project, as a new one, or as a copy of or merged with the one that is here. A
-			// project that is here with no Mode is refused below, and no plugin is asked about it.
-			let by = plugin_by( participant );
-			let here = looked.Preview.Project || {};
-			let how = body.Into ? 'into' : ( here.Exists ? string_of( body.Mode ) : 'new' );
-			if ( how )
-			{
-				sent( await asked( 'Project_BeforeImport', null, [ text_of( here.Name ), how, by ], participant ) );
-			}
-			let result = await PORT.Import( store, body.Export, options, context );
-			if ( result.Problems )
-			{
-				refuse( 400, 'the file cannot be imported: ' + result.Problems[ 0 ], { Problems: result.Problems } );
-			}
-			let report = result.Report;
-			for ( let id of report.Written )
-			{
-				changed( id, 'imported' );
-			}
-			tell( [ [ 'Project_Imported', null, [ plugin_project( report.Project ), by ] ] ], participant );
-			events.Send( { Project: report.Project.Id, Kind: 'project' } );
-			return { Report: report };
+			return { Report: imported.Report };
 		},
 	} );
 
@@ -3243,43 +2866,14 @@ function Operations( Context )
 			Version: { Type: 'integer', Description: 'the project version the change was made from' },
 		},
 		Events: [ 'Project_BeforeChange', 'Project_Changed' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			needs_users();
 			let body = object_of( args );
-			let roles = ROLES.Clean( body );
-			for ( let role of ROLES.ROLES )
-			{
-				for ( let id of roles[ role ] )
-				{
-					let record = users.Get( id );
-					if ( !record )
-					{
-						refuse( 400, 'no account with the id ' + id );
-					}
-					if ( record.Type === 'owner' )
-					{
-						refuse( 400, 'the owner needs no role folder' );
-					}
-					if ( ( record.Type === 'service' ) !== ( role === 'Service' ) )
-					{
-						refuse( 400, ( record.Type === 'service' ) ? 'a Service account goes in the Service folder only' : 'the Service folder takes Service accounts only' );
-					}
-				}
-			}
-			let changes = [];
-			let result = sent( await change_project( string_of( body.Project ), body.Version, async function ( project )
-			{
-				changes = ( JSON.stringify( ROLES.Clean( project.Roles || {} ) ) === JSON.stringify( roles ) ) ? [] : [ 'Roles' ];
-				let stopped = await asked_change( project, changes, participant );
-				if ( stopped )
-				{
-					return stopped;
-				}
-				project.Roles = roles;
-			} ) );
-			tell_change( result.Project, changes, participant );
-			return { Project: result.Project };
+			let project = await model.As( participant ).Project( body.Project, { For: 'roles' } );
+			let changed_roles = await project.SetRoles( body, { Version: body.Version } );
+			told_unchanged( changed_roles, 'project' );
+			return { Project: model.Projects.View( changed_roles ) };
 		},
 	} );
 

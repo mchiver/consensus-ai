@@ -598,5 +598,133 @@
 				"Text": "**Departure: more of the Project before its step**\n\n**The plan says:** for the Plan's step, `Project.js` holds of the Project only its `Id` and `Name` until the Project's own step.\n\n**What was built:** `Project.js` (124 lines) now also has `Folders()` and `Export()`, and the session finds a project by its id (`Session.Project`). The faces of a folder reach the folder through its project, and export_project is in this step's row of the table (\"the exports\").\n\n**Why:** the table puts the folders and the exports in this step, and both start from a project.\n\n**The passage should read:** For the Plan's step that is `Project.js`, which holds of the Project only its `Id` and `Name`, and in `Model.js` what making a plan needs of the tree and the project. The Folder's step adds the project's folders and its export, and the session finds a project by its id; the rest of the Project comes with its own step."
 			}
 		]
+	},
+	{
+		"Id": "thr-sng-w2n-xrv",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T05:31:39.380Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T05:32:26.269Z",
+			"Revision": 20,
+			"RevisionId": "rev-26m-q0y-5qy",
+			"Outcome": "Step 4 accepted: the Project is an object of the model, the session answers the projects, and ten more operations are faces. Three steps remain; the plan stays Working."
+		},
+		"Created": "2027-01-01T03:51:40.990Z",
+		"Replies": [
+			{
+				"Id": "rep-lgt-xt1-r2n",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T03:51:40.990Z",
+				"Text": "**Build log, Step 4: the Project**\n\n**What was built**\n\n- **The Project is an object of the model** (`src/model/Project.js`, 850 lines, from 124). Read: `Id`, `Name`, `Mounted`, `Version`, `States`, `Roles`, `Did`, `Settings( Name )`. Asked for: `Folders()`, `Plans()`, `Documents()`, `Readme()`, `Interaction()`. Acts: `Update`, `SetRoles`, `SetInteraction`, `SetMounted`, `MoveBefore`, `Delete`, `Export`.\n- **The projects are a collection of the session,** `Session.Projects()`: every project its participant may see, with `Add( Name, { Path } )` and `Import( Export, { Mode, Preview, Into } )`.\n- **Ten operations are faces:** list_projects, create_project, update_project, delete_project, move_project, mount_project, import_project, set_roles, read_interaction, write_interaction. 41 of the 78 operations now check roles in the model.\n- **One change of a project's settings is one function** (`Projects.Change`): it asks `Project_BeforeChange`, writes, and tells `Project_Changed`. `Update`, `SetRoles` and `SetInteraction` use it, and so does write_view for a Sidecar's project, whose own step is the last.\n- **The page hears the projects through the listener:** made, changed, deleted, moved, imported, shown and hidden. An import carries the plans it wrote.\n- **`src/Operations.js` went from 3,360 to 2,954 lines.**\n\n**How it was checked**\n\n- `test/ModelProject.test.js`, 9 new tests over a store with no server: every member, every refusal with its sentence, each role from both sides (a Member, a Service account, a Watcher, a stranger, an Owner of the project, and one who manages the Server with no role in it), each event asked and told, a listener refusing each act with everything left as it was, ten changes at once, two changes from one version, one project deleted twice at once.\n- All non-browser test files: 348 of 348, and **no existing test was changed.** `test/support/Model.js` gained the project's event names and an optional registry of users.\n- The definitions of the 78 operations compared with the last commit: Name, route, Description, Parameters, Events and Status are all the same.\n- Mutation: the role check taken out of finding a project and out of `Update` failed two API tests (users and roles; a project's settings) and three tests of the model, and was put back.\n- Ui: 49 of 49 on the third run. **The first two runs failed** at \"the task buttons on the plan page\" (the project's settings did not say Saved within ten seconds), and the five tests that failed after it were stopped by the panel it left open; both runs then did not end and I stopped them. That test has failed this way before this step, on and off. A probe of the same clicks over a fresh server saved every time, and the same request over the API answers 200. I have not found the cause, and cannot say this step made it no more likely.\n- Plugin pages: 9 of 9, each file run alone.\n- Not run: the desktop tests, the smoke, InteractionUi, LivePreview, ClerkSmoke.\n\n**Model:** Claude Fable 5.2\n\n**Departures** (a thread each)\n\n1. A write of a project that changes nothing raises no event, so its face tells the page itself.\n2. Members of the Project and the session that Consensus Object Model does not name.\n3. A project is found for an act: the face names the act, and the session refuses there who may not do it.\n\n**Small changes in what is answered,** each of the kind the plan allows (what is not there is said first):\n\n- A request that names a project that is not there, and is wrong in another way too, is now answered 404 \"no such project\" first: update_project, set_roles, mount_project, write_interaction.\n- mount_project had a second check of its own with the sentence \"the Administrator's\". It could not be reached through the API, the MCP server or a run's tools, which all answered \"the Administrator's and the Managers'\" first. It is gone.\n- An import into a project told the page `project` once for each write and once more at the end. It now tells it once, with the event.\n\n**Structure**\n\n- **Grew:** `src/model/Project.js` is now the largest file of the model at 850 lines. About 90 of them are what the API answers for the list of projects (`Views`), and about 100 are the reading of the settings a request hands over (`fields_of`, `changes_of`).\n- **Could be cut out:** those two, each into a file of its own beside `Project.js`.\n- **Written more than once:** a face of a project's act is the same four lines each time (find the project for the act, call the member, tell the page if nothing changed, answer its record).\n- **Written more than once:** `started` and `plan_added` are in both `test/ModelFolder.test.js` and `test/ModelProject.test.js`; with `tree_of` they belong in `test/support/Model.js`.\n- **Left in `Operations.js` for later steps:** `interaction_project` (list_plugins and debug_plugin still find their project with it; Step 6) and the wrapper `change_project` (an account taken out of every project's roles; Step 7).\n\n**To look at**\n\n- **A trap in the tests' world:** the plan and the document that `test/support/Model.js` makes are in no project's tree. A project's `Plans()` does not list them, and a test that needs a plan in the tree adds its own.\n- **Which of two writes that arrive together is made first is not promised.** Each asks who may (a read of the project) before it waits its turn in the project's queue. Both are made whole and in turn. This was so before this plan. It may be why the ModelPlan test \"writes that arrive together on one plan\" failed once in Step 3; I have not shown that.\n- `src/model/Project.js`, the header: the Project as a script will meet it.\n- The running Sidecar still has the old code until you restart it."
+			}
+		]
+	},
+	{
+		"Id": "thr-t2o-idf-r92",
+		"Anchor": {
+			"Text": "The page's stream is a listener of the model's events",
+			"Prefix": "nsus has, run whole, unchanged. ",
+			"Suffix": ". Each listener is told in a lin"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T05:31:33.389Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T05:32:26.149Z",
+			"Revision": 18,
+			"RevisionId": "rev-z4s-rcu-5ab",
+			"Outcome": "A write of a project that changes nothing raises no event and still raises the project's version; the face of that write tells the page itself."
+		},
+		"Created": "2027-01-01T03:51:41.028Z",
+		"Replies": [
+			{
+				"Id": "rep-a1b-jrs-uty",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T03:51:41.028Z",
+				"Text": "**Departure: a write that changes nothing, and the page**\n\n**The plan says:** the page's stream is a listener of the model's events.\n\n**What was built:** a change of a project's settings that changes nothing raises no event (as before), and the project is written all the same, so its version goes up (as before). The page must still hear of it, or it holds an old version and its next change is refused as stale. With no event there is nothing for the listener to hear, so the face tells the page itself in that one case: update_project, set_roles, write_interaction, mount_project, and write_view for a Sidecar's project.\n\n**Why:** it keeps what the page is told exactly as it was. The other way is not to write at all when nothing changes; that is cleaner, and it changes an answer (the version would stay), which this plan does not allow.\n\n**The passage should read:** The page's stream is a listener of the model's events. Each listener is told in a line of its own, so none waits behind another. A write of a project that changes nothing raises no event and still raises the project's version; the face of that write tells the page itself, so that the page holds the version that is kept."
+			}
+		]
+	},
+	{
+		"Id": "thr-zur-97t-r40",
+		"Anchor": {
+			"Text": "The session finds a project, an item and the trash of every project",
+			"Prefix": "d for, as a Plan's Parent() is. ",
+			"Suffix": ", and names a place by its ids f"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T05:30:58.037Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T05:32:26.186Z",
+			"Revision": 19,
+			"RevisionId": "rev-3na-gro-9jz",
+			"Outcome": "A Project has Mounted, Version, Did and Settings( Name ); its Plans(), Documents(), Readme() and Interaction() are asked for and waited for; its settings are written by Update, SetRoles, SetInteraction and SetMounted; the session answers the projects, and Import answers what it looked at or wrote."
+		},
+		"Created": "2027-01-01T03:51:41.047Z",
+		"Replies": [
+			{
+				"Id": "rep-z7a-cyd-h31",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T03:51:41.047Z",
+				"Text": "**Departure: members that Consensus Object Model does not name**\n\n**The plan says:** its members are the ones Consensus Object Model gives it, under those names.\n\n**What was built:** those, and:\n\n- **Project, read:** `Mounted`, `Version`, `Did`, and `Settings( Name )`, which reads one setting as it is kept (Include, Exclude, Commands, Tasks, GitSync, AutoCommit, Llm, Plugins).\n- **Project, asked for and waited for:** `Plans()`, `Documents()`, `Readme()` and `Interaction()`. Consensus Object Model lists them as read; each reads the store, and each asks who may read.\n- **Project, its acts:** `Update( Changes )` is named; `SetRoles`, `SetInteraction` and `SetMounted` are what a script writes as `Roles =`, `Interaction =` and `Mounted =`.\n- **The session:** `Projects()`, every project its participant may see, with `Add` and `Import`.\n- **`Import` answers** `{ Preview, Report, Project }`: the Preview alone when only a look was asked, else the Report and the Project it was written to.\n- **Not on the Project yet:** `Trash` (it is the session's, of every project), and `Runs` and `Plugins`, which come with their steps.\n- **`Project.Plans().Add` and `Project.Documents().Add` are now there,** as Consensus Object Model puts them. The session's `Plans().Add` stays, for create_plan, which names the project in its body.\n\n**Why:** each is needed to hold the operations still, or follows the pattern of the Thread, the Plan and the Folder.\n\n**The passage should read:** The session finds a project, an item and the trash of every project, and names a place by its ids for `MoveTo` and `CopyTo`. A Project has `Mounted`, `Version` and `Did`, and reads a setting with `Settings( Name )`; its `Plans()`, `Documents()`, `Readme()` and `Interaction()` are asked for and waited for; its settings are written by `Update`, `SetRoles`, `SetInteraction` and `SetMounted`. The session answers the projects its participant may see, and `Import` answers what it looked at or what it wrote, with the Project."
+			}
+		]
+	},
+	{
+		"Id": "thr-xjt-s2t-fil",
+		"Anchor": {
+			"Text": "the rule of who may is checked in the member, not in the face",
+			"Prefix": "ugh it act as that participant: ",
+			"Suffix": ". The participant is the one the"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T05:29:15.484Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T05:32:26.219Z",
+			"Revision": 20,
+			"RevisionId": "rev-26m-q0y-5qy",
+			"Outcome": "A face that finds a project for an act names the act (For), and the session refuses there who may not do it; the member asks again."
+		},
+		"Created": "2027-01-01T03:51:41.062Z",
+		"Replies": [
+			{
+				"Id": "rep-4ib-byt-lt6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T03:51:41.062Z",
+				"Text": "**Departure: a project is found for an act**\n\n**The plan says:** the rule of who may is checked in the member, not in the face.\n\n**What was built:** the member checks, as the plan says. And the face, when it finds the project, names the act it finds it for: `Session.Project( Id, { For: 'settings' } )`. The session asks who may do that act there, before it hands the project over. Without `For` a project is found to be read.\n\nTwo things follow:\n\n- **One who manages the Server and holds no role in a project** is handed the project for its settings, its roles and the Server's part (shown, ordered, deleted), as before. They still read nothing of what it holds: `Plans()`, `Documents()`, `Readme()`, `Interaction()`, `Export()`, and what a folder holds, each ask who may read. That check is new in `Items.js` (what an item holds, and the plan it sits in).\n- **Who may not is told the same sentence as before.** A Member who asks to delete a project is told \"the Administrator's and the Managers'\", and not that they may not read it.\n\n**Why:** a project found only to be read would refuse the Managers what they may do, and would answer a stranger with the wrong sentence. Finding it with no check would hand a project's name and roles to anyone who knows its id.\n\n**The passage should read:** `Model.As( Participant )` answers a session, and the objects reached through it act as that participant: the rule of who may is checked in the member, not in the face. A face that finds a project for an act names the act (`For`), and the session refuses there who may not do it, before anything of the project is handed over; the member asks again."
+			}
+		]
 	}
 ]

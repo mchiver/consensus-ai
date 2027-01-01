@@ -6,13 +6,16 @@
 // list_revisions, read_revision, report and report_markdown are faces over it. What it does in its project's tree
 // (moved, copied, exported, archived, restored, sent to the trash) is in Items.js. Its runs come with the Run's step.
 //
-//   Plans( Core ) -> { Make, Held, IsPlan, List, Inside, View, Whole, PersonalityView, RevisionView, RevisionViews }
+//   Plans( Core ) -> { Make, Held, IsPlan, List, Inside, Collection, View, Whole, PersonalityView, RevisionView,
+//                      RevisionViews }
 //     Make( Session, Plan, Threads, Text, Project, Did? ) -> the Plan object, from what the store read
 //     Held( Plan )            what the object was made from: { Plan, Threads, Text, Project, Session }
 //     IsPlan( Value )         whether a value is a Plan of the model
 //     List( Session )         async: every plan and document the session's participant may see, a collection
 //     Inside( Session, Project, Id )   async: the plans and documents a folder or a plan holds itself, a collection
 //                             whose Add makes the new one there
+//     Collection( Session, Plans, Place )   some plans as a collection; Place ({ Project, Parent, Kind }) is where
+//                             a plan made through it goes, and of which kind it is
 //     View( Plan )            async: what the API answers for a plan: its record with its Tally and StateLine
 //     Whole( Plan )           async: what the API answers for a plan read whole: its speakers, its project, whether
 //                             it is the project's Readme, its View, its text, its threads, and a plan's Personality
@@ -636,6 +639,7 @@ function Plans( Core )
 		IsPlan: IsPlan,
 		List: List,
 		Inside: Inside,
+		Collection: collection_of,
 		View: View,
 		Whole: Whole,
 		PersonalityView: PersonalityView,

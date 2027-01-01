@@ -4,6 +4,18 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2027-01-01: The Model's Objects, Step 4 accepted: the Project
+
+- **What and where:** the owner resolved the build log and its three departures; each is applied to the plan's text (a write of a project that changes nothing is told to the page by its face; the Project's and the session's further members; a project is found for an act). The Readme is updated: 57 test files, 425 tests, `src/Operations.js` at 2,954 lines, three objects remain.
+- **How it was checked:** the plan's threads read back applied and none detached.
+- **Model:** Claude Fable 5.2
+
+## 2026-12-31: The Model's Objects, Step 4 built: the Project (awaiting acceptance)
+
+- **What and where:** the Project is an object of the model (`src/model/Project.js`), and the session answers the projects (`Session.Projects()`). list_projects, create_project, update_project, delete_project, move_project, mount_project, import_project, set_roles, read_interaction and write_interaction are faces. One change of a project's settings is one function, `Projects.Change`, which write_view uses too. A project is found for an act (`Session.Project( Id, { For } )`), and what an item holds asks who may read (`src/model/Items.js`). `src/Operations.js` is 2,954 lines.
+- **How it was checked:** `test/ModelProject.test.js` (9 new); all non-browser files 348 of 348 with no existing test changed; the 78 definitions compared with the last commit; a mutation of the role check; Ui 49 of 49 on the third run (the first two failed at the task buttons test, which has failed on and off before); plugin pages 9 of 9.
+- **Model:** Claude Fable 5.2
+
 ## 2026-12-31: The Model's Objects, Step 3 accepted: the Folder and the tree
 
 - **What and where:** the owner resolved the build log and its four departures; each is applied to the plan's text (an event may carry what else changed with it; the Folder's and the session's further members; the two faces that call the tree; the Project's folders and export). The Readme is updated: 56 test files, 416 tests, `src/Operations.js` at 3,360 lines, four objects remain.

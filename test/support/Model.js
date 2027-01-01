@@ -4,7 +4,7 @@
 // folder, with one project, one plan and one document in it, an account for each role of the project, and the
 // check of a refusal by its number and its sentence.
 //
-//   Made() -> { Folder, Store, Settings, Model, Project, PlanId, DocumentId, Told, Owner, Agent, ProjectOwner,
+//   Made( { Users? } ) -> { Folder, Store, Settings, Model, Project, PlanId, DocumentId, Told, Owner, Agent, ProjectOwner,
 //               Member, Service, Watcher, Stranger }: Told the names of the after events told, in order
 //   Cleaned( t, World )                      the folder is removed after the test
 //   Refuses( Promise, Status, Sentence )     async: the promise is refused so; answers the Refusal
@@ -32,13 +32,17 @@ const EVENTS = [
 	'Plan_BeforeRestore', 'Plan_Restored', 'Plan_BeforeTrash', 'Plan_Trashed',
 	'Folder_BeforeCreate', 'Folder_Created', 'Folder_BeforeRename', 'Folder_Renamed', 'Folder_BeforeDelete', 'Folder_Deleted',
 	'Folder_BeforeMove', 'Folder_Moved', 'Folder_BeforeCopy', 'Folder_Copied', 'Trash_BeforeEmpty', 'Trash_Emptied',
+	'Project_BeforeChange', 'Project_Changed', 'Project_BeforeCreate', 'Project_Created', 'Project_BeforeDelete', 'Project_Deleted',
+	'Project_BeforeImport', 'Project_Imported', 'Project_Mounted', 'Project_Moved',
 ];
 
 
-// A model over a store with one project and one plan in it. Answers what a test needs: the model, the store, the
+// A model over a store with one project and one plan in it (Options.Users: a registry of accounts, where a test
+// needs one). Answers what a test needs: the model, the store, the
 // plan's id, the owner, the after events that were told (Told), and an account for each role of the project.
-async function Made()
+async function Made( Options )
 {
+	let options = Options || {};
 	let folder = FS.mkdtempSync( PATH.join( OS.tmpdir(), 'consensus-model-' ) );
 	let store = STORE.Open( folder );
 	let settings = { Name: 'test', Port: 0, Scope: 'Local', States: [ 'Draft', 'Plan', 'Working', 'Finished' ], Owner: { Name: 'user', Display: 'User' } };
@@ -52,7 +56,7 @@ async function Made()
 	let plan = await store.CreatePlan( { Project: project.Id, Title: 'A plan', Text: TEXT, By: 'user', State: 'Draft' } );
 	let document = await store.CreatePlan( { Project: project.Id, Title: 'A document', Text: 'Words.\n', By: 'user', Kind: 'document' } );
 	let told = [];
-	let model = MODEL.Model( { Store: store, Settings: settings } );
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: options.Users || null } );
 	model.Events.On( '*', function ( handed, name ) { told.push( name ); } );
 	for ( let name of EVENTS )
 	{
