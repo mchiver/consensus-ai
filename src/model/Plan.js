@@ -4,7 +4,7 @@
 // a plan is and does is here: who may, what is checked, the events raised, the write and what is answered. The
 // operations list_plans, create_plan, read_plan, rename_plan, write_text, set_state, write_personality,
 // list_revisions, read_revision, report and report_markdown are faces over it. What it does in its project's tree
-// (moved, copied, exported, archived, restored, sent to the trash) is in Items.js. Its runs come with the Run's step.
+// (moved, copied, exported, archived, restored, sent to the trash) is in Items.js. Its runs are in Run.js.
 //
 //   Plans( Core ) -> { Make, Held, IsPlan, List, Inside, Collection, View, Whole, PersonalityView, RevisionView,
 //                      RevisionViews }
@@ -49,6 +49,10 @@
 //     AppendLine( Line )      async: its text with one line more, as a new revision
 //     SetPersonality( Personality )   async: Discretion, Pushback or both, over those kept; an Owner's
 //     Report( Format? )       async: the plan, its Subplans and their threads as one page, or as 'markdown'
+//     Packable( Llm? )        async: what a run on it could be given (Run.js)
+//     Package( Task, Llm, Options? )    async: the prompt a run on it would get, without running it. Options: Text,
+//                             Overrides
+//     StartRun( Task, Llm, Options? )   async: a run asked for on it; answers the Run (Run.js)
 //
 // A property holds what was so when the object was made; an object is frozen. An act is waited for and answers the
 // plan as it is after the act. What a script writes as plan.State = "Finished" is SetState here: setting a property
@@ -132,6 +136,18 @@ function Plans( Core )
 			Trash: async function ()
 			{
 				return await Core.Items.Trash( Session, plan_id );
+			},
+			Packable: async function ( Llm )
+			{
+				return await Core.Runs.Packable( Session, Core.Runs.Asked( Project, plan_id, null, Llm ) );
+			},
+			Package: async function ( Task, Llm, Options )
+			{
+				return await Core.Runs.Package( Session, Core.Runs.Asked( Project, plan_id, Task, Llm, Options ) );
+			},
+			StartRun: async function ( Task, Llm, Options )
+			{
+				return await Core.Runs.Start( Session, Core.Runs.Asked( Project, plan_id, Task, Llm, Options ) );
 			},
 			Revisions: async function ()
 			{

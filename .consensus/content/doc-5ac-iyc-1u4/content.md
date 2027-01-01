@@ -4,6 +4,18 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2027-01-01: The Model's Objects, Step 5 accepted: the Run and the Task
+
+- **What and where:** the owner resolved the build log and its three departures; each is applied to the plan's text (the further members of the Run, the session, the Project and the Plan; the five faces that call the runs themselves; the runner handed to the model and used as it is). The Readme is updated: 58 test files, 433 tests, `src/Operations.js` at 2,777 lines, two objects remain.
+- **How it was checked:** the plan's threads read back applied and none detached.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: The Model's Objects, Step 5 built: the Run and the Task (awaiting acceptance)
+
+- **What and where:** the Run and the tasks are objects of the model (`src/model/Run.js`); the session answers a run, the runs and the tasks; a Project and a Plan have `Packable`, `Package` and `StartRun`. list_tasks, run_lists, package_run, start_run, list_runs, read_run, stop_run and delete_run are faces. `Run_Started` and `Run_Ended` are told from `Run.js`. `src/Operations.js` is 2,777 lines.
+- **How it was checked:** `test/ModelRun.test.js` (8 new); all non-browser files 356 of 356 with no existing test changed; the 78 definitions compared with the last commit; a mutation of the role check; plugin pages 9 of 9. Ui is not steady: test 43 fails on and off since Step 4's commit and test 41 since before; the build log of the step has the table and what was ruled out.
+- **Model:** Claude Fable 5.2
+
 ## 2027-01-01: The Model's Objects, Step 4 accepted: the Project
 
 - **What and where:** the owner resolved the build log and its three departures; each is applied to the plan's text (a write of a project that changes nothing is told to the page by its face; the Project's and the session's further members; a project is found for an act). The Readme is updated: 57 test files, 425 tests, `src/Operations.js` at 2,954 lines, three objects remain.

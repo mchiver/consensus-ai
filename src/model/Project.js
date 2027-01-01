@@ -3,8 +3,8 @@
 // Project - a project as an object of the model (plan The Model's Objects, Step 4). What a project is and does is
 // here: who may, what is checked, the events raised, the write and what is answered. The operations list_projects,
 // create_project, update_project, delete_project, move_project, mount_project, import_project, set_roles,
-// read_interaction, write_interaction and export_project are faces over it. Its runs and its plugins come with
-// their own steps.
+// read_interaction, write_interaction and export_project are faces over it. Its runs and its tasks are in Run.js;
+// its plugins come with their own step.
 //
 //   Projects( Core ) -> { Make, Held, IsProject, Find, List, Change, View, Views, InteractionView }
 //     Make( Session, Project, Did? ) -> the Project object, from what the store read; nothing where there is no project
@@ -47,6 +47,12 @@
 //                               whose Add makes one in the project (Plan.js)
 //     Readme()                  async: its Readme, a Plan
 //     Interaction()             async: its switches of interaction: { Switches, Text }
+//     Runs()                    async: its runs, newest first, a collection (Run.js)
+//     Tasks()                   async: the tasks it enables, a collection (Run.js)
+//     Packable( Llm?, Plan? )   async: what a run in it could be given, on that plan where one is named (Run.js)
+//     Package( Task, Llm, Options? )    async: the prompt a run would get, without running it. Options: Plan, Text
+//                               (the person's instructions), Overrides (the connection's unsaved fields)
+//     StartRun( Task, Llm, Options? )   async: a run asked for, on the project or on Options.Plan; answers the Run
 //     Update( Changes )         async: its settings: Name, States, Include, Exclude, Commands, Tasks, GitSync,
 //                               AutoCommit, Llm, Plugins, and Version (the version the change was made from)
 //     SetRoles( Roles, Options? )    async: its role folders, whole; Options.Version as in Update
@@ -139,6 +145,28 @@ function Projects( Core )
 			{
 				await Session.May( 'read', Project );
 				return Object.freeze( { Switches: Object.freeze( INTERACTION.Filled( Project.Interaction ) ), Text: INTERACTION.Lines( Project.Interaction ) } );
+			},
+			Runs: async function ()
+			{
+				await Session.May( 'read', Project );
+				return await Core.Runs.List( Session, { Project: id } );
+			},
+			Tasks: async function ()
+			{
+				await Session.May( 'read', Project );
+				return await Core.Runs.Tasks( Session, id );
+			},
+			Packable: async function ( Llm, Plan )
+			{
+				return await Core.Runs.Packable( Session, Core.Runs.Asked( id, Plan, null, Llm ) );
+			},
+			Package: async function ( Task, Llm, Options )
+			{
+				return await Core.Runs.Package( Session, Core.Runs.Asked( id, ( Options || {} ).Plan, Task, Llm, Options ) );
+			},
+			StartRun: async function ( Task, Llm, Options )
+			{
+				return await Core.Runs.Start( Session, Core.Runs.Asked( id, ( Options || {} ).Plan, Task, Llm, Options ) );
 			},
 			Update: async function ( Changes )
 			{

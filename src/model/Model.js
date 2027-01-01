@@ -5,7 +5,10 @@
 // above it: no HTTP, no page, no script. It owns the model's events (Events.js). An application reaches the objects
 // through a session, which acts as one participant.
 //
-//   Model( { Store, Settings, Users?, Git?, Runs? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Shared }
+//   Model( { Store, Settings, Users?, Git?, Runs?, Runner? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans,
+//                                  Folders, Items, Projects, Trash, Runs, Shared }
+//     Runs and Runner are the records of runs (Runs.js) and what carries a run out (Runner.js): the model is handed
+//     them and uses them as they are
 //
 //   As( Participant ) -> a session, frozen:
 //     Participant                  the one it acts as, as the application made it (Participants.js)
@@ -21,6 +24,10 @@
 //     Item( Id )                   async: the Folder or the Plan with that id, in whichever project holds it (Items.js)
 //     Place( Project, Parent? )    a place in a tree by its ids, for MoveTo and CopyTo (Items.js)
 //     Trash()                      async: the trashed items of every project, a collection (Trash.js)
+//     Run( Id )                    async: a Run (Run.js), read whole; refuses when there is none
+//     Runs( Filter? )              async: the runs, newest first, a collection (Run.js); Filter: { Llm, Project, Task, By }
+//     Tasks( Project? )            async: the tasks a run can be asked for, a collection (Run.js): the Server's, or
+//                                  the ones the project with that id enables
 //     Waiting()                    async: the threads that wait on the participant, a collection (Thread.js)
 //
 //   Check( Account, Action, Find, Missing? )   async: who may, by role (plan User Management, Step 3), in the one place
@@ -33,7 +40,7 @@
 //   Ask( Name, Project, Values, Participant )   async: the before event; answers the listener's refusal
 //                                  ({ Sentence, Plugin? }), or null
 //   Tell( After, Participant )     the after events, in order, each [ Name, Project, Values ]; nothing waits
-//   Threads, Plans, Folders, Items, Projects, Trash   what the faces need of each object: View and the rest
+//   Threads, Plans, Folders, Items, Projects, Trash, Runs   what the faces need of each object: View and the rest
 //   CONTEXT_KEPT, PARENT_REFUSED   two sentences of refusal that more than one object says
 //   Shared                         what the operations that are not moved yet still use of the model, until their step
 
@@ -51,6 +58,7 @@ const PROJECT = require( './Project.js' );
 const FOLDER = require( './Folder.js' );
 const ITEMS = require( './Items.js' );
 const TRASH = require( './Trash.js' );
+const RUN = require( './Run.js' );
 
 const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
 const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
@@ -563,7 +571,10 @@ function Model( Context )
 		PlaceAt: place_at,
 		Projects: null,
 		Git: context.Git || null,
-		Runs: context.Runs || null,
+		RunRecords: context.Runs || null,
+		Runner: context.Runner || null,
+		MayManage: may_manage,
+		Runs: null,
 		Now: now,
 		TextOf: text_of,
 		IsDocument: is_document,
@@ -589,6 +600,7 @@ function Model( Context )
 	core.Items = ITEMS.Items( core );
 	core.Trash = TRASH.Trash( core );
 	core.Threads = THREAD.Threads( core );
+	core.Runs = RUN.Runs( core );
 
 
 	//-----------------------------------------------------------------
@@ -638,6 +650,18 @@ function Model( Context )
 			{
 				return await core.Trash.Of( session );
 			},
+			Run: async function ( Id )
+			{
+				return await core.Runs.Find( session, Id );
+			},
+			Runs: async function ( Filter )
+			{
+				return await core.Runs.List( session, Filter );
+			},
+			Tasks: async function ( Project )
+			{
+				return await core.Runs.Tasks( session, Project );
+			},
 			Waiting: async function ()
 			{
 				return await core.Threads.Waiting( session );
@@ -660,6 +684,7 @@ function Model( Context )
 		Items: core.Items,
 		Projects: core.Projects,
 		Trash: core.Trash,
+		Runs: core.Runs,
 		Shared: {
 			Now: now,
 			TextOf: text_of,

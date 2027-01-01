@@ -89,7 +89,6 @@ const STREAM_TREE = [
 ];
 
 const ACTIVITY_LIMIT = 200;	// the entries an account's activity page lists
-const RUN_ID = /^[a-z0-9-]+$/;
 
 
 //---------------------------------------------------------------------
@@ -130,7 +129,7 @@ function Operations( Context )
 	// The model (plan The Model's Objects; model/Model.js). The operations whose object is built are faces over it:
 	// each finds the object through a session and calls the member. It owns the model's events (plan The Model's
 	// Events).
-	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs } );
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner } );
 	let model_events = model.Events;
 
 	// The page's stream is a listener of the model's events (plan The Model's Objects): for each event of an object
@@ -217,16 +216,6 @@ function Operations( Context )
 	{
 		plugins.Listen( model_events, event_names );
 	}
-
-	// A run starts and ends in its own time (Runs.js), so its two after events are told from what the runs say
-	// (plan The Model's Events, Step 3): run_changed, below.
-	let runs_running = {};		// run id -> true, for each run whose start was told
-	let runs_told = Promise.resolve();
-	if ( runs )
-	{
-		runs.OnChange( run_changed );
-	}
-
 
 	// define: one operation into the list, its Action read from the route table over a sample of its path (every
 	// :param an id that matches each pattern, run-x), so the action is the one the API checks.
@@ -348,26 +337,6 @@ function Operations( Context )
 	// the procedure a plugin answers it with, and is handed the values that procedure is called with, last the one
 	// who did it.
 
-	// A run as a script reads it, from its record or its summary. Task and Llm are the names a person sees; PlanId
-	// and PlanTitle are empty for a run on the project.
-	function plugin_run( run, project )
-	{
-		return {
-			Id: run.Id || '',
-			Status: run.Status || '',
-			Task: run.Task ? ( run.Task.Name || '' ) : '',
-			Llm: run.Llm ? ( run.Llm.Name || '' ) : '',
-			PlanId: run.Plan ? ( run.Plan.Id || '' ) : '',
-			PlanTitle: run.Plan ? ( run.Plan.Title || '' ) : '',
-			By: run.By || '',
-			Started: run.Started || '',
-			Ended: run.Ended || '',
-			Error: run.Error || '',
-			Project: plugin_project( project ),
-		};
-	}
-
-
 	// An account as a script reads it.
 	function plugin_user( record )
 	{
@@ -408,7 +377,7 @@ function Operations( Context )
 
 	async function plugins_settled()
 	{
-		await runs_told;
+		await model.Runs.Settled();
 		await model_events.Settled();
 	}
 
@@ -429,44 +398,6 @@ function Operations( Context )
 			}
 		}
 		return lines.length ? lines.join( '\n' ) + '\n' : '';
-	}
-
-
-	// What the runs say (Runs.OnChange): a run that begins to run is told as Run_Started, one that ends as Run_Ended,
-	// each once and in the order they happened. A run that was queued and stopped ends without having started. The
-	// one who set it going is the one who pressed it.
-	function run_changed( summary )
-	{
-		let name = null;
-		if ( summary.Status === 'running' && !runs_running[ summary.Id ] )
-		{
-			runs_running[ summary.Id ] = true;
-			name = 'Run_Started';
-		}
-		else if ( summary.Status === 'done' || summary.Status === 'failed' || summary.Status === 'stopped' )
-		{
-			delete runs_running[ summary.Id ];
-			name = 'Run_Ended';
-		}
-		if ( !name || !summary.Project )
-		{
-			return;
-		}
-		runs_told = runs_told.then( async function ()
-		{
-			let project = await store.ReadProject( summary.Project.Id );
-			if ( !project )
-			{
-				return;
-			}
-			let presser = { Name: summary.By || '' };
-			let run = plugin_run( summary, project );
-			let values = ( name === 'Run_Started' ) ? [ run, plugin_by( presser ) ] : [ run ];
-			tell( [ [ name, project, values ] ], presser );
-		} ).catch( function ()
-		{
-			// a run's event that could not be told breaks no run
-		} );
 	}
 
 
@@ -2138,14 +2069,10 @@ function Operations( Context )
 		Parameters: {
 			Project: { Type: 'string', Description: 'a project\'s id: its enabled tasks only' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let project = args.Project ? await store.ReadProject( args.Project ) : null;
-			if ( args.Project && !project )
-			{
-				refuse( 404, 'no project with the id ' + args.Project );
-			}
-			return { Tasks: project ? TASKS.Enabled( settings, project ) : ( settings.Tasks || [] ), Writes: TASKS.WRITES, Package: TASKS.PACKAGE_ITEMS, Off: TASKS.OFF_BY_DEFAULT, Defaults: TASKS.Defaults() };
+			return model.Runs.TasksView( await model.As( participant ).Tasks( args.Project ) );
 		},
 	} );
 
@@ -2267,16 +2194,9 @@ function Operations( Context )
 	//-----------------------------------------------------------------
 	// The runs (plan Run Shapes, Step 3): a one-shot asked of a connection by the presser, run by this server in the
 	// project's folder as the presser through the connection (Runner.js, Runs.js); the records are read by everyone.
-	// A run's start, progress and end go out as { Kind: run } events.
-
-	function may_run()
-	{
-		if ( !runner || !runs )
-		{
-			refuse( 503, 'this server runs no LLMs' );
-		}
-	}
-
+	// A run's start, progress and end go out as { Kind: run } events. The Run is an object of the model (plan The
+	// Model's Objects, Step 5; model/Run.js), and these are faces over it: a face that names its project in what it
+	// is handed calls the runs themselves, which find the project and ask who may.
 
 	// The packaging popup's lists: the other Context documents of the project, the plan's threads waiting on the
 	// connection.
@@ -2290,18 +2210,10 @@ function Operations( Context )
 			Plan: { Type: 'string' },
 			Llm: { Type: 'string', Description: 'the connection\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !runner )
-			{
-				refuse( 503, 'this server runs no LLMs' );
-			}
-			let made = await runner.Lists( { Project: args.Project, Plan: args.Plan, Llm: args.Llm } );
-			if ( made.Error )
-			{
-				refuse( 400, made.Error );
-			}
-			return made;
+			return await model.Runs.Packable( model.As( participant ), args );
 		},
 	} );
 
@@ -2321,15 +2233,10 @@ function Operations( Context )
 			Text: { Type: 'string', Description: 'the instructions for a task with a box' },
 			Overrides: { Type: 'object' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			may_run();
-			let made = await runner.Package( object_of( args ), participant );
-			if ( made.Error )
-			{
-				refuse( 400, made.Error );
-			}
-			return { Prompt: made.Prompt, Speaker: made.Speaker, Task: made.Task, Text: made.Text, Project: made.Project, Plan: made.Plan, Folder: made.Folder ? made.Folder.Path : null };
+			return await model.Runs.Package( model.As( participant ), args );
 		},
 	} );
 
@@ -2349,32 +2256,11 @@ function Operations( Context )
 			Text: { Type: 'string', Description: 'the instructions for a task with a box' },
 		},
 		Events: [ 'Run_BeforeStart', 'Run_Started', 'Run_Ended' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			may_run();
-			if ( participant.Role !== 'owner' )
-			{
-				let task = TASKS.ById( settings, object_of( args ).Task );
-				if ( task && !ROLES.MayPress( participant.ProjectRole, task.Writes ) )
-				{
-					refuse( 403, ROLES.Reason( participant.ProjectRole, 'press' ) );
-				}
-			}
-			// Run_BeforeStart is asked by the runner once the run is packaged, so once the request is known to be good,
-			// and before anything is pulled or begun. Run_Started and Run_Ended follow in the run's own time (run_changed).
-			let by = plugin_by( participant );
-			let started = sent( await runner.Start( object_of( args ), participant, async function ( made )
-			{
-				let project = await store.ReadProject( made.Project.Id );
-				let read = made.Plan ? await store.ReadPlan( made.Plan.Id ) : null;
-				let plan = read ? plugin_plan( read.Plan, read.Threads, project ) : plugin_plan( { Id: '', Title: '', Kind: 'plan' }, [], project );
-				return await asked( 'Run_BeforeStart', project, [ plan, made.Task.Name, made.Llm.Name, by ], participant );
-			} ) );
-			if ( started.Error )
-			{
-				refuse( started.Status || 400, started.Error );
-			}
-			return { Run: started.Run };
+			let run = await model.Runs.Start( model.As( participant ), args );
+			return { Run: model.Runs.View( run ) };
 		},
 	} );
 
@@ -2392,15 +2278,11 @@ function Operations( Context )
 			Task: { Type: 'string' },
 			By: { Type: 'string', Description: 'the account that pressed' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( !runs )
-			{
-				refuse( 503, 'this server runs no LLMs' );
-			}
-			let llm_id = args.Llm || undefined;
-			let filter = { Llm: llm_id, Project: args.Project || undefined, Task: args.Task || undefined, By: args.By || undefined };
-			return { Runs: runs.List( filter ), Running: llm_id ? runs.Running( llm_id ) : null };
+			let runs = await model.As( participant ).Runs( { Llm: args.Llm, Project: args.Project, Task: args.Task, By: args.By } );
+			return { Runs: model.Runs.Views( runs ), Running: runs.Running ? model.Runs.View( runs.Running ) : null };
 		},
 	} );
 
@@ -2413,15 +2295,11 @@ function Operations( Context )
 		Parameters: {
 			Id: { Type: 'string', Required: true, Description: 'the run\'s id' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let id = string_of( args.Id );
-			let run = ( runs && RUN_ID.test( id ) ) ? runs.Read( id ) : null;
-			if ( !run )
-			{
-				refuse( 404, 'no run with the id ' + id );
-			}
-			return { Run: run };
+			let run = await model.As( participant ).Run( args.Id );
+			return { Run: model.Runs.View( run ) };
 		},
 	} );
 
@@ -2435,15 +2313,10 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the run\'s id' },
 		},
 		Events: [ 'Run_Ended' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			may_run();
-			let id = string_of( args.Id );
-			own_run( participant, id );
-			if ( !runs.Stop( id ) )
-			{
-				refuse( 404, 'no running run with the id ' + id );
-			}
+			await model.Runs.Stop( model.As( participant ), args.Id );
 			return { Stopped: true };
 		},
 	} );
@@ -2459,64 +2332,14 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true, Description: 'the run\'s id' },
 		},
 		Events: [ 'Run_BeforeDelete', 'Run_Deleted' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			may_run();
-			let id = string_of( args.Id );
-			if ( !RUN_ID.test( id ) )
-			{
-				refuse( 404, 'no run with the id ' + id );
-			}
-			own_run( participant, id );
-			// The events of a record that can be removed: one that is there, of a project that is, and neither running
-			// nor queued (that one is refused below, and no plugin is asked about it).
-			let by = plugin_by( participant );
-			let record = runs.Read( id );
-			let over = !!record && record.Status !== 'running' && record.Status !== 'queued';
-			let project = ( over && record.Project ) ? await store.ReadProject( record.Project.Id ) : null;
-			let run = project ? plugin_run( record, project ) : null;
-			if ( run )
-			{
-				sent( await asked( 'Run_BeforeDelete', project, [ run, by ], participant ) );
-			}
-			try
-			{
-				if ( !runs.Delete( id ) )
-				{
-					refuse( 404, 'no run with the id ' + id );
-				}
-			}
-			catch ( error )
-			{
-				if ( IsRefusal( error ) )
-				{
-					throw error;
-				}
-				refuse( 409, error.message );
-			}
-			if ( run )
-			{
-				tell( [ [ 'Run_Deleted', project, [ run, by ] ] ], participant );
-			}
-			return { Deleted: id };
+			let run = await model.Runs.Delete( model.As( participant ), args.Id );
+			return { Deleted: run.Id };
 		},
 	} );
 
-
-	// A run is stopped or deleted by the one who asked for it, or the Administrator (plan User Management, Step 3).
-	function own_run( participant, id )
-	{
-		if ( may_manage( participant ) )
-		{
-			return;
-		}
-		let run = RUN_ID.test( id ) ? runs.Read( id ) : null;
-		if ( run && run.By === participant.Name )
-		{
-			return;
-		}
-		refuse( 403, 'another account\'s run' );
-	}
 
 
 	//-----------------------------------------------------------------

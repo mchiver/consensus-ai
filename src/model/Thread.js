@@ -498,7 +498,7 @@ function Threads( Core )
 	async function committed( plan_id, record, participant )
 	{
 		let git = Core.Git;
-		let runs = Core.Runs;
+		let runs = Core.RunRecords;
 		if ( !git || !runs || record.Anchor || !record.Replies.length )
 		{
 			return;
