@@ -827,7 +827,7 @@
 	{
 		"Id": "thr-6dh-ww1-n5m",
 		"Anchor": {
-			"Text": "The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; drawing the ports is The Model's Ports.",
+			"Text": "The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; the Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, in the same way; drawing the ports is The Model's Ports.",
 			"Prefix": "oved. What this plan leaves out ",
 			"Suffix": " The script's way of writing, wh"
 		},
@@ -855,6 +855,137 @@
 				"Service": "Claude-CLI",
 				"At": "2027-01-01T06:58:29.496Z",
 				"Text": "**Departure: the model is handed the runner**\n\n**The plan says:** nothing of the runner. It leaves out the store's port, and says the objects use the store as it is.\n\n**What was built:** the model is made with the records of runs (`Runs.js`) and the runner (`Runner.js`) as well, and `Run.js` uses them as they are: the runner packages and starts, the records list, read, stop and delete. The model holds who may, the events (`Run_BeforeStart` is still asked from inside the runner's start, once the run is packaged) and what is answered. A model handed neither refuses with \"this server runs no LLMs\", as the operations did.\n\n**Why:** Consensus Object Model puts carrying a run out outside the model, behind a port that The Model's Ports draws. Until then the runner is used as the store is.\n\n**The passage should read:** The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; drawing the ports is The Model's Ports."
+			}
+		]
+	},
+	{
+		"Id": "thr-m7m-ihs-w8b",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T07:46:47.838Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T07:48:31.805Z",
+			"Revision": 26,
+			"RevisionId": "rev-y3x-59f-3fq",
+			"Outcome": "Step 6 accepted: the Plugin, a plugin's Question and a kept Answer are objects of the model, and eight more operations are faces. One step remains; the plan stays Working."
+		},
+		"Created": "2027-01-01T07:16:51.352Z",
+		"Replies": [
+			{
+				"Id": "rep-27j-mxt-gqh",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T07:16:51.352Z",
+				"Text": "**Build log, Step 6: the Plugin**\n\n**What was built**\n\n- **The Plugin is an object of the model** (`src/model/Plugin.js`, 465 lines, new), with a plugin's Question and a kept Answer. A Plugin reads `Name`, `Place`, `Title`, `Description`, `Version`, `Scripts`, `Procedures`, `Problem`, `Faults`, `On`, `Did`, and has `Debug`. A Question has `Answer( Allow, HowFar )`; an Answer has `Forget()`.\n- **A project answers its plugins:** `Project.Plugins()`, the ones that are on in the order they run, with `Named`, `Off`, `Debug` and `Debugging`.\n- **The session answers what belongs to no project:** `Session.Plugins()`, with how debugging stands, `Questions()`, `Answers()` and `StopDebug()`.\n- **Eight operations are faces:** list_plugins, plugin_debug, debug_plugin, stop_plugin_debug, list_plugin_questions, answer_plugin_question, list_plugin_answers, forget_plugin_answer. 57 of the 78 operations now check roles in the model.\n- **`src/Operations.js` went from 2,777 to 2,690 lines.** `interaction_project`, left over from Step 4, is gone.\n\n**How it was checked**\n\n- `test/ModelPlugin.test.js`, 5 new tests over a store with the real runner of plugins and the real gate, a stand-in for what debugs a plugin, and no server: every member, every refusal with its sentence, each role from both sides (every role of the project, a stranger, one who manages the Server with no role, an agent of the owner), both events with what they are handed, and a model handed nothing of the plugins.\n- All non-browser test files: 361 of 361, and **no existing test was changed.** `test/support/Model.js` gained the two event names.\n- The definitions of the 78 operations compared with the last commit: all the same.\n- Plugin pages: 9 of 9, each file run alone.\n- Mutation: every check of who may taken out of `Plugin.js` at once failed two API tests (who may debug; an agent cannot answer) and all five tests of the model, and was put back. **The API tests do not show by themselves that the questions and answers are the Administrator's and the Managers':** only the new model test asks as a Member.\n- Ui: run once, as it stands: it failed at test 41 with the tests behind it, the older of the two failures in Step 5's log. Not looked into further.\n- Not run: the desktop tests, the smoke, InteractionUi, LivePreview, ClerkSmoke.\n\n**Model:** Claude Fable 5.2\n\n**Departures** (a thread each)\n\n1. Members that Consensus Object Model does not name, and two it puts elsewhere.\n2. Four faces call the plugins themselves, as the faces of a run do.\n3. The model is handed what runs the plugins, what asks for them and what debugs one.\n\n**A small change in what is answered**\n\n- list_plugins with no Project, asked by an account that is not the owner, on a store that holds one project alone: it was 404 \"a Project is needed\" and is now that one project's plugins, when the account may read it. It is what read_interaction does since Step 4. Such a store is a Sidecar's, whose only account is the owner.\n\n**Structure**\n\n- **Three kinds of object in one file:** the Plugin, the Question and the Answer. The last two are small (about 60 lines together).\n- **Written more than once:** a model that is handed something more (the runner, the plugins) is made by hand in `test/ModelRun.test.js` and `test/ModelPlugin.test.js`; `Made` of `test/support/Model.js` could take what to hand it.\n- **Written more than once:** the project a request names, or the one project of a store that holds one alone, is read in `Project.js` (with who may) and in `Plugin.js` (for debugging, which asks the Administrator's part and no role).\n- **Still in `Operations.js`:** the plugins are made a listener of the model's events there (`plugins.Listen`), since that joins two things the model is handed.\n\n**To look at**\n\n- **One who manages the Server and holds no role in a project** cannot list its plugins, and can debug one of them. As before.\n- **list_plugins answers each plugin's Folder,** a path on the machine, to anyone who may read the project. As before.\n- `src/model/Plugin.js`, the header: the Plugin as a script will meet it.\n- The running Sidecar still has the old code until you restart it."
+			}
+		]
+	},
+	{
+		"Id": "thr-lc4-tzl-mpv",
+		"Anchor": {
+			"Text": "A Project has Runs(), Tasks(), Packable, Package and StartRun, as a Plan has the last three.",
+			"Prefix": "tion has on now) and the tasks. ",
+			"Suffix": " A property is read. It holds wh"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T07:46:25.494Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T07:48:31.676Z",
+			"Revision": 24,
+			"RevisionId": "rev-7ke-her-hjs",
+			"Outcome": "A Plugin has Description, Scripts, On and Did; a project's plugins are a collection with Named, Off, Debug and Debugging; what belongs to no project is asked of the session: how debugging stands, Questions(), Answers() and StopDebug()."
+		},
+		"Created": "2027-01-01T07:16:51.432Z",
+		"Replies": [
+			{
+				"Id": "rep-olj-66g-5zh",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T07:16:51.432Z",
+				"Text": "**Departure: members that Consensus Object Model does not name, and two it puts elsewhere**\n\n**The plan says:** its members are the ones Consensus Object Model gives it, under those names.\n\n**What was built:** those, and:\n\n- **Plugin, read:** `Description`, `Scripts`, `On` (whether a list names it) and `Did` (debugging).\n- **A project's plugins,** beside what a collection has: `Project`, `Named` (the names in the project's list), `Off` (the folders no list names, as Plugins), `Debug` (whether a plugin can be debugged here, why not, and which is) and `Debugging`.\n- **Put elsewhere, the questions and the answers:** Consensus Object Model has `Plugins.Questions` and `Plugins.Answers` on a project's plugins. They belong to no project: the operations take none, and they are the Administrator's where a project's plugins are its readers'. They are asked of the session: `( await Session.Plugins() ).Questions()`.\n- **Put elsewhere, `StopDebug`:** Consensus Object Model has it on the Plugin. One plugin is debugged at a time and ending it names none, so it is on the session's part beside the questions. `Debug` is on the Plugin.\n- **Question and Answer, read:** what the gate keeps of each (`Id`, `Plugin`, `Kind`, `Subject`, `Words`, and the rest), and `Did` (answered, forgotten).\n\n**Why:** each holds an operation still; the two that moved follow who may and what is named.\n\n**The passage should read:** A Project has `Runs()`, `Tasks()`, `Packable`, `Package` and `StartRun`, as a Plan has the last three. A Plugin has `Description`, `Scripts`, `On` and `Did`, and a project's plugins are a collection with `Named`, `Off`, `Debug` and `Debugging`. What of the plugins belongs to no project is asked of the session (`Session.Plugins()`): how debugging stands, `Questions()`, `Answers()` and `StopDebug()`."
+			}
+		]
+	},
+	{
+		"Id": "thr-8ij-wvn-e3h",
+		"Anchor": {
+			"Text": "the members of a Project, a Plan and a Run call the same.",
+			"Prefix": " request names and ask who may; ",
+			"Suffix": " What it answers does not change"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T07:46:27.404Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T07:48:31.702Z",
+			"Revision": 25,
+			"RevisionId": "rev-2vw-6eo-ypn",
+			"Outcome": "debug_plugin, stop_plugin_debug, answer_plugin_question and forget_plugin_answer call the plugins themselves (Plugin.js), as the faces of a run call the runs."
+		},
+		"Created": "2027-01-01T07:16:51.446Z",
+		"Replies": [
+			{
+				"Id": "rep-5em-4v8-oh5",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T07:16:51.446Z",
+				"Text": "**Departure: four faces call the plugins themselves**\n\n**The plan says:** an operation's body finds the object and calls the member.\n\n**What was built:** list_plugins, plugin_debug, list_plugin_questions and list_plugin_answers do that. debug_plugin, stop_plugin_debug, answer_plugin_question and forget_plugin_answer call `Plugin.js` itself, handed the session and what the request holds. `Plugin.Debug`, `Question.Answer` and `Answer.Forget` call the same functions.\n\n**Why:** finding the object first would change answers.\n\n- **Debugging:** an agent is refused before anything is looked for, and a Server says it debugs nothing before it asks which project. Found as a Plugin of a project first, one who manages the Server with no role in the project would be refused the project.\n- **A question that is not there:** an agent is told it may not answer, and a wrong Scope is said, before \"no such question\".\n\n**The passage should read:** Five more, run_lists, package_run, start_run, stop_run and delete_run, call the runs themselves (`Run.js`), which find the project a request names and ask who may; the members of a Project, a Plan and a Run call the same. Four more, debug_plugin, stop_plugin_debug, answer_plugin_question and forget_plugin_answer, call the plugins themselves (`Plugin.js`) in the same way."
+			}
+		]
+	},
+	{
+		"Id": "thr-ldm-bjo-25j",
+		"Anchor": {
+			"Text": "The store's port and the runner's. The objects use the store as it is",
+			"Prefix": "oved. What this plan leaves out ",
+			"Suffix": ", and the Run is handed the runn"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T07:46:37.525Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-01T07:48:31.785Z",
+			"Revision": 26,
+			"RevisionId": "rev-y3x-59f-3fq",
+			"Outcome": "The Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, and uses them as they are."
+		},
+		"Created": "2027-01-01T07:16:51.462Z",
+		"Replies": [
+			{
+				"Id": "rep-nmr-ouj-wqh",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T07:16:51.462Z",
+				"Text": "**Departure: the model is handed what runs the plugins**\n\n**The plan says:** nothing of it, beyond the runner (Step 5).\n\n**What was built:** the model is made with what runs the plugins (`Plugins.js`), what asks on their behalf (`PluginGate.js`) and, in a Sidecar, what debugs one (`PluginDebug.js`), and `Plugin.js` uses them as they are. The model holds who may, the two events and what is answered; it runs no script. A model handed none of them has no plugins, no questions and no answers, and refuses debugging as a Server does.\n\n**Why:** Consensus Object Model keeps plugins in the model as records and never runs them there; the three are used as the store and the runner are until The Model's Ports.\n\n**The passage should read:** The store's port and the runner's. The objects use the store as it is, and the Run is handed the runner and the records of runs and uses them as they are; the Plugin is handed what runs the plugins, what asks on their behalf and what debugs one, in the same way; drawing the ports is The Model's Ports."
 			}
 		]
 	}

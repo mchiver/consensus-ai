@@ -35,6 +35,7 @@ const EVENTS = [
 	'Project_BeforeChange', 'Project_Changed', 'Project_BeforeCreate', 'Project_Created', 'Project_BeforeDelete', 'Project_Deleted',
 	'Project_BeforeImport', 'Project_Imported', 'Project_Mounted', 'Project_Moved',
 	'Run_BeforeStart', 'Run_Started', 'Run_Ended', 'Run_BeforeDelete', 'Run_Deleted',
+	'Plugin_Answered', 'Plugin_AnswerForgotten',
 ];
 
 

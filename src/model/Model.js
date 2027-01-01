@@ -5,10 +5,12 @@
 // above it: no HTTP, no page, no script. It owns the model's events (Events.js). An application reaches the objects
 // through a session, which acts as one participant.
 //
-//   Model( { Store, Settings, Users?, Git?, Runs?, Runner? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans,
-//                                  Folders, Items, Projects, Trash, Runs, Shared }
+//   Model( { Store, Settings, Users?, Git?, Runs?, Runner?, Plugins?, PluginGate?, PluginDebug? } ) -> { As, Check,
+//                                  Events, Names, Ask, Tell, Threads, Plans, Folders, Items, Projects, Trash, Runs,
+//                                  Plugins, Shared }
 //     Runs and Runner are the records of runs (Runs.js) and what carries a run out (Runner.js): the model is handed
-//     them and uses them as they are
+//     them and uses them as they are. Plugins, PluginGate and PluginDebug are what runs the plugins (Plugins.js),
+//     what asks on their behalf (PluginGate.js) and what debugs one (PluginDebug.js): handed in the same way
 //
 //   As( Participant ) -> a session, frozen:
 //     Participant                  the one it acts as, as the application made it (Participants.js)
@@ -26,6 +28,8 @@
 //     Trash()                      async: the trashed items of every project, a collection (Trash.js)
 //     Run( Id )                    async: a Run (Run.js), read whole; refuses when there is none
 //     Runs( Filter? )              async: the runs, newest first, a collection (Run.js); Filter: { Llm, Project, Task, By }
+//     Plugins()                    async: what of the plugins belongs to no project: the debugging, the questions
+//                                  and the answers (Plugin.js); the Administrator's and the Managers'
 //     Tasks( Project? )            async: the tasks a run can be asked for, a collection (Run.js): the Server's, or
 //                                  the ones the project with that id enables
 //     Waiting()                    async: the threads that wait on the participant, a collection (Thread.js)
@@ -40,7 +44,7 @@
 //   Ask( Name, Project, Values, Participant )   async: the before event; answers the listener's refusal
 //                                  ({ Sentence, Plugin? }), or null
 //   Tell( After, Participant )     the after events, in order, each [ Name, Project, Values ]; nothing waits
-//   Threads, Plans, Folders, Items, Projects, Trash, Runs   what the faces need of each object: View and the rest
+//   Threads, Plans, Folders, Items, Projects, Trash, Runs, Plugins   what the faces need of each object: View and the rest
 //   CONTEXT_KEPT, PARENT_REFUSED   two sentences of refusal that more than one object says
 //   Shared                         what the operations that are not moved yet still use of the model, until their step
 
@@ -59,6 +63,7 @@ const FOLDER = require( './Folder.js' );
 const ITEMS = require( './Items.js' );
 const TRASH = require( './Trash.js' );
 const RUN = require( './Run.js' );
+const PLUGIN = require( './Plugin.js' );
 
 const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
 const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
@@ -575,6 +580,11 @@ function Model( Context )
 		Runner: context.Runner || null,
 		MayManage: may_manage,
 		Runs: null,
+		PluginsHost: context.Plugins || null,
+		PluginGate: context.PluginGate || null,
+		PluginDebug: context.PluginDebug || null,
+		Names: event_names,
+		Plugins: null,
 		Now: now,
 		TextOf: text_of,
 		IsDocument: is_document,
@@ -601,6 +611,7 @@ function Model( Context )
 	core.Trash = TRASH.Trash( core );
 	core.Threads = THREAD.Threads( core );
 	core.Runs = RUN.Runs( core );
+	core.Plugins = PLUGIN.Plugins( core );
 
 
 	//-----------------------------------------------------------------
@@ -658,6 +669,10 @@ function Model( Context )
 			{
 				return await core.Runs.List( session, Filter );
 			},
+			Plugins: async function ()
+			{
+				return await core.Plugins.Server( session );
+			},
 			Tasks: async function ( Project )
 			{
 				return await core.Runs.Tasks( session, Project );
@@ -685,6 +700,7 @@ function Model( Context )
 		Projects: core.Projects,
 		Trash: core.Trash,
 		Runs: core.Runs,
+		Plugins: core.Plugins,
 		Shared: {
 			Now: now,
 			TextOf: text_of,

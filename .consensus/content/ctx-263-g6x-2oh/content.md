@@ -32,7 +32,7 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
   - `Interaction.js`: the parameters of interaction (the project's switches, a plan's Personality) and the sentence each tells an agent.
   - `Instructions.js`: the text served at `/instructions`; what each plugin returns for `Instructions_Requested` is added to it under the plugin's name.
   - Who is calling: `Participants.js`, `Users.js`, `Roles.js`, `Clerk.js`, `License.js`, `Gate.js`.
-  - `model/`: the object model (plan The Model's Objects). `Model.js` is made once, answers a session that acts as one participant, and holds the one check of roles; `Thread.js` is the thread with its replies and its acts, and the eight operations of a thread are faces over it; `Plan.js` is the plan or document with its revisions and its acts, and eleven operations are faces over it; `Folder.js` is the folder, `Items.js` what a folder and a plan share in the tree (found, moved, copied, exported, archived, restored, trashed) and `Trash.js` the trash, and twelve operations are faces over them; `Project.js` is the project with its settings, its roles and its acts, and the session answers the projects, and ten operations are faces over them; `Run.js` is the run and the tasks, handed the runner and the records of runs, and eight operations are faces over it; the page's stream is a listener of the model's events; `Collection.js` and `Refusal.js` are what every object uses.
+  - `model/`: the object model (plan The Model's Objects). `Model.js` is made once, answers a session that acts as one participant, and holds the one check of roles; `Thread.js` is the thread with its replies and its acts, and the eight operations of a thread are faces over it; `Plan.js` is the plan or document with its revisions and its acts, and eleven operations are faces over it; `Folder.js` is the folder, `Items.js` what a folder and a plan share in the tree (found, moved, copied, exported, archived, restored, trashed) and `Trash.js` the trash, and twelve operations are faces over them; `Project.js` is the project with its settings, its roles and its acts, and the session answers the projects, and ten operations are faces over them; `Run.js` is the run and the tasks, handed the runner and the records of runs, and eight operations are faces over it; `Plugin.js` is the plugin, a plugin's question and a kept answer, handed what runs the plugins, and eight operations are faces over it; the page's stream is a listener of the model's events; `Collection.js` and `Refusal.js` are what every object uses.
   - `model/Events.js`: the model's events. A change is asked about before it and told after it through this one component; every operation that changes something raises its events and names them in its definition; those of what belongs to no project are heard by the machine's plugins alone.
   - Plugins: `Plugins.js` (loads, builds and runs a plugin's BasicScript scripts; it listens to the model's events and answers each with the procedure of its name), `PluginGate.js` (asks the person before a script reaches outside), `PluginDebug.js` (in a Sidecar, offers one plugin to the engine's Studio to be debugged), `PluginWorld.js` (what a script is handed, described once for the engine and the Studio). The engine is `@mchiver/basic-script` 0.1.4, from npm; About shows its version.
   - LLM runs on a Server: `Tasks.js`, `Llms.js`, `Runner.js`, `Runs.js`, `Package.js`, `Tools.js`, and `Loop.js` with its adapters `Anthropic.js`, `OpenAI.js`, `Ollama.js`.
@@ -43,7 +43,7 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 - **`build/`:** one electron-builder config per application. `npm run dist` builds four NSIS installers into `~dist/<desktop|server|sidecar|client>/`.
 - **`docs/`:** the public site. `index.html` (the landing page), `pricing.html`, `guide/*.md` with the rendered `.html` beside each (15 pages, in `guide/pages.json`'s order), `images/` (60 pictures, made by the script, never by hand), `demo/recipe-box.json` (the demo project the pictures show).
 - **`.guides/`:** `build-with-consensus.md` and `build-with-sidecar.md` (what an agent is served at `/instructions`), `plugin-author.md` (every event a plugin can answer, with what it is handed), `run-the-smoke.md`. **`.definitions/`:** `sidecar-mode.md`.
-- **`test/`:** 58 files, 433 tests, `node --test`.
+- **`test/`:** 59 files, 438 tests, `node --test`.
 - **Deployment:** `Dockerfile`, `compose.yaml` (the Server, headless, port 3500). No server is deployed anywhere today.
 
 ## Data
@@ -95,7 +95,7 @@ Every edition serves `/api`, `/api/mcp` and `/instructions` on a localhost addre
 ## Where the plans are
 
 - **Finished:** every built plan, with its threads and build log. The last is The Model's Events (2026-12-31).
-- **Drafts:** Consensus Object Model, in the state Plan: the object model as the core of Consensus, in the way of the Office applications, with four Subplans for its steps (events, objects, ports, package). The first, The Model's Events, is Finished. The second, The Model's Objects, is Working: its Steps 1 to 5 (the Thread, the Plan, the Folder and the tree, the Project, the Run and the Task) are built, and two objects remain. The other two are Drafts. Basic-Script Integration, a survey of where BasicScript can do more in Consensus, waits on the object model; nothing of it is built.
+- **Drafts:** Consensus Object Model, in the state Plan: the object model as the core of Consensus, in the way of the Office applications, with four Subplans for its steps (events, objects, ports, package). The first, The Model's Events, is Finished. The second, The Model's Objects, is Working: its Steps 1 to 6 (the Thread, the Plan, the Folder and the tree, the Project, the Run and the Task, the Plugin) are built, and one remains: the Server's own. The other two are Drafts. Basic-Script Integration, a survey of where BasicScript can do more in Consensus, waits on the object model; nothing of it is built.
 - **Open:** UI Tweaks XI, empty so far.
 - **Deprecated:** plans kept as the record and not to be built as written, among them Teams (with User Management, LLM Tasks and Promotion and Monetization beneath it), The Server, Installer, Agent Feedback 2026-12-02 and Consensus Philosophy. Much of what they settled was built under later plans.
 - **Archive:** Monetization.
@@ -116,7 +116,7 @@ Later plans, on the owner's word:
 
 For the owner's judgement, from the last Structure report:
 
-- `src/Operations.js` is at 2,777 lines, down from 4,848: it shrinks as each object moves into `src/model/`.
+- `src/Operations.js` is at 2,690 lines, down from 4,848: it shrinks as each object moves into `src/model/`.
 - A project's two Settings sections save in two ways: the look with Save, the switches as they are changed.
 - The opening of the This project section is written twice, on the server and in the page.
 - `readme.md` and the landing page do not yet say the idea in six lines; the wording is the owner's.

@@ -41,8 +41,6 @@ const ROLES = require( './Roles.js' );
 const LLM = require( './Llm.js' );
 const INSTRUCTIONS = require( './Instructions.js' );
 const VIEW = require( './View.js' );
-const PLUGINS = require( './Plugins.js' );
-const PLUGIN_GATE = require( './PluginGate.js' );
 const MODEL = require( './model/Model.js' );
 const MODEL_EVENTS = require( './model/Events.js' );
 const REFUSAL = require( './model/Refusal.js' );
@@ -129,7 +127,7 @@ function Operations( Context )
 	// The model (plan The Model's Objects; model/Model.js). The operations whose object is built are faces over it:
 	// each finds the object through a session and calls the member. It owns the model's events (plan The Model's
 	// Events).
-	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner } );
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner, Plugins: plugins, PluginGate: Context.PluginGate || null, PluginDebug: Context.PluginDebug || null } );
 	let model_events = model.Events;
 
 	// The page's stream is a listener of the model's events (plan The Model's Objects): for each event of an object
@@ -192,8 +190,6 @@ function Operations( Context )
 			changed( values[ 0 ].Id, kind, name.startsWith( 'Thread_' ) && values[ 1 ] ? values[ 1 ].Id : null );
 		}
 	} );
-	let plugin_gate = Context.PluginGate || null;	// plan Plugins, Step 2 (PluginGate.js)
-	let plugin_debug = Context.PluginDebug || null;	// plan Debugging Plugins, Step 2 (PluginDebug.js): a Sidecar's alone
 	let event_names = model.Names;		// every event an operation says it raises (its Events), each once, in the order defined
 
 	// What the operations that are not moved yet still use of the model, until their object's step.
@@ -869,23 +865,6 @@ function Operations( Context )
 	// Owners on a Server.
 
 
-	// The project the switches are asked of: the one named, or the one project of a server that has only one.
-	async function interaction_project( given )
-	{
-		let id = ( given === undefined || given === null || given === '' ) ? view_project() : string_of( given );
-		if ( !id )
-		{
-			refuse( 400, 'a Project is needed' );
-		}
-		let project = await store.ReadProject( id );
-		if ( !project )
-		{
-			refuse( 404, 'no such project' );
-		}
-		return project;
-	}
-
-
 	define( {
 		Name: 'read_interaction',
 		Method: 'GET',
@@ -905,6 +884,7 @@ function Operations( Context )
 
 	// The plugins named for a project and for this machine, in the order they run (plan Plugins, Step 1): each with
 	// what its plugin.json says, its scripts, the procedures it has, why it cannot run if it cannot, and its faults.
+	// The Plugin is an object of the model (plan The Model's Objects, Step 6; model/Plugin.js), and these are faces.
 	define( {
 		Name: 'list_plugins',
 		Method: 'GET',
@@ -913,56 +893,28 @@ function Operations( Context )
 		Parameters: {
 			Project: { Type: 'string', Description: 'the project\'s id; the one project of a Sidecar when not given' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			let project = await interaction_project( ( args || {} ).Project );
-			return {
-				Project: project.Id,
-				Named: Array.isArray( project.Plugins ) ? project.Plugins : [],
-				Plugins: plugins ? await plugins.List( project ) : [],
-				Off: plugins ? plugins.Unnamed( project ) : [],
-				Moments: PLUGINS.MOMENTS,
-				Events: event_names.slice(),
-				Debug: plugin_debug_view(),
-			};
+			let project = await model.As( participant ).Project( ( args || {} ).Project, { Missing: 'a Project is needed' } );
+			return model.Plugins.ListView( await project.Plugins() );
 		},
 	} );
 
 
 	// Debugging a plugin (plan Debugging Plugins, Step 2; PluginDebug.js): the plugin's running program is offered to
 	// the Studio, which is started on it. A person's press only, in a Sidecar; one plugin at a time.
-	function plugin_debug_view()
-	{
-		if ( !plugin_debug )
-		{
-			return { Offered: false, Problem: null, Debugging: null };
-		}
-		return { Offered: true, Problem: plugin_debug.Studio().Problem, Debugging: plugin_debug.State() };
-	}
-
-
-	function plugin_debug_person( participant )
-	{
-		if ( participant && participant.Service )
-		{
-			refuse( 403, 'a plugin is debugged by a person, in the window: an agent neither starts nor stops it' );
-		}
-		if ( !plugin_debug )
-		{
-			refuse( 409, 'a plugin is debugged in a Sidecar, where the Studio can open beside it; this is a Server' );
-		}
-	}
-
-
 	define( {
 		Name: 'plugin_debug',
 		Method: 'GET',
 		Path: '/plugins/debug',
 		Description: 'Whether a plugin can be debugged here and which one is: Offered (in a Sidecar), Problem (why the Studio cannot be started: where to name its folder, or what it lacks), and Debugging (the plugin being debugged: its Name, Place and Title, when it Started, and whether the Studio is Connected), or null.',
 		Parameters: {},
-		Perform: async function ()
+		Checks: true,
+		Perform: async function ( participant )
 		{
-			return { Debug: plugin_debug_view() };
+			await model.As( participant ).Plugins();
+			return { Debug: model.Plugins.DebugView() };
 		},
 	} );
 
@@ -977,30 +929,11 @@ function Operations( Context )
 			Name: { Type: 'string', Required: true, Description: 'the plugin\'s name, its folder\'s' },
 			Place: { Type: 'string', Description: 'project (the default) or machine: whose plugin it is' },
 		},
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			plugin_debug_person( participant );
-			let project = await interaction_project( ( args || {} ).Project );
-			let name = string_of( args.Name );
-			let place = ( args.Place === 'machine' ) ? 'machine' : 'project';
-			let plugin = ( plugins ? await plugins.List( project ) : [] ).find( function ( other ) { return other.Name === name && other.Place === place; } );
-			if ( !plugin )
-			{
-				refuse( 404, 'no plugin of that name is on: a plugin that is off has no program to hold' );
-			}
-			if ( plugin.Problem )
-			{
-				refuse( 409, 'the plugin "' + name + '" cannot run (' + plugin.Problem + '), so there is nothing to debug' );
-			}
-			try
-			{
-				await plugin_debug.Start( { Name: plugin.Name, Place: plugin.Place, Folder: plugin.Folder, Project: project.Path, Title: plugin.Title } );
-			}
-			catch ( error )
-			{
-				refuse( 409, error.message );
-			}
-			return { Debug: plugin_debug_view() };
+			await model.Plugins.Debug( model.As( participant ), args );
+			return { Debug: model.Plugins.DebugView() };
 		},
 	} );
 
@@ -1011,11 +944,10 @@ function Operations( Context )
 		Path: '/plugins/debug',
 		Description: 'Ends the debugging of a plugin: the Studio is closed, and a script held at that time is stopped. Done by a person only; an agent is refused.',
 		Parameters: {},
+		Checks: true,
 		Perform: async function ( participant )
 		{
-			plugin_debug_person( participant );
-			await plugin_debug.Stop();
-			return { Debug: plugin_debug_view() };
+			return { Debug: await model.Plugins.StopDebug( model.As( participant ) ) };
 		},
 	} );
 
@@ -1029,9 +961,11 @@ function Operations( Context )
 		Path: '/plugins/questions',
 		Description: 'The open questions of plugins: each a plugin of a project asking to reach outside (Kind: file.read, file.write, program.run or web.send; Words says it plainly; Target is the act that raised it), with its Project, its Plan, who set it going (By, Agent) and whether a script waits on it (Waiting). Waits says whether a script waits for an answer here at all.',
 		Parameters: {},
-		Perform: async function ()
+		Checks: true,
+		Perform: async function ( participant )
 		{
-			return { Questions: plugin_gate ? plugin_gate.Questions() : [], Waits: plugin_gate ? plugin_gate.Waits : false, Scopes: PLUGIN_GATE.SCOPES };
+			let server = await model.As( participant ).Plugins();
+			return model.Plugins.QuestionsView( await server.Questions() );
 		},
 	} );
 
@@ -1047,27 +981,13 @@ function Operations( Context )
 			Scope: { Type: 'string', Required: true, Description: 'how far the answer holds: once (this time only), plan, project or always; each until the plugin\'s scripts change' },
 		},
 		Events: [ 'Plugin_Answered' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( participant && participant.Service )
-			{
-				refuse( 403, 'a plugin\'s question is answered by a person, in the window: an agent neither answers it nor takes an answer back' );
-			}
-			let question = null;
-			try
-			{
-				question = plugin_gate ? plugin_gate.Answer( string_of( args.Id ), { Allow: args.Allow, Scope: args.Scope } ) : null;
-			}
-			catch ( error )
-			{
-				refuse( 400, error.message );
-			}
-			if ( !question )
-			{
-				refuse( 404, 'no such question' );
-			}
-			tell( [ [ 'Plugin_Answered', null, [ text_of( question.Plugin ), text_of( question.Words ), args.Allow === true, plugin_by( participant ) ] ] ], participant );
-			return { Question: question, Questions: plugin_gate.Questions() };
+			let session = model.As( participant );
+			let question = await model.Plugins.Answer( session, args.Id, { Allow: args.Allow, Scope: args.Scope } );
+			let server = await session.Plugins();
+			return { Question: model.Plugins.QuestionView( question ), Questions: model.Plugins.QuestionsView( await server.Questions() ).Questions };
 		},
 	} );
 
@@ -1078,9 +998,11 @@ function Operations( Context )
 		Path: '/plugins/answers',
 		Description: 'The answers to plugins\' questions that are kept on this machine, the newest first: each with its Plugin, what was asked (Kind, Subject, Words), Allow, its Scope (plan, project or always), and the Project and Plan it holds for.',
 		Parameters: {},
-		Perform: async function ()
+		Checks: true,
+		Perform: async function ( participant )
 		{
-			return { Answers: plugin_gate ? plugin_gate.Answers() : [] };
+			let server = await model.As( participant ).Plugins();
+			return model.Plugins.AnswersView( await server.Answers() );
 		},
 	} );
 
@@ -1094,22 +1016,13 @@ function Operations( Context )
 			Id: { Type: 'string', Required: true },
 		},
 		Events: [ 'Plugin_AnswerForgotten' ],
+		Checks: true,
 		Perform: async function ( participant, args )
 		{
-			if ( participant && participant.Service )
-			{
-				refuse( 403, 'a plugin\'s question is answered by a person, in the window: an agent neither answers it nor takes an answer back' );
-			}
-			let answer = plugin_gate ? plugin_gate.Answers().find( function ( one ) { return one.Id === string_of( args.Id ); } ) : null;
-			if ( !plugin_gate || !plugin_gate.Forget( string_of( args.Id ) ) )
-			{
-				refuse( 404, 'no such answer' );
-			}
-			if ( answer )
-			{
-				tell( [ [ 'Plugin_AnswerForgotten', null, [ text_of( answer.Plugin ), text_of( answer.Words ), plugin_by( participant ) ] ] ], participant );
-			}
-			return { Answers: plugin_gate.Answers() };
+			let session = model.As( participant );
+			await model.Plugins.Forget( session, args.Id );
+			let server = await session.Plugins();
+			return model.Plugins.AnswersView( await server.Answers() );
 		},
 	} );
 

@@ -3,8 +3,8 @@
 // Project - a project as an object of the model (plan The Model's Objects, Step 4). What a project is and does is
 // here: who may, what is checked, the events raised, the write and what is answered. The operations list_projects,
 // create_project, update_project, delete_project, move_project, mount_project, import_project, set_roles,
-// read_interaction, write_interaction and export_project are faces over it. Its runs and its tasks are in Run.js;
-// its plugins come with their own step.
+// read_interaction, write_interaction and export_project are faces over it. Its runs and its tasks are in Run.js, its
+// plugins in Plugin.js.
 //
 //   Projects( Core ) -> { Make, Held, IsProject, Find, List, Change, View, Views, InteractionView }
 //     Make( Session, Project, Did? ) -> the Project object, from what the store read; nothing where there is no project
@@ -49,6 +49,8 @@
 //     Interaction()             async: its switches of interaction: { Switches, Text }
 //     Runs()                    async: its runs, newest first, a collection (Run.js)
 //     Tasks()                   async: the tasks it enables, a collection (Run.js)
+//     Plugins()                 async: the plugins that are on for it, its own and the machine's, in the order
+//                               they run: a collection (Plugin.js)
 //     Packable( Llm?, Plan? )   async: what a run in it could be given, on that plan where one is named (Run.js)
 //     Package( Task, Llm, Options? )    async: the prompt a run would get, without running it. Options: Plan, Text
 //                               (the person's instructions), Overrides (the connection's unsaved fields)
@@ -155,6 +157,10 @@ function Projects( Core )
 			{
 				await Session.May( 'read', Project );
 				return await Core.Runs.Tasks( Session, id );
+			},
+			Plugins: async function ()
+			{
+				return await Core.Plugins.Of( Session, Project );
 			},
 			Packable: async function ( Llm, Plan )
 			{

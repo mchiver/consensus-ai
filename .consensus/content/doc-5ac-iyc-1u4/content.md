@@ -4,6 +4,18 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2027-01-01: The Model's Objects, Step 6 accepted: the Plugin
+
+- **What and where:** the owner resolved the build log and its three departures; each is applied to the plan's text (the further members of the Plugin and where the questions, the answers and StopDebug are asked; the four faces that call the plugins themselves; what runs the plugins handed to the model). The Readme is updated: 59 test files, 438 tests, `src/Operations.js` at 2,690 lines, one object remains.
+- **How it was checked:** the plan's threads read back applied and none detached.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: The Model's Objects, Step 6 built: the Plugin (awaiting acceptance)
+
+- **What and where:** the Plugin, a plugin's Question and a kept Answer are objects of the model (`src/model/Plugin.js`); a project answers its plugins (`Project.Plugins()`), and the session what belongs to no project (`Session.Plugins()`). list_plugins, plugin_debug, debug_plugin, stop_plugin_debug, list_plugin_questions, answer_plugin_question, list_plugin_answers and forget_plugin_answer are faces. `src/Operations.js` is 2,690 lines.
+- **How it was checked:** `test/ModelPlugin.test.js` (5 new); all non-browser files 361 of 361 with no existing test changed; the 78 definitions compared with the last commit; a mutation of the checks of who may; plugin pages 9 of 9. Ui run once and failed at test 41, the older failure reported in Step 5.
+- **Model:** Claude Fable 5.2
+
 ## 2027-01-01: The Model's Objects, Step 5 accepted: the Run and the Task
 
 - **What and where:** the owner resolved the build log and its three departures; each is applied to the plan's text (the further members of the Run, the session, the Project and the Plan; the five faces that call the runs themselves; the runner handed to the model and used as it is). The Readme is updated: 58 test files, 433 tests, `src/Operations.js` at 2,777 lines, two objects remain.
