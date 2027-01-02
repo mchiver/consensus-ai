@@ -14,7 +14,6 @@ const REFUSAL = require( '../src/model/Refusal.js' );
 const WORLD = require( './support/Model.js' );
 
 const TEXT = WORLD.TEXT;
-const EVENTS = WORLD.EVENTS;
 const made = WORLD.Made;
 const cleaned = WORLD.Cleaned;
 const refuses = WORLD.Refuses;
@@ -365,10 +364,6 @@ TEST( 'a build log that is resolved is committed where the project says so, and 
 	};
 	let runs = { List: function () { return [ { Plan: { Id: world.PlanId }, Writes: 'files', Service: 'Agent', Token: 'Work run' } ]; } };
 	let model = MODEL.Model( { Store: world.Store, Settings: { Name: 'test', Owner: { Name: 'user', Display: 'User' } }, Git: git, Runs: runs } );
-	for ( let name of EVENTS )
-	{
-		model.Names.push( name );
-	}
 	let told = [];
 	model.Events.On( 'Thread_Committed', function ( handed, name ) { told.push( handed.Values.map( function ( value ) { return value.Title || value.Text; } ).join( ' | ' ) ); } );
 	let run = Object.assign( {}, world.Agent, { Token: 'Work run' } );

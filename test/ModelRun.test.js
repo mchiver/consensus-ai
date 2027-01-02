@@ -35,10 +35,6 @@ async function started( t, delay )
 	let records = RUNS.Runs( { Folder: PATH.join( world.Folder, 'runs' ) } );
 	let runner = RUNNER.Runner( { Store: world.Store, Settings: settings, Runs: records } );
 	let model = MODEL.Model( { Store: world.Store, Settings: settings, Runs: records, Runner: runner } );
-	for ( let name of WORLD.EVENTS )
-	{
-		model.Names.push( name );
-	}
 	let told = [];
 	model.Events.On( '*', function ( handed, name ) { told.push( name ); } );
 	t.after( async function ()

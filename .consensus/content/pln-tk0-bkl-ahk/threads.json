@@ -323,11 +323,11 @@
 	{
 		"Id": "thr-x8m-13r-pr7",
 		"Anchor": {
-			"Text": "The two checks that are no longer reached are removed",
+			"Text": "The check of a tool call, which is no longer reached, is removed from the API",
 			"Prefix": "hat one file. The leftovers go. ",
-			"Suffix": ", and the header of Operations.j"
+			"Suffix": "; the check of a route stays for"
 		},
-		"Detached": true,
+		"Detached": false,
 		"Status": "resolved",
 		"Reopened": false,
 		"Resolved": {
@@ -356,7 +356,7 @@
 	{
 		"Id": "thr-mah-e8m-mgi",
 		"Anchor": {
-			"Text": "every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model.",
+			"Text": "every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model; and, in Step 3, the model's tests no longer name the events to the model they make, and one assertion of test/ModelPlugin.test.js expects the model's own names.",
 			"Prefix": " by a test. Nothing else moved: ",
 			"Suffix": " What this plan leaves out The p"
 		},
@@ -416,6 +416,111 @@
 				"Service": "Claude-CLI",
 				"At": "2027-01-02T03:44:27.987Z",
 				"Text": "**Departure: one argument of what makes a model changed its kind, and two were added**\n\n**The plan says:** what makes a model keeps the name and the arguments it has today, with the versions added.\n\n**What was built:** `Versions` is added, and `ReportStyle`. `Guide` was the place of the guide's file and is now what answers the guide's text.\n\n**Why:** a place on the disk is what the model may not read.\n\n**The passage should read:** What makes a model keeps its name and its arguments but for three: `Guide` answers the guide's text where it was the guide's place, and `ReportStyle` and `Versions` are added."
+			}
+		]
+	},
+	{
+		"Id": "thr-z7z-u3y-cu7",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T04:07:03.353Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T04:07:37.354Z",
+			"Revision": 11,
+			"RevisionId": "rev-ibe-t69-b51",
+			"Outcome": "Step 3 accepted: the model's folder has its Readme with a program of 21 lines that is Consensus by itself, run by a test, and the model knows its own events. All three steps are built; the plan has no step left."
+		},
+		"Created": "2027-01-02T04:02:20.421Z",
+		"Replies": [
+			{
+				"Id": "rep-o31-0eo-b40",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T04:02:20.421Z",
+				"Text": "**Build log, Step 3: the program of twenty lines, and the folder's Readme**\n\nThis is the last step of the plan.\n\n**What was built**\n\n- **The folder's Readme** (`src/model/readme.md`, new, one page): what the model is, its boundary, the way in, what a model is handed, how it is used, and a program that is Consensus by itself.\n- **The program,** 22 lines, in that Readme: it opens a store over an empty folder, makes a model, takes a session as the owner, makes a plan, sets its state and hears the event. It requires the way in and the store and nothing else.\n- **The test runs the Readme's own program** (`test/ModelAlone.test.js`, new, 4 tests): the program is taken out of the page and run as it is written there, so the page cannot drift from what works.\n- **The model knows its own events.** The program could not hear an event: a model made alone refused to raise one, because the names of the events were filled in by the operations as they were defined. The 81 names are now the model's (`model/Events.js`, `NAMES`), and an operation that names an event the model does not have fails when it is defined.\n\n**How it was checked**\n\n- **The program:** run by the test over an empty folder; it prints what the Readme says it prints, and the plan is in the folder in the state Plan.\n- **The events:** a test holds that every event an operation names is the model's, that every event of the model is named by an operation, and that the plugins are shown the names in the order they were.\n- **All non-browser test files and the Desktop's:** 386, of which 385 passed in the whole run. The one that failed, the screenshots of `test/Docs.test.js`, drives a browser; run alone it passed 2 of 2.\n- **Ui:** 49 of 49, once, before the tests' own lists of events were taken out. **PluginsUi:** 3 of 3, after.\n- **Not run:** the smoke, InteractionUi, LivePreview, ClerkSmoke, PluginDebugUi, PluginQuestionsUi.\n\n**Departures,** each a thread of its own:\n\n- \"reads a plan, sets its state and hears the event\"\n- \"five lines of three tests: where the guide is read, and the versions handed to the model.\"\n\n**Structure**\n\n- **Sizes:** `src/model/Events.js` grew from 211 to 240 lines with the names; `src/model/readme.md` is 85 lines; `test/ModelAlone.test.js` 112.\n- **Written more than once:** an event's name is now in the model's list and in the operation that raises it. That is by design, and the test holds the two together.\n- **Where a component could be cut out:** nothing new.\n\n**To look at**\n\n- `src/model/readme.md`: whether a stranger could start from it.\n\n**Model:** Claude Fable 5.2"
+			},
+			{
+				"Id": "rep-n3i-qgr-pv7",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T04:02:25.670Z",
+				"Text": "A correction to two counts in the log above: the program is 21 lines without the blank ones, and `test/ModelAlone.test.js` is 114 lines."
+			}
+		]
+	},
+	{
+		"Id": "thr-108-ofe-5ub",
+		"Anchor": {
+			"Text": "makes a plan, sets its state and hears the event",
+			"Prefix": "l, takes a session as a person, ",
+			"Suffix": ", with no server and no window. "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T04:06:55.267Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T04:07:37.289Z",
+			"Revision": 10,
+			"RevisionId": "rev-jph-wgx-n0n",
+			"Outcome": "The program makes its plan, starting from an empty folder; and the names of the model's events are the model's own list (model/Events.js), out of which an operation names the ones it raises. The recommendation went in."
+		},
+		"Created": "2027-01-02T04:02:20.466Z",
+		"Replies": [
+			{
+				"Id": "rep-coz-4po-g40",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T04:02:20.466Z",
+				"Text": "**Departure: the model knows its own events, and the program makes its plan**\n\n**The plan says:** the program opens a store, makes a model, takes a session as a person, reads a plan, sets its state and hears the event.\n\n**What was built:** that, with two differences.\n\n- **The program makes a plan** before it sets its state: it starts from an empty folder, where there is none to read.\n- **The names of the events moved into the model.** A model made alone refused to raise any event, because the names were filled in by the operations as each was defined. The 81 names are now a list of the model's (`model/Events.js`). An operation names the events it raises out of that list, and one that names an event the model does not have fails when it is defined. The plugins are shown the same names in the same order.\n\n**Why:** without it, \"hears the event\" needs the operations loaded, which is the server's side; the model was not Consensus by itself.\n\n**The passage should read:** makes a plan, sets its state and hears the event. For that the model knows its own events: their names are a list in `model/Events.js`, an operation names the ones it raises out of them, and a model raises no other"
+			}
+		]
+	},
+	{
+		"Id": "thr-tqf-cu0-3wv",
+		"Anchor": {
+			"Text": "five lines of three tests: where the guide is read, and the versions handed to the model; and, in Step 3, the model's tests no longer name the events to the model they make, and one assertion of test/ModelPlugin.test.js expects the model's own names.",
+			"Prefix": "iles that moved and, in Step 2, ",
+			"Suffix": " What this plan leaves out The p"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T04:07:00.553Z",
+			"NoPreference": true
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T04:07:37.328Z",
+			"Revision": 11,
+			"RevisionId": "rev-ibe-t69-b51",
+			"Outcome": "The model's tests no longer name the events to the model they make, and one assertion of test/ModelPlugin.test.js expects the model's own names. The recommendation went in."
+		},
+		"Created": "2027-01-02T04:02:20.486Z",
+		"Replies": [
+			{
+				"Id": "rep-zll-xql-bqc",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T04:02:20.486Z",
+				"Text": "**Departure: the model's tests stop naming the events themselves**\n\n**The plan says:** every test passes unchanged, but for paths and the five lines of Step 2.\n\n**What was built:** five setups of the model's tests each named the events to the model they made, in a loop of four lines, since no operation was there to do it. The loops and the three lists they read are removed. One assertion of `test/ModelPlugin.test.js` changed: the events a project's plugins are shown are the model's own names, where the test expected the list it had handed in.\n\n**Why:** the model names its events now; handing them again would name each twice.\n\n**The passage should read:** five lines of three tests: where the guide is read, and the versions handed to the model; and, in Step 3, the model's tests no longer name the events to the model they make, and one assertion of `test/ModelPlugin.test.js` expects the model's own names."
 			}
 		]
 	}

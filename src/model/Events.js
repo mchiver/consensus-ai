@@ -15,6 +15,7 @@
 //                                 a listener that is slow holds its own later events and no other listener
 //   Gather( Name, Handed )        runs the requested listeners in their order; answers what each returned
 //
+//   NAMES     the names of every event the model raises
 //   Events( { OnFault? } ) -> { Before, On, Requested, Ask (async), Tell, Gather (async), Settled (async) }
 //     Name      an event's name, or EVERY ('*') for a listener of every event
 //     Listener  function ( Handed, Name ), which may be async. A before listener refuses by answering a sentence,
@@ -27,6 +28,33 @@
 //               never breaks what raised the event: the others still run, save after a before that refused
 
 const EVERY = '*';
+
+// NAMES: every event the model raises (plan The Model as a Package, Step 3: the model knows its own events, so a
+// program that loads it alone hears them). The order is the one the plugins are shown them in. An operation names
+// the events it raises out of these, and a model raises no other.
+const NAMES = Object.freeze( [
+	'Project_BeforeChange', 'Project_Changed', 'Settings_BeforeChange', 'Settings_Changed',
+	'Instructions_Requested', 'Token_BeforeMint', 'Token_Minted', 'Plan_BeforeCreate',
+	'Plan_Created', 'Plugin_Answered', 'Plugin_AnswerForgotten', 'Plan_BeforePersonalityChange',
+	'Plan_PersonalityChanged', 'Plan_BeforeRename', 'Plan_Renamed', 'Plan_BeforeTextChange',
+	'Plan_TextChanged', 'Plan_BeforeTrash', 'Plan_Trashed', 'Trash_BeforeEmpty',
+	'Trash_Emptied', 'Plan_BeforeStateChange', 'Plan_StateChanged', 'Project_Mounted',
+	'Project_BeforeCreate', 'Project_Created', 'Project_BeforeDelete', 'Project_Deleted',
+	'Project_Moved', 'Project_BeforeImport', 'Project_Imported', 'Folder_BeforeCreate',
+	'Folder_Created', 'Folder_BeforeRename', 'Folder_Renamed', 'Folder_BeforeDelete',
+	'Folder_Deleted', 'Plan_BeforeMove', 'Plan_Moved', 'Folder_BeforeMove',
+	'Folder_Moved', 'Plan_BeforeCopy', 'Plan_Copied', 'Folder_BeforeCopy',
+	'Folder_Copied', 'Plan_BeforeArchive', 'Plan_Archived', 'Plan_BeforeRestore',
+	'Plan_Restored', 'Thread_BeforeOpen', 'Thread_Opened', 'Thread_BeforeResolve',
+	'Thread_Resolved', 'Thread_WaitingOnPerson', 'Thread_BeforeReply', 'Thread_Replied',
+	'Thread_Committed', 'Thread_BeforeMove', 'Thread_Moved', 'Thread_BeforeDelete',
+	'Thread_Deleted', 'Thread_BeforeApply', 'Thread_Applied', 'Llm_BeforeCreate',
+	'Llm_Created', 'Llm_BeforeChange', 'Llm_Changed', 'Llm_BeforeDelete',
+	'Llm_Deleted', 'Run_BeforeStart', 'Run_Started', 'Run_Ended',
+	'Run_BeforeDelete', 'Run_Deleted', 'User_BeforeCreate', 'User_Created',
+	'User_BeforeChange', 'User_Changed', 'User_BeforeDelete', 'User_Deleted',
+	'Token_Revoked',
+] );
 
 
 //---------------------------------------------------------------------
@@ -207,5 +235,6 @@ function Events( Options )
 
 module.exports = {
 	EVERY: EVERY,
+	NAMES: NAMES,
 	Events: Events,
 };

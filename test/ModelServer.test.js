@@ -18,13 +18,6 @@ const VIEW = require( '../src/model/View.js' );
 const refuses = WORLD.Refuses;
 
 const ADMIN = 'the Administrator\'s and the Managers\'';
-const EVENTS = [
-	'User_BeforeCreate', 'User_Created', 'User_BeforeChange', 'User_Changed', 'User_BeforeDelete', 'User_Deleted',
-	'Token_BeforeMint', 'Token_Minted', 'Token_Revoked',
-	'Llm_BeforeCreate', 'Llm_Created', 'Llm_BeforeChange', 'Llm_Changed', 'Llm_BeforeDelete', 'Llm_Deleted',
-	'Settings_BeforeChange', 'Settings_Changed', 'Instructions_Requested',
-];
-
 
 // What a test starts from: the world of the other model tests, with the registry of accounts in its folder and a
 // model of its own over them. Ann is a user with no role, Mel the project's Member, Max a Manager, Sam a Service
@@ -64,10 +57,6 @@ async function started( t, options )
 			return { Ok: true, Models: [ llm.Kind + '-one' ] };
 		},
 	} );
-	for ( let name of WORLD.EVENTS.concat( EVENTS ) )
-	{
-		model.Names.push( name );
-	}
 	let heard = [];
 	model.Events.On( '*', function ( handed, name ) { heard.push( name + ' ' + JSON.stringify( handed.Values ) ); } );
 	model.Events.Before( '*', function ( handed, name ) { heard.push( name + ' ' + JSON.stringify( handed.Values ) ); } );

@@ -94,7 +94,7 @@ function Model( Context )
 	let settings = context.Settings;
 	let users = context.Users || null;
 	let model_events = MODEL_EVENTS.Events();
-	let event_names = [];
+	let event_names = MODEL_EVENTS.NAMES.slice();	// the model's own events (Events.js, NAMES); a model raises no other
 
 
 	//-----------------------------------------------------------------

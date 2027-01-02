@@ -75,10 +75,6 @@ async function started( t, options )
 	let host = PLUGINS.Plugins( { MachineFolder: null, Gate: gate, Log: function () {} } );
 	let debug = ( options && options.Debug ) ? stand_in() : null;
 	let model = MODEL.Model( { Store: world.Store, Settings: world.Settings, Plugins: host, PluginGate: gate, PluginDebug: debug } );
-	for ( let name of WORLD.EVENTS )
-	{
-		model.Names.push( name );
-	}
 	let told = [];
 	model.Events.On( '*', function ( handed, name ) { told.push( name + ' ' + JSON.stringify( handed.Values ) + ' ' + ( handed.Project ? handed.Project.Id : null ) ); } );
 	let session = model.As( world.Owner );
@@ -157,7 +153,7 @@ TEST( 'a project\'s plugins are read: the ones that are on, the ones that are of
 	ASSERT.equal( typeof view.Plugins[ 0 ].Folder, 'string' );
 	ASSERT.deepEqual( view.Off.map( function ( plugin ) { return plugin.Name; } ), [ 'spare' ] );
 	ASSERT.deepEqual( view.Moments, PLUGINS.MOMENTS );
-	ASSERT.deepEqual( view.Events, WORLD.EVENTS );
+	ASSERT.deepEqual( view.Events, start.Model.Names );
 	ASSERT.deepEqual( [ view.Project, view.Named, view.Debug ], [ start.Id, [ 'house-rules', 'broken' ], { Offered: false, Problem: null, Debugging: null } ] );
 
 	// Who may: anyone with a role in the project reads its plugins.

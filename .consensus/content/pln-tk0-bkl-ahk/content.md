@@ -27,7 +27,7 @@ The Model's Objects is built: what Consensus does is read in `src/model/`, and e
 
 **The leftovers go.** The check of a tool call, which is no longer reached, is removed from the API; the check of a route stays for the one route that is no operation, the MCP transport's own, and the header of `Operations.js` says what the file is today: the faces.
 
-**A program of twenty lines,** as a test and as the example in the folder's Readme: it opens a store, makes a model, takes a session as a person, reads a plan, sets its state and hears the event, with no server and no window. It requires the way in and the store and nothing else of Consensus.
+**A program of twenty lines,** as a test and as the example in the folder's Readme: it opens a store, makes a model, takes a session as a person, makes a plan, sets its state and hears the event, with no server and no window. It requires the way in and the store and nothing else of Consensus. For that the model knows its own events: their names are a list in `model/Events.js`, an operation names the ones it raises out of them, and a model raises no other.
 
 **The folder's Readme:** what the model is, how it is made and what it is handed, in one page.
 
@@ -45,7 +45,7 @@ Each step is built, posted and accepted by itself.
 
 - **The boundary,** by the test that reads the folder.
 - **The model alone:** the program of twenty lines is run by a test.
-- **Nothing else moved:** every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model.
+- **Nothing else moved:** every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model; and, in Step 3, the model's tests no longer name the events to the model they make, and one assertion of `test/ModelPlugin.test.js` expects the model's own names.
 
 ## What this plan leaves out
 

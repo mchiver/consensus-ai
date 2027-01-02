@@ -9,7 +9,6 @@
 //   Cleaned( t, World )                      the folder is removed after the test
 //   Refuses( Promise, Status, Sentence )     async: the promise is refused so; answers the Refusal
 //   TEXT                                     the plan's text
-//   EVENTS                                   the names of the events the objects raise
 
 const ASSERT = require( 'node:assert/strict' );
 const FS = require( 'fs' );
@@ -21,22 +20,6 @@ const MODEL = require( '../../src/model/Model.js' );
 const REFUSAL = require( '../../src/model/Refusal.js' );
 
 const TEXT = '# A plan\n\nThe first passage is here.\n\nThe second passage is here.\n';
-
-const EVENTS = [
-	'Thread_BeforeOpen', 'Thread_Opened', 'Thread_BeforeReply', 'Thread_Replied', 'Thread_BeforeResolve', 'Thread_Resolved',
-	'Thread_BeforeApply', 'Thread_Applied', 'Thread_BeforeMove', 'Thread_Moved', 'Thread_BeforeDelete', 'Thread_Deleted',
-	'Thread_WaitingOnPerson', 'Thread_Committed', 'Plan_BeforeTextChange', 'Plan_TextChanged',
-	'Plan_BeforeCreate', 'Plan_Created', 'Plan_BeforeRename', 'Plan_Renamed', 'Plan_BeforeStateChange', 'Plan_StateChanged',
-	'Plan_BeforePersonalityChange', 'Plan_PersonalityChanged',
-	'Plan_BeforeMove', 'Plan_Moved', 'Plan_BeforeCopy', 'Plan_Copied', 'Plan_BeforeArchive', 'Plan_Archived',
-	'Plan_BeforeRestore', 'Plan_Restored', 'Plan_BeforeTrash', 'Plan_Trashed',
-	'Folder_BeforeCreate', 'Folder_Created', 'Folder_BeforeRename', 'Folder_Renamed', 'Folder_BeforeDelete', 'Folder_Deleted',
-	'Folder_BeforeMove', 'Folder_Moved', 'Folder_BeforeCopy', 'Folder_Copied', 'Trash_BeforeEmpty', 'Trash_Emptied',
-	'Project_BeforeChange', 'Project_Changed', 'Project_BeforeCreate', 'Project_Created', 'Project_BeforeDelete', 'Project_Deleted',
-	'Project_BeforeImport', 'Project_Imported', 'Project_Mounted', 'Project_Moved',
-	'Run_BeforeStart', 'Run_Started', 'Run_Ended', 'Run_BeforeDelete', 'Run_Deleted',
-	'Plugin_Answered', 'Plugin_AnswerForgotten',
-];
 
 
 // A model over a store with one project and one plan in it (Options.Users: a registry of accounts, where a test
@@ -60,10 +43,6 @@ async function Made( Options )
 	let told = [];
 	let model = MODEL.Model( { Store: store, Settings: settings, Users: options.Users || null } );
 	model.Events.On( '*', function ( handed, name ) { told.push( name ); } );
-	for ( let name of EVENTS )
-	{
-		model.Names.push( name );
-	}
 	function account( id, login )
 	{
 		return { Id: id, Name: login, Display: login, Role: 'user', Type: 'user', Admin: false, Manager: false, Service: null, Token: null, Writes: null, Speaker: login };
@@ -118,7 +97,6 @@ async function Refuses( promise, status, sentence )
 
 module.exports = {
 	TEXT: TEXT,
-	EVENTS: EVENTS,
 	Made: Made,
 	Cleaned: Cleaned,
 	Refuses: Refuses,

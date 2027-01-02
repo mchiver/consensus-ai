@@ -228,13 +228,13 @@ function Operations( Context )
 			changed( values[ 0 ].Id, kind, name.startsWith( 'Thread_' ) && values[ 1 ] ? values[ 1 ].Id : null );
 		}
 	} );
-	let event_names = model.Names;		// every event an operation says it raises (its Events), each once, in the order defined
+	let event_names = model.Names;		// every event of the model (model/Events.js, NAMES); an operation names the ones it raises
 
 	let list = [];
 	let by_name = {};
 
 	// The plugins are a listener of the model's events, and the only one so far. They are given the names of the
-	// events too, which fill as the operations are defined: a plugin's procedures are found by them.
+	// model's events too: a plugin's procedures are found by them.
 	if ( plugins )
 	{
 		plugins.Listen( model_events, event_names );
@@ -259,7 +259,7 @@ function Operations( Context )
 		{
 			if ( !event_names.includes( name ) )
 			{
-				event_names.push( name );
+				throw new Error( 'the operation ' + operation.Name + ' names the event ' + name + ', which the model does not have' );
 			}
 		}
 		list.push( operation );
