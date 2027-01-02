@@ -71,7 +71,6 @@ const PLUGINS_FOLDER = 'plugins';
 const MACHINE_FILE = 'plugins.json';
 const PLUGIN_FILE = 'plugin.json';
 const SCRIPT_EXTENSION = '.bas';
-const NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 const MAX_STEPS = 1000000;
 const MAX_MS = 10000;
@@ -85,12 +84,10 @@ const MOMENTS = {
 
 
 //---------------------------------------------------------------------
-// ValidName: a plugin's name is its folder's, one word of letters, digits, dots, dashes and underscores.
+// ValidName: a plugin's name is its folder's, one word of letters, digits, dots, dashes and underscores. The rule is
+// the model's (model/Project.js, ValidPluginName), since a project's record names its plugins.
 
-function ValidName( Name )
-{
-	return typeof Name === 'string' && NAME_PATTERN.test( Name ) && !Name.includes( '..' );
-}
+const ValidName = require( './model/Project.js' ).ValidPluginName;
 
 
 // The names a list holds: the valid ones, each once, in order.
@@ -753,6 +750,8 @@ function Plugins( Options )
 		After: After,
 		Listen: Listen,
 		Faults: Faults,
+		// what the model asks of the plugins it is handed (plan The Model as a Package, Step 2)
+		Moments: MOMENTS,
 	};
 }
 

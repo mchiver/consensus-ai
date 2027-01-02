@@ -74,10 +74,11 @@ const PORT = require( './ProjectPort.js' );
 const TREE = require( './Tree.js' );
 const ROLES = require( './Roles.js' );
 const LLMS = require( './Llms.js' );
-const PLUGINS = require( '../Plugins.js' );
 const INTERACTION = require( './Interaction.js' );
 const PARTICIPANTS = require( './Participants.js' );
 const REFUSAL = require( './Refusal.js' );
+
+const PLUGIN_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const COLLECTION = require( './Collection.js' );
 
 const HELD = new WeakMap();		// a Project object -> what it was made from
@@ -489,7 +490,7 @@ function Projects( Core )
 		if ( body.Plugins !== undefined )
 		{
 			let names = Array.isArray( body.Plugins ) ? body.Plugins : null;
-			if ( !names || !names.every( PLUGINS.ValidName ) || new Set( names ).size !== names.length )
+			if ( !names || !names.every( ValidPluginName ) || new Set( names ).size !== names.length )
 			{
 				problems.push( 'Plugins must be a list of plugin names, each a folder of .consensus/plugins and none twice' );
 			}
@@ -884,6 +885,18 @@ function Projects( Core )
 }
 
 
+//---------------------------------------------------------------------
+// ValidPluginName: a plugin's name is its folder's, one word of letters, digits, dots, dashes and underscores. The
+// rule is the model's (plan The Model as a Package, Step 2): a project's record names its plugins, and what runs
+// them (Plugins.js) takes the rule from here.
+
+function ValidPluginName( Name )
+{
+	return typeof Name === 'string' && PLUGIN_NAME_PATTERN.test( Name ) && !Name.includes( '..' );
+}
+
+
 module.exports = {
 	Projects: Projects,
+	ValidPluginName: ValidPluginName,
 };

@@ -20,12 +20,12 @@ The Model's Objects is built: what Consensus does is read in `src/model/`, and e
 **The boundary.** No file of `src/model/` requires a file of Consensus outside the folder. A test reads the folder and fails when one does.
 
 - The model's own rules move in. The thirteen files go into `src/model/` under the names they have, and what else in `src/` uses one requires it from there.
-- What is outside is handed in. The model asks the plugins it is handed for their moments and their rule of names, and the gate it is handed for its kinds of question. It is always handed what asks a connection's service, and the two versions.
-- Two of the thirteen read a file of Consensus by its place: the report its stylesheet, and the instructions the guide. The model is handed both.
+- What is outside is handed in. The model asks the plugins it is handed for their moments, and the gate it is handed for its kinds of question. The rule of a plugin's name is the model's own, and what runs the plugins takes it from the model. It is always handed what asks a connection's service, and the two versions.
+- Two of the thirteen read a file of Consensus by its place: the report its stylesheet, and the instructions the guide. The model is handed the text of both by a file outside it, `src/Guide.js`, which also holds the route that serves the instructions: that was in `Instructions.js`, and answering a request is not the model's.
 
-**The way in.** One file, `src/model/index.js`, is what a program requires: it answers what makes a model, the refusal and the names of the events. `Operations.js` requires that one file.
+**The way in.** One file, `src/model/index.js`, is what a program requires: it answers what makes a model, the refusal, the events, and each of the model's own rules by its name. `Operations.js` requires that one file.
 
-**The leftovers go.** The two checks that are no longer reached are removed, and the header of `Operations.js` says what the file is today: the faces.
+**The leftovers go.** The check of a tool call, which is no longer reached, is removed from the API; the check of a route stays for the one route that is no operation, the MCP transport's own, and the header of `Operations.js` says what the file is today: the faces.
 
 **A program of twenty lines,** as a test and as the example in the folder's Readme: it opens a store, makes a model, takes a session as a person, reads a plan, sets its state and hears the event, with no server and no window. It requires the way in and the store and nothing else of Consensus.
 
@@ -45,7 +45,7 @@ Each step is built, posted and accepted by itself.
 
 - **The boundary,** by the test that reads the folder.
 - **The model alone:** the program of twenty lines is run by a test.
-- **Nothing else moved:** every test Consensus has passes unchanged, but for the paths of the files that moved.
+- **Nothing else moved:** every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model.
 
 ## What this plan leaves out
 
@@ -59,6 +59,6 @@ Each step is built, posted and accepted by itself.
 
 - A file that moves keeps its name and its contents; only paths change: those that require it, and until Step 2 the three by which the report finds its stylesheet and the instructions the guides.
 - The model's tests stay in `test/`, with the others.
-- What makes a model keeps the name and the arguments it has today, with the versions added.
+- What makes a model keeps its name and its arguments but for three: `Guide` answers the guide's text where it was the guide's place, and `ReportStyle` and `Versions` are added.
 - No operation is renamed, added or removed, and no answer changes.
 - The model may require node's own modules and `marked`, which finding a passage and the report use today.

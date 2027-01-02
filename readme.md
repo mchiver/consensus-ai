@@ -728,7 +728,9 @@ name is Consensus-AI wherever the site names the product; the prose says Consens
 	src/Sidecar.js        the sidecar's port (hashed from the folder into 3600 to 3699), its address file and Activate
 	src/Host.js           the Server's address file (<config>/~host.json), Probe and Status (plan Rearchitecturation, Step 5)
 	src/Api.js            the routes
-	src/model/Instructions.js   GET /instructions: the agent guide with This server first
+	src/model/Instructions.js   the text of the instructions: the agent guide with This server first
+	src/Guide.js          the guide's file, the report's stylesheet, and GET /instructions; what the model is handed of them
+	src/model/index.js    the way in to the object model: the one file a program requires
 	src/Operations.js     every operation defined once (plan MCP Server): name, description, parameters, action, the function; Route and Definition for a client
 	src/Mcp.js            the Model Context Protocol over the operations: initialize, ping, tools/list, tools/call; no transport in it
 	bin/mcp.js            the MCP stdio relay to a running server (consensus-mcp); a folder is the shim over its sidecar, --server a Url or a saved Server from desktop.json, CONSENSUS_TOKEN its token by default

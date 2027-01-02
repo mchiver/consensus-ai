@@ -58,8 +58,6 @@
 // allows a plugin. A property holds what was so when the object was made; an object is frozen. A member that will
 // not do what was asked throws a Refusal (Refusal.js). Who may, by role, is asked of the session (Session.May).
 
-const PLUGINS = require( '../Plugins.js' );
-const PLUGIN_GATE = require( '../PluginGate.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 
@@ -261,7 +259,7 @@ function Plugins( Core )
 					Missing: 'no such question',
 					Members: {
 						Waits: gate ? gate.Waits : false,
-						Scopes: list_of( PLUGIN_GATE.SCOPES ),
+						Scopes: list_of( Core.PluginScopes ),
 					},
 				} );
 			},
@@ -417,7 +415,7 @@ function Plugins( Core )
 			Named: Array.isArray( project.Plugins ) ? project.Plugins : [],
 			Plugins: views_of( Collection, HELD ),
 			Off: views_of( Collection.Off, HELD ),
-			Moments: PLUGINS.MOMENTS,
+			Moments: Core.PluginMoments,
 			Events: Core.Names.slice(),
 			Debug: Collection.Debug,
 		};
@@ -432,7 +430,7 @@ function Plugins( Core )
 
 	function QuestionsView( Collection )
 	{
-		return { Questions: views_of( Collection, ASKED ), Waits: Collection.Waits, Scopes: PLUGIN_GATE.SCOPES };
+		return { Questions: views_of( Collection, ASKED ), Waits: Collection.Waits, Scopes: Core.PluginScopes };
 	}
 
 

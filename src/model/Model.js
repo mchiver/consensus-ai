@@ -6,14 +6,17 @@
 // through a session, which acts as one participant.
 //
 //   Model( { Store, Settings, Users?, Git?, Runs?, Runner?, Plugins?, PluginGate?, PluginDebug?, LlmCheck?, People?,
-//            Url?, Guide? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Folders, Items, Projects,
+//            Url?, Guide?, ReportStyle?, Versions? } ) -> { As, Check, Events, Names, Ask, Tell, Threads, Plans, Folders, Items, Projects,
 //                                  Trash, Runs, Plugins, Users, Llms, Settings }
 //     Runs and Runner are the records of runs (Runs.js) and what carries a run out (Runner.js): the model is handed
 //     them and uses them as they are. Plugins, PluginGate and PluginDebug are what runs the plugins (Plugins.js),
 //     what asks on their behalf (PluginGate.js) and what debugs one (PluginDebug.js): handed in the same way.
-//     Users is the registry of accounts (Users.js). LlmCheck asks a connection's service what it answers (Check of
-//     Llm.js, which is used when none is handed). People says the Server identifies people; Url() answers the
-//     address the API is reached at, and Guide is where the guide is: what the instructions are made with
+//     Users is the registry of accounts (Users.js). LlmCheck asks a connection's service what it answers; a model
+//     handed none checks no connection. People says the Server identifies people; Url() answers the address the API
+//     is reached at, and Guide() the guide's text, waited for: what the instructions are made with. ReportStyle()
+//     answers the stylesheet the report's page carries, and Versions() { Consensus, Engine }.
+//     Plan The Model as a Package, Step 2: the model requires nothing of Consensus outside its folder and reads no
+//     file by its place. What is outside is handed in: the plugins it is handed say their Moments, the gate its Scopes
 //
 //   As( Participant ) -> a session, frozen:
 //     Participant                  the one it acts as, as the application made it (Participants.js)
@@ -77,7 +80,6 @@ const PLUGIN = require( './Plugin.js' );
 const USER = require( './User.js' );
 const LLM = require( './Llm.js' );
 const SETTINGS = require( './Settings.js' );
-const LLM_CLIENT = require( '../Llm.js' );
 
 const CONTEXT_KEPT = 'the Context folder and its Readme stay as they are: never renamed, moved, copied or deleted';
 const PARENT_REFUSED = 'Parent is not a folder of the project, or a plan (which holds plans only); a document goes in the Context folder, which holds documents only';
@@ -102,6 +104,26 @@ function Model( Context )
 	{
 		return new Date().toISOString();
 	}
+
+
+	// What stands in for what the model was not handed.
+	async function no_check()
+	{
+		throw new Error( 'this model was handed nothing that asks a connection\'s service' );
+	}
+
+
+	function no_text()
+	{
+		return '';
+	}
+
+
+	function no_versions()
+	{
+		return { Consensus: null, Engine: null };
+	}
+
 
 
 	function text_of( value )
@@ -610,10 +632,14 @@ function Model( Context )
 		PluginDebug: context.PluginDebug || null,
 		Names: event_names,
 		Plugins: null,
-		LlmCheck: context.LlmCheck || LLM_CLIENT.Check,
+		LlmCheck: context.LlmCheck || no_check,
 		People: context.People === true,
 		Url: context.Url || null,
-		Guide: context.Guide || null,
+		Guide: context.Guide || no_text,
+		ReportStyle: context.ReportStyle || no_text,
+		Versions: context.Versions || no_versions,
+		PluginMoments: ( context.Plugins && context.Plugins.Moments ) || {},
+		PluginScopes: ( context.PluginGate && context.PluginGate.Scopes ) || [],
 		Events: model_events,
 		States: states,
 		ChangedFields: changed_fields,

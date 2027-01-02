@@ -4,6 +4,18 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2027-01-01: The Model as a Package, Step 2 accepted
+
+- **What and where:** the owner resolved the build log and its six departures; each is applied to the plan's text. The Readme is updated: 450 tests, the boundary with no exception, the way in, `src/Guide.js`, Steps 1 and 2 built.
+- **How it was checked:** the plan's threads read back applied and none detached.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: The Model as a Package, Step 2 built: what is outside handed in, the way in
+
+- **What and where:** `src/model/` requires nothing of Consensus outside itself and reads no file by its place; `src/Guide.js` (new) hands it the guide and the report's stylesheet and serves the instructions; `src/model/index.js` (new) is the way in, and `src/Operations.js` requires it alone; the API's check of a tool call is removed. The build log and six departures are on the plan. Not committed.
+- **How it was checked:** the boundary's test 5 of 5, the non-browser tests and the Desktop's 382 of 382, Ui 49 of 49.
+- **Model:** Claude Fable 5.2
+
 ## 2027-01-01: The Model as a Package, Step 1 accepted
 
 - **What and where:** the owner resolved the build log and its one departure; the departure is applied to the plan's text. The Readme is updated: 61 test files, 449 tests, the thirteen files named as the model's, the plan Working with Step 1 built.

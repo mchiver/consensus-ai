@@ -21,7 +21,7 @@ const CHILD_PROCESS = require( 'child_process' );
 const ELECTRON = require( 'electron' );
 const SERVER = require( '../src/Server.js' );
 const SIDECAR = require( '../src/Sidecar.js' );
-const INSTRUCTIONS = require( '../src/model/Instructions.js' );
+const GUIDE = require( '../src/Guide.js' );
 const PAGE = require( '../electron/Page.js' );
 const WINDOWS = require( '../electron/Windows.js' );
 const APP = require( '../electron/App.js' );
@@ -123,7 +123,7 @@ async function start_server()
 		ReadOnly: true,
 		Settings: server_settings(),
 		Ports: SIDECAR.SIDECAR_APP_RANGE,
-		Guide: INSTRUCTIONS.SIDECAR_GUIDE_PATH,
+		Guide: GUIDE.SIDECAR_GUIDE_PATH,
 		MachineFolder: PATH.join( OS.homedir(), '.consensus' ),	// the person's own plugins and their list (plan Plugins, Step 1)
 		PluginsWait: true,	// a plugin's question is asked in this window, and a script told of a moment waits for the answer (Step 2)
 		PluginsDebug: true,	// a plugin is offered to the Studio, a window on this machine (plan Debugging Plugins, Step 2)

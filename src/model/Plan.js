@@ -645,7 +645,7 @@ function Plans( Core )
 		{
 			refuse( composed.Status, composed.Error );
 		}
-		return ( Format === 'markdown' ) ? REPORT.Markdown( composed.Report ) : REPORT.Html( composed.Report );
+		return ( Format === 'markdown' ) ? REPORT.Markdown( composed.Report ) : REPORT.Html( composed.Report, Core.ReportStyle() );
 	}
 
 

@@ -49,7 +49,6 @@ const INSTRUCTIONS = require( './Instructions.js' );
 const REFUSAL = require( './Refusal.js' );
 
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';		// plan Rearchitecturation, Step 4
-const VERSION = require( '../../package.json' ).version;
 
 const refuse = REFUSAL.Refuse;
 
@@ -120,8 +119,8 @@ function Settings( Core )
 		let participant = Session.Participant;
 		let account = ( users && participant.Id ) ? users.Public( users.Get( participant.Id ), false ) : null;
 		let administrator = Core.Accounts.IsAdministrator( participant );
-		// The engine that runs the plugins' scripts, as it is installed: the copy this process loads.
-		let engine_version = require( '@mchiver/basic-script/package.json' ).version;
+		// The versions of Consensus and of the engine that runs the plugins' scripts: handed to the model.
+		let versions = Core.Versions() || {};
 		return {
 			Me: PARTICIPANTS.Public( participant ),
 			Account: account,
@@ -131,8 +130,8 @@ function Settings( Core )
 			Roles: await Core.Accounts.RolesOf( participant ),
 			Participants: await Core.Speakers( null, [], participant ),
 			States: Core.States(),
-			Version: VERSION,
-			EngineVersion: engine_version,
+			Version: versions.Consensus || null,
+			EngineVersion: versions.Engine || null,
 			Server: settings.Name || null,
 			// Sidecar (plan The Server, Step 4): over the Server's file read-only: no connections, no tasks.
 			Sidecar: !!( store && store.ReadOnly ),
@@ -346,7 +345,7 @@ function Settings( Core )
 		let isolated = one_project();
 		let project = isolated ? await store.ReadProject( isolated ) : null;
 		let added = await InstructionsAdded( project, Session.Participant );
-		return INSTRUCTIONS.Make( settings, base || 'http://<server>:<port>', await INSTRUCTIONS.Guide( Core.Guide || null ), null, project, !!Core.People, added );
+		return INSTRUCTIONS.Make( settings, base || 'http://<server>:<port>', await Core.Guide(), null, project, !!Core.People, added );
 	}
 
 

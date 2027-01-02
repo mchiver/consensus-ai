@@ -2,7 +2,9 @@
 
 // Operations - every operation of Consensus defined once and performed by one function (plan MCP Server, Step 1).
 // The REST API (Api.js), the MCP server and the run's tools are faces of this one definition: none has an operation
-// of its own. Every rule lives here or in Rules.js, none in a client. Writes to one plan run through the store's queue.
+// of its own. Plan The Model's Objects: every operation is a face over the object model (model/): a few lines that
+// take a session as the participant, find the object and call the member. No rule lives here, and none in a client:
+// what Consensus does, who may do it, and the events it raises are the model's.
 // The server holds the core of Consensus only (plan Consensus Desktop, Step 1): projects and their trees, plans with
 // their threads and revisions, documents, the turn (waiting), export and import, and the settings. The LLM takes part
 // through the operations as a participant, from wherever it runs. Plan Run Shapes, Step 3: the server runs the LLMs
@@ -34,12 +36,15 @@
 //   Answer( Status, Body, Type? )        an answer with its own status, or a text with a content type (the reports)
 //   IsRefusal( error ), IsAnswer( value )
 
-const PARTICIPANTS = require( './model/Participants.js' );
-const ROLES = require( './model/Roles.js' );
 const LLM = require( './Llm.js' );
-const MODEL = require( './model/Model.js' );
-const MODEL_EVENTS = require( './model/Events.js' );
-const REFUSAL = require( './model/Refusal.js' );
+const GUIDE = require( './Guide.js' );
+const MODEL = require( './model/index.js' );
+
+const PARTICIPANTS = MODEL.Participants;
+const ROLES = MODEL.Roles;
+const MODEL_EVENTS = MODEL.Events;
+const REFUSAL = MODEL.Refusal;
+const VERSION = require( '../package.json' ).version;
 
 
 // What the page's stream is told for an event of the model (plan The Model's Objects): the word of the change.
@@ -124,10 +129,24 @@ function Operations( Context )
 	let git = Context.Git || null;
 	let users = Context.Users || null;
 	let plugins = Context.Plugins || null;	// plan Plugins, Step 1 (Plugins.js)
+
+	// What the model is handed from outside it (plan The Model as a Package, Step 2): the guide's text, read at each
+	// asking, and the versions of Consensus and of the engine that runs the plugins' scripts, as it is installed.
+	async function guide_text()
+	{
+		return await GUIDE.Guide( Context.Guide || null );
+	}
+
+
+	function versions()
+	{
+		return { Consensus: VERSION, Engine: require( '@mchiver/basic-script/package.json' ).version };
+	}
+
 	// The model (plan The Model's Objects; model/Model.js). The operations whose object is built are faces over it:
 	// each finds the object through a session and calls the member. It owns the model's events (plan The Model's
 	// Events).
-	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner, Plugins: plugins, PluginGate: Context.PluginGate || null, PluginDebug: Context.PluginDebug || null, LlmCheck: LLM.Check, People: !!Context.People, Url: Context.Url || null, Guide: Context.Guide || null } );
+	let model = MODEL.Model( { Store: store, Settings: settings, Users: users, Git: git, Runs: runs, Runner: runner, Plugins: plugins, PluginGate: Context.PluginGate || null, PluginDebug: Context.PluginDebug || null, LlmCheck: LLM.Check, People: !!Context.People, Url: Context.Url || null, Guide: guide_text, ReportStyle: GUIDE.ReportStyle, Versions: versions } );
 	let model_events = model.Events;
 
 	// The page's stream is a listener of the model's events (plan The Model's Objects): for each event of an object

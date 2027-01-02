@@ -8,27 +8,23 @@
 //
 //   Compose( Store, Settings, PlanId ) -> { Report } | { Error, Status }
 //   Markdown( Report ) -> string
-//   Html( Report ) -> string
+//   Html( Report, Style ) -> string; Style the stylesheet's text, which the page carries inside it (plan The Model
+//     as a Package, Step 2: the model is handed it and reads no file)
 //   MarkHtml( Html, Marks ) -> the rendered text with <mark class="anchor <state>"> around each passage
 //
 // The threads of a plan are numbered in the order of their passages in the text, the whole-document threads
 // first, then the detached ones last; deleted threads are gone with their text and are not in the report.
 
-const FS = require( 'fs' );
-const PATH = require( 'path' );
 const MARKED = require( 'marked' );
 const ANCHORS = require( './Anchors.js' );
 const RULES = require( './Rules.js' );
 const PARTICIPANTS = require( './Participants.js' );
 const TREE = require( './Tree.js' );
 
-const STYLE_FILE = PATH.join( __dirname, '..', '..', 'public', 'css', 'report.css' );
 const BLOCK_TAGS = [ 'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'ul', 'ol', 'blockquote', 'pre', 'table', 'tr', 'hr', 'br', 'td', 'th', 'dd', 'dt' ];
 const TAG = /<\/?([a-zA-Z0-9]+)[^>]*>/g;
 const ENTITY = /&#x([0-9a-fA-F]+);|&#([0-9]+);|&(quot|lt|gt|nbsp|amp);|&#39;/g;
 const NAMED_ENTITIES = { quot: '"', lt: '<', gt: '>', nbsp: ' ', amp: '&' };
-
-let style_cache = null;
 
 
 //---------------------------------------------------------------------
@@ -372,9 +368,9 @@ function Markdown( Report )
 
 //---------------------------------------------------------------------
 // Html: one complete page. The title page, then each plan: its heading, text (the passages marked and numbered)
-// and threads. The stylesheet is inlined from public/css/report.css so the page stands alone when saved.
+// and threads. The stylesheet (Style, its text) is inlined so the page stands alone when saved.
 
-function Html( Report )
+function Html( Report, Style )
 {
 	let first = Report.Plans[ 0 ];
 	let parts = [];
@@ -404,7 +400,7 @@ function Html( Report )
 	{
 		parts.push( section_html( Report, section ) );
 	}
-	return page_html( Report, parts.join( '\n' ) );
+	return page_html( Report, parts.join( '\n' ), Style );
 }
 
 
@@ -471,7 +467,7 @@ function thread_html( Report, entry )
 }
 
 
-function page_html( Report, body )
+function page_html( Report, body, Style )
 {
 	let safe_title = escape_html( Report.Title );
 	return [
@@ -481,7 +477,7 @@ function page_html( Report, body )
 		'<meta charset="utf-8">',
 		'<meta name="viewport" content="width=device-width, initial-scale=1">',
 		'<title>' + safe_title + ' - Consensus report</title>',
-		'<style>' + style() + '</style>',
+		'<style>' + ( Style || '' ) + '</style>',
 		'</head>',
 		'<body>',
 		'<div class="controls">',
@@ -534,16 +530,6 @@ function script()
 		'\t}',
 		'} )();',
 	].join( '\n' );
-}
-
-
-function style()
-{
-	if ( style_cache === null )
-	{
-		style_cache = FS.readFileSync( STYLE_FILE, 'utf8' );
-	}
-	return style_cache;
 }
 
 

@@ -184,5 +184,239 @@
 				"Text": "**Departure: three paths inside two of the moved files changed**\n\n**The plan says:** a file that moves keeps its name and its contents; only the paths that require it change.\n\n**What was built:** that, and three lines more. `Report.js` finds its stylesheet and `Instructions.js` finds the two guides by their place beside the file, so each of those paths is one folder longer.\n\n**Why:** without it the report has no styles and the instructions no guide. Step 2 hands both to the model, and the lines go.\n\n**The passage should read:** A file that moves keeps its name and its contents; only paths change: those that require it, and until Step 2 the three by which the report finds its stylesheet and the instructions the guides."
 			}
 		]
+	},
+	{
+		"Id": "thr-kod-leg-b63",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:51:27.158Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:07.047Z",
+			"Revision": 9,
+			"RevisionId": "rev-jvl-p3h-9ae",
+			"Outcome": "Step 2 accepted: the model requires nothing of Consensus outside its folder and reads no file by its place; src/Guide.js hands it the guide and the stylesheet; src/model/index.js is the way in. One step remains; the plan stays Working."
+		},
+		"Created": "2027-01-02T03:44:27.698Z",
+		"Replies": [
+			{
+				"Id": "rep-vsa-503-39j",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.698Z",
+				"Text": "**Build log, Step 2: what is outside handed in, the way in, the leftovers**\n\n**What was built**\n\n- **The model requires nothing of Consensus outside its folder** and reads no file by its place. The boundary's test allows node's own modules and `marked`, and nothing else.\n- **Handed in,** where the model reached out:\n  - the plugins' moments and the gate's kinds of question: asked of the plugins and the gate the model is handed;\n  - what asks a connection's service: always handed; a model handed none checks no connection;\n  - the versions of Consensus and of the engine: `Versions()`;\n  - the guide's text and the report's stylesheet: `Guide()` and `ReportStyle()`.\n- **`src/Guide.js`** (new, 86 lines): the guide's file, the report's stylesheet and the route that serves the instructions. They were inside `Instructions.js` and `Report.js`, which now make text and read no file.\n- **The way in,** `src/model/index.js` (new): what makes a model, the refusal, the events, and the model's own rules by name. `src/Operations.js` requires that one file of the model.\n- **The leftovers:** the API's check of a tool call is gone, and the header of `Operations.js` says the file is the faces.\n\n**How it was checked**\n\n- **The boundary's test:** 5 of 5, with its allowances of Step 1 taken out and two tests added (the way in; the operations require it alone).\n- **All non-browser test files and the Desktop's:** 382 of 382. Five lines of three tests changed (a departure).\n- **Ui:** 49 of 49, once.\n- **Not run:** the smoke, InteractionUi, LivePreview, ClerkSmoke, the three plugin pages' tests, and the Sidecar and Client applications themselves, whose start files changed by two lines each.\n\n**Departures,** each a thread of its own:\n\n- \"The model asks the plugins it is handed for their moments and their rule of names, and the gate it is handed for its kinds of question.\"\n- \"Two of the thirteen read a file of Consensus by its place: the report its stylesheet, and the instructions the guide. The model is handed both.\"\n- \"it answers what makes a model, the refusal and the names of the events.\"\n- \"The two checks that are no longer reached are removed\"\n- \"every test Consensus has passes unchanged, but for the paths of the files that moved.\"\n- \"What makes a model keeps the name and the arguments it has today, with the versions added.\"\n\n**Structure**\n\n- **Sizes:** `src/Operations.js` 2,121 lines; `src/model/` 29 files; `src/Guide.js` 86; `src/model/index.js` 37. `Instructions.js` fell from 201 to 151 and `Report.js` from 725 to 709.\n- **Written more than once:** nothing new. The rule of a plugin's name was in one place and still is, moved.\n- **Where a component could be cut out:** `src/Guide.js` holds three small things that share only \"a file of Consensus the model is handed\" (the guide, the stylesheet, the route). `src/Plugins.js` now reaches into the model for one rule, by the file `model/Project.js` and not by the way in.\n\n**To look at**\n\n- `/instructions` on the running Sidecar after a restart, and a plan's report page: both are made the same way from a new place.\n\n**Model:** Claude Fable 5.2"
+			},
+			{
+				"Id": "rep-tt9-pco-qmf",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:33.755Z",
+				"Text": "A correction to three sizes in the log above, counted again: `src/model/index.js` is 35 lines, `Instructions.js` 153 and `Report.js` 711."
+			}
+		]
+	},
+	{
+		"Id": "thr-aws-asf-nu4",
+		"Anchor": {
+			"Text": "The model asks the plugins it is handed for their moments, and the gate it is handed for its kinds of question. The rule of a plugin's name is the model's own, and what runs the plugins takes it from the model.",
+			"Prefix": ". What is outside is handed in. ",
+			"Suffix": " It is always handed what asks a"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:49:19.505Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:06.801Z",
+			"Revision": 4,
+			"RevisionId": "rev-vbv-5hg-uo7",
+			"Outcome": "The rule of a plugin's name is the model's own (model/Project.js), and what runs the plugins takes it from there; the moments and the kinds of question are asked of what the model is handed."
+		},
+		"Created": "2027-01-02T03:44:27.745Z",
+		"Replies": [
+			{
+				"Id": "rep-lfa-qjf-vcq",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.745Z",
+				"Text": "**Departure: the rule of a plugin's name is the model's own**\n\n**The plan says:** the model asks the plugins it is handed for their moments and their rule of names.\n\n**What was built:** the moments are asked of the plugins handed, and the kinds of question of the gate. The rule of names moved into the model (`model/Project.js`), and what runs the plugins (`src/Plugins.js`) takes it from there.\n\n**Why:** a project's record names its plugins, and the model checks that list whether or not it was handed anything that runs plugins. Asked of the plugins, a model with none would accept any name.\n\n**The passage should read:** The model asks the plugins it is handed for their moments, and the gate it is handed for its kinds of question. The rule of a plugin's name is the model's own, and what runs the plugins takes it from the model."
+			}
+		]
+	},
+	{
+		"Id": "thr-vkx-677-g0c",
+		"Anchor": {
+			"Text": "Two of the thirteen read a file of Consensus by its place: the report its stylesheet, and the instructions the guide. The model is handed the text of both by a file outside it, src/Guide.js, which also holds the route that serves the instructions: that was in Instructions.js, and answering a request is not the model's.",
+			"Prefix": " service, and the two versions. ",
+			"Suffix": " The way in. One file, src/model"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:49:59.294Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:06.843Z",
+			"Revision": 5,
+			"RevisionId": "rev-5ho-laj-del",
+			"Outcome": "src/Guide.js, outside the model, hands it the text of the guide and of the report's stylesheet and holds the route that serves the instructions."
+		},
+		"Created": "2027-01-02T03:44:27.868Z",
+		"Replies": [
+			{
+				"Id": "rep-ftt-8kc-igx",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.868Z",
+				"Text": "**Departure: a new file outside the model, `src/Guide.js`**\n\n**The plan says:** the report reads its stylesheet and the instructions the guide by their place, and the model is handed both. It names no file that hands them.\n\n**What was built:** `src/Guide.js` reads the guide and the stylesheet and hands the model their text. It also holds the route that serves `/instructions`, which was inside `Instructions.js`: it answers a request, which the model does not.\n\n**Why:** something outside the model has to know where the two files are, and the route could not stay in the model's folder.\n\n**The passage should read:** Two of the thirteen read a file of Consensus by its place: the report its stylesheet, and the instructions the guide. The model is handed the text of both by a file outside it, `src/Guide.js`, which also holds the route that serves the instructions: that was in `Instructions.js`, and answering a request is not the model's."
+			}
+		]
+	},
+	{
+		"Id": "thr-dyk-p84-i96",
+		"Anchor": {
+			"Text": "it answers what makes a model, the refusal, the events, and each of the model's own rules by its name.",
+			"Prefix": "js, is what a program requires: ",
+			"Suffix": " Operations.js requires that one"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:50:11.446Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:06.885Z",
+			"Revision": 6,
+			"RevisionId": "rev-xgd-d0h-75l",
+			"Outcome": "The way in answers each of the model's own rules by its name too; the names of the events are a model's own."
+		},
+		"Created": "2027-01-02T03:44:27.891Z",
+		"Replies": [
+			{
+				"Id": "rep-fqm-8nv-wit",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.891Z",
+				"Text": "**Departure: the way in answers the model's own rules too**\n\n**The plan says:** the way in answers what makes a model, the refusal and the names of the events.\n\n**What was built:** those, and each of the thirteen files of rules by its name (`Roles`, `Participants`, `Tree` and the rest). The names of the events are a model's own (`Names`), answered by the model once made.\n\n**Why:** `Operations.js` needs the roles and who is asking beside the model, and the plan has it require one file.\n\n**The passage should read:** it answers what makes a model, the refusal, the events, and each of the model's own rules by its name."
+			}
+		]
+	},
+	{
+		"Id": "thr-x8m-13r-pr7",
+		"Anchor": {
+			"Text": "The two checks that are no longer reached are removed",
+			"Prefix": "hat one file. The leftovers go. ",
+			"Suffix": ", and the header of Operations.j"
+		},
+		"Detached": true,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:50:46.750Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:06.931Z",
+			"Revision": 7,
+			"RevisionId": "rev-5lp-nvv-fs3",
+			"Outcome": "The API's check of a tool call is removed; the check of a route stays for the MCP transport's own route, which is no operation."
+		},
+		"Created": "2027-01-02T03:44:27.922Z",
+		"Replies": [
+			{
+				"Id": "rep-mpk-n27-l4h",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.922Z",
+				"Text": "**Departure: one of the two checks stays**\n\n**The plan says:** the two checks that are no longer reached are removed.\n\n**What was built:** the API's check of a tool call (of the MCP transport and of a run) is removed. The check of a route stays, for the one route that is no operation: the MCP transport's own address. The MCP component keeps its way of being handed a check; the API hands it none.\n\n**Why:** I was wrong that the route's check is never reached: it is not reached for an operation, and it is for that route. The MCP component's own option has a test and costs nothing.\n\n**The passage should read:** The check of a tool call, which is no longer reached, is removed from the API. The check of a route stays for the one route that is no operation, the MCP transport's own"
+			}
+		]
+	},
+	{
+		"Id": "thr-mah-e8m-mgi",
+		"Anchor": {
+			"Text": "every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model.",
+			"Prefix": " by a test. Nothing else moved: ",
+			"Suffix": " What this plan leaves out The p"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:50:52.837Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:06.981Z",
+			"Revision": 8,
+			"RevisionId": "rev-81s-6w9-e7v",
+			"Outcome": "Five lines of three tests changed in Step 2: where the guide is read, and the versions handed to the model. No assertion changed."
+		},
+		"Created": "2027-01-02T03:44:27.955Z",
+		"Replies": [
+			{
+				"Id": "rep-0ek-muq-fs6",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.955Z",
+				"Text": "**Departure: five lines of three tests changed**\n\n**The plan says:** every test Consensus has passes unchanged, but for the paths of the files that moved.\n\n**What was built:** that, and five lines more. `test/Proxy.test.js` and `test/Sidecar.test.js` take the guide from `src/Guide.js` where they took it from `Instructions.js` (two lines each). `test/ModelServer.test.js` hands the model its versions (one line). No assertion changed.\n\n**Why:** the guide's file is no longer the model's to read, and the model no longer reads the versions itself.\n\n**The passage should read:** every test Consensus has passes unchanged, but for the paths of the files that moved and, in Step 2, five lines of three tests: where the guide is read, and the versions handed to the model."
+			}
+		]
+	},
+	{
+		"Id": "thr-57d-awl-xqk",
+		"Anchor": {
+			"Text": "What makes a model keeps its name and its arguments but for three: Guide answers the guide's text where it was the guide's place, and ReportStyle and Versions are added.",
+			"Prefix": "stay in test/, with the others. ",
+			"Suffix": " No operation is renamed, added "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:51:17.038Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:52:07.022Z",
+			"Revision": 9,
+			"RevisionId": "rev-jvl-p3h-9ae",
+			"Outcome": "Guide answers the guide's text where it was the guide's place, and ReportStyle and Versions are added to what makes a model."
+		},
+		"Created": "2027-01-02T03:44:27.987Z",
+		"Replies": [
+			{
+				"Id": "rep-sqb-c0l-0ub",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:44:27.987Z",
+				"Text": "**Departure: one argument of what makes a model changed its kind, and two were added**\n\n**The plan says:** what makes a model keeps the name and the arguments it has today, with the versions added.\n\n**What was built:** `Versions` is added, and `ReportStyle`. `Guide` was the place of the guide's file and is now what answers the guide's text.\n\n**Why:** a place on the disk is what the model may not read.\n\n**The passage should read:** What makes a model keeps its name and its arguments but for three: `Guide` answers the guide's text where it was the guide's place, and `ReportStyle` and `Versions` are added."
+			}
+		]
 	}
 ]

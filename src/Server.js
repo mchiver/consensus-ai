@@ -25,7 +25,7 @@
 // Settings (the settings given, in place of consensus.json, which is not read), Ports ({ Start, Count }: the range the
 // folder's port is hashed into, Sidecar.SIDECAR_APP_RANGE for the app) and AddressFile (false: no ~sidecar.json).
 // Step 3: Guide, the path of the guide the instructions serve, the page and the MCP tool alike
-// (Instructions.SIDECAR_GUIDE_PATH for the app).
+// (Guide.SIDECAR_GUIDE_PATH for the app).
 // Plan Tool calls only, Step 3: a connection of a kind the Server does not run (claude-cli) is removed from the
 // settings when they are read, each named on the log; a project that had chosen it has none chosen. No run token is
 // made any more: the runs are the tool loop, their tools performed inside the Server (Runner.Attach, from Api.js).
@@ -45,7 +45,7 @@ const STORE = require( './Store.js' );
 const PARTICIPANTS = require( './model/Participants.js' );
 const EVENTS = require( './Events.js' );
 const API = require( './Api.js' );
-const INSTRUCTIONS = require( './model/Instructions.js' );
+const GUIDE = require( './Guide.js' );
 const LLMS = require( './model/Llms.js' );
 const RUNS = require( './Runs.js' );
 const RUNNER = require( './Runner.js' );
@@ -248,7 +248,7 @@ async function Start( Options )
 		let current = project ? await store.ReadProject( project.Id ) : null;
 		return await operations.Shared.InstructionsAdded( current, null );
 	}
-	INSTRUCTIONS.Attach( app, { Settings: settings, Project: project, People: people, Guide: options.Guide || null, Added: instructions_added } );
+	GUIDE.Attach( app, { Settings: settings, Project: project, People: people, Guide: options.Guide || null, Added: instructions_added } );
 	attach_vendor( app );
 	if ( FS.existsSync( PUBLIC_FOLDER ) )
 	{

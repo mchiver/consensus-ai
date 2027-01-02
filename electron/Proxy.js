@@ -25,6 +25,7 @@ const PAGE = require( './Page.js' );
 const MCP = require( '../src/Mcp.js' );
 const OPERATIONS = require( '../src/Operations.js' );
 const INSTRUCTIONS = require( '../src/model/Instructions.js' );
+const GUIDE = require( '../src/Guide.js' );
 const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const BODY_LIMIT = '20mb';
@@ -110,7 +111,7 @@ function Make( Fields )
 		let guide = null;
 		try
 		{
-			guide = await INSTRUCTIONS.Guide( fields.Guide || null );
+			guide = await GUIDE.Guide( fields.Guide || null );
 		}
 		catch ( error )
 		{

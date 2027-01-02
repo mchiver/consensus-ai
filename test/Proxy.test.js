@@ -15,6 +15,7 @@ const PAGE = require( '../electron/Page.js' );
 const PROXY = require( '../electron/Proxy.js' );
 const APP = require( '../electron/App.js' );
 const INSTRUCTIONS = require( '../src/model/Instructions.js' );
+const GUIDE = require( '../src/Guide.js' );
 
 
 // A stand-in Server: it records every request (method, path, the Authorization and X-Consensus-Service headers, the
@@ -147,7 +148,7 @@ TEST( '/instructions is composed locally: the local address, the Server behind i
 	let served = await serve_with( state );
 	try
 	{
-		let guide = await INSTRUCTIONS.Guide();
+		let guide = await GUIDE.Guide();
 		ASSERT.match( guide, /^# Build with Consensus/ );
 		// the Client with no Server open yet, nobody signed in
 		let text = await ( await fetch( served.Url + '/instructions' ) ).text();

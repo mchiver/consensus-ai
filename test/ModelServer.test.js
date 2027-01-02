@@ -57,6 +57,7 @@ async function started( t, options )
 		Runs: { Running: function ( id ) { return running[ id ] || null; } },
 		People: given.People === true,
 		Url: function () { return 'http://consensus.test:1234/'; },
+		Versions: function () { return { Consensus: require( '../package.json' ).version, Engine: require( '@mchiver/basic-script/package.json' ).version }; },
 		LlmCheck: async function ( llm )
 		{
 			checked.push( llm );

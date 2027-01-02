@@ -14,13 +14,11 @@
 // which forwards to a Server with the signed-in person's token: the local address, the Server behind it, the window's
 // project (the Client) or the Desktop's other Servers, the token rule and the MCP's address, over the common guide.
 
-const PATH = require( 'path' );
-const FS = require( 'fs' );
 const PARTICIPANTS = require( './Participants.js' );
 const TASKS = require( './Tasks.js' );
 
-const GUIDE_PATH = PATH.join( __dirname, '..', '..', '.guides', 'build-with-consensus.md' );
-const SIDECAR_GUIDE_PATH = PATH.join( __dirname, '..', '..', '.guides', 'build-with-sidecar.md' );
+// Plan The Model as a Package, Step 2: the text is made here; the guide's file and the route that serves the
+// instructions are outside the model (Guide.js), which hands Make the guide's text.
 
 
 //---------------------------------------------------------------------
@@ -149,53 +147,7 @@ function Local( Base, Guide, About )
 }
 
 
-//---------------------------------------------------------------------
-// Guide(): the guide's text, read each time; throws when the file is missing.
-
-// Guide( Path? ): the guide's text; Path another guide than GUIDE_PATH.
-async function Guide( Path )
-{
-	return await FS.promises.readFile( Path || GUIDE_PATH, 'utf8' );
-}
-
-
-//---------------------------------------------------------------------
-// Attach( App, { Settings, Project?, People?, Guide?, Added? } ): the route; Guide the guide's path, GUIDE_PATH when none;
-// Added an async function that answers the text Make takes as Added, asked at each request.
-
-function Attach( App, Options )
-{
-	App.get( '/instructions', async function ( request, response )
-	{
-		let guide = null;
-		let path = Options.Guide || GUIDE_PATH;
-		try
-		{
-			guide = await Guide( path );
-		}
-		catch ( error )
-		{
-			return response.status( 500 ).type( 'text/plain' ).send( 'the guide is missing: ' + path + '\n' );
-		}
-		let base = request.protocol + '://' + request.get( 'host' );
-		let added = '';
-		try
-		{
-			added = Options.Added ? await Options.Added() : '';
-		}
-		catch ( error )
-		{
-			// what could not be added is left out: the instructions are served all the same
-		}
-		response.type( 'text/plain; charset=utf-8' ).send( Make( Options.Settings, base, guide, null, Options.Project || null, !!Options.People, added ) );
-	} );
-}
-
-
 module.exports = {
 	Make: Make,
 	Local: Local,
-	Guide: Guide,
-	Attach: Attach,
-	SIDECAR_GUIDE_PATH: SIDECAR_GUIDE_PATH,
 };

@@ -47,7 +47,7 @@ function Attach( App, Context )
 	let gate = Context.Gate || null;
 	let people = !!Context.People;		// plan The Server, Step 5: a Server tells people apart whatever its Scope
 	let operations = OPERATIONS.Operations( Context );
-	let mcp = MCP.Mcp( { Operations: operations, Store: store, Authorize: authorize_operation } );
+	let mcp = MCP.Mcp( { Operations: operations, Store: store } );
 	if ( Context.Runner && typeof Context.Runner.Attach === 'function' )
 	{
 		Context.Runner.Attach( perform_as_run );
@@ -247,8 +247,9 @@ function Attach( App, Context )
 	// does; assigning Managers is checked in the operation); the list routes narrow themselves; an account's own page
 	// checks itself.
 	// request.Role is the role found, and the account carries it as ProjectRole for the rules and the operations.
-	// check() is the rule itself, over a method, a path and the arguments, so that the MCP transport asks it for each
-	// tool call (authorize_operation) as the middleware asks it for each request.
+	// Plan The Model's Objects: every operation checks who may in its member, so an operation's route is not checked
+	// here, and neither is a tool call of the MCP transport or of a run. check() is left for the routes that are no
+	// operation: the MCP transport's own route, which anyone who is identified may reach.
 
 	async function authorize( request, response, next )
 	{
@@ -282,8 +283,8 @@ function Attach( App, Context )
 	// { Role, ProjectId } when the account may, else a Refusal thrown; the account's ProjectRole set for the rules.
 	async function check( account, method, path, body, query )
 	{
-		// The rule itself is the model's (plan The Model's Objects, Step 1; model/Model.js, Check): here the route is
-		// turned into its action and the project it is about, for the operations whose object is not built yet.
+		// The rule itself is the model's (model/Model.js, Check): here a route that is no operation is turned into its
+		// action and the project it is about.
 		let rule = ROLES.Rule( method, path );
 		let missing = ( rule.Source === 'body' || rule.Source === 'query' ) ? 'a Project is needed' : 'no such project';
 		return await operations.Model.Check( account, rule.Action, async function () { return await project_for( rule, body, query ); }, missing );
@@ -306,21 +307,9 @@ function Attach( App, Context )
 	}
 
 
-	// The MCP transport's check of one tool call: the operation's route with the arguments, as the API would see it.
-	async function authorize_operation( participant, operation, args )
-	{
-		if ( operation.Checks )
-		{
-			return;
-		}
-		let route = OPERATIONS.Route( operation, args );
-		await check( participant, route.Method, route.Path, args, args );
-	}
-
-
 	// A run's Consensus tool, performed inside the Server (plan Tool calls only, Step 1): the run's account checked as a
-	// request of it would be (a run that writes nothing is refused every write, the role in the project is checked),
-	// then the operation; a Refusal is thrown as it is, for the run's tools to word.
+	// request of it would be (a run that writes nothing is refused every write; the role in the project is checked by the
+	// operation's member), then the operation; a Refusal is thrown as it is, for the run's tools to word.
 	async function perform_as_run( participant, name, args )
 	{
 		let operation = operations.Get( name );
@@ -333,7 +322,6 @@ function Attach( App, Context )
 		{
 			throw new OPERATIONS.Refusal( 403, 'this run reads only' );
 		}
-		await authorize_operation( participant, operation, arguments_given );
 		return await operations.Perform( name, participant, arguments_given );
 	}
 

@@ -465,6 +465,8 @@ function Gate( Options )
 		Answers: Answers,
 		Forget: Forget,
 		Waits: waits,
+		// what the model asks of the gate it is handed (plan The Model as a Package, Step 2)
+		Scopes: SCOPES,
 	};
 }
 
