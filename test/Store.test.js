@@ -10,7 +10,7 @@ const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
 const STORE = require( '../src/Store.js' );
-const IDS = require( '../src/Ids.js' );
+const IDS = require( '../src/model/Ids.js' );
 
 
 function temporary_folder()

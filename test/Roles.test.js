@@ -5,7 +5,7 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const ROLES = require( '../src/Roles.js' );
+const ROLES = require( '../src/model/Roles.js' );
 
 
 TEST( 'the role folders: empty, cleaned to one folder per account, and read', function ()

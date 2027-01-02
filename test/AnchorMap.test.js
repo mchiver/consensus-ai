@@ -2,7 +2,7 @@
 
 // The anchor map (public/js/anchormap.js, plan UI Components, Step 3): over a corpus of real markdown (the guide's
 // pages, the Consensus project's texts in .consensus) and a few made-up cases, the plain text it derives from the
-// Lezer tree equals the server's PlainText (src/Anchors.js) character for character, every character carries a
+// Lezer tree equals the server's PlainText (src/model/Anchors.js) character for character, every character carries a
 // source span that holds it, and a plain-text range maps to a source range. Its PlainTextOfHtml is the server's
 // rule. And index.html's import map names exactly the CodeMirror packages the server serves, at their entries.
 
@@ -12,7 +12,7 @@ const FS = require( 'fs' );
 const PATH = require( 'path' );
 const URL = require( 'url' );
 const MARKED = require( 'marked' );
-const ANCHORS = require( '../src/Anchors.js' );
+const ANCHORS = require( '../src/model/Anchors.js' );
 const SERVER = require( '../src/Server.js' );
 
 const ROOT = PATH.join( __dirname, '..' );

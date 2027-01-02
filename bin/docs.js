@@ -1072,7 +1072,7 @@ async function desktop_pictures( Url, Folder, Log )
 async function Screenshots( Options )
 {
 	const SERVER = require( '../src/Server.js' );
-	const PARTICIPANTS = require( '../src/Participants.js' );
+	const PARTICIPANTS = require( '../src/model/Participants.js' );
 	const CDP = require( '../test/support/Cdp.js' );
 	const SERVICE = require( '../test/support/Service.js' );
 	let folder = ( Options && Options.Folder ) || DOCS_FOLDER;

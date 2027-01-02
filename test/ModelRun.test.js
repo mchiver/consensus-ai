@@ -13,8 +13,8 @@ const SERVICE = require( './support/Service.js' );
 const MODEL = require( '../src/model/Model.js' );
 const RUNS = require( '../src/Runs.js' );
 const RUNNER = require( '../src/Runner.js' );
-const TASKS = require( '../src/Tasks.js' );
-const LLMS = require( '../src/Llms.js' );
+const TASKS = require( '../src/model/Tasks.js' );
+const LLMS = require( '../src/model/Llms.js' );
 
 const refuses = WORLD.Refuses;
 

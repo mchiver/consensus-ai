@@ -37,8 +37,8 @@
 //   Jwks (tests): a function answering the JWKS keys list instead of the fetch; Now: the clock in milliseconds.
 
 const CRYPTO = require( 'crypto' );
-const PARTICIPANTS = require( './Participants.js' );
-const ROLES = require( './Roles.js' );
+const PARTICIPANTS = require( './model/Participants.js' );
+const ROLES = require( './model/Roles.js' );
 
 const LEEWAY = 60;	// seconds either way on exp and nbf
 const WEBHOOK_WINDOW = 5 * 60;	// seconds a webhook's timestamp may be off

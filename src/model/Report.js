@@ -22,7 +22,7 @@ const RULES = require( './Rules.js' );
 const PARTICIPANTS = require( './Participants.js' );
 const TREE = require( './Tree.js' );
 
-const STYLE_FILE = PATH.join( __dirname, '..', 'public', 'css', 'report.css' );
+const STYLE_FILE = PATH.join( __dirname, '..', '..', 'public', 'css', 'report.css' );
 const BLOCK_TAGS = [ 'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'ul', 'ol', 'blockquote', 'pre', 'table', 'tr', 'hr', 'br', 'td', 'th', 'dd', 'dt' ];
 const TAG = /<\/?([a-zA-Z0-9]+)[^>]*>/g;
 const ENTITY = /&#x([0-9a-fA-F]+);|&#([0-9]+);|&(quot|lt|gt|nbsp|amp);|&#39;/g;

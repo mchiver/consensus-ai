@@ -23,8 +23,8 @@ const FS = require( 'fs' );
 const PATH = require( 'path' );
 const ATOMIC = require( './Atomic.js' );
 const CRYPTO = require( 'crypto' );
-const IDS = require( './Ids.js' );
-const PARTICIPANTS = require( './Participants.js' );
+const IDS = require( './model/Ids.js' );
+const PARTICIPANTS = require( './model/Participants.js' );
 
 const FILE = 'Users.json';
 const TYPES = [ 'owner', 'user', 'service' ];

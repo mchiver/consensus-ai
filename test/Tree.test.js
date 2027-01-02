@@ -4,7 +4,7 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const TREE = require( '../src/Tree.js' );
+const TREE = require( '../src/model/Tree.js' );
 
 
 function sample()

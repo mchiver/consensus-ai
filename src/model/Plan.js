@@ -59,10 +59,10 @@
 // cannot be waited for. A member that will not do what was asked throws a Refusal (Refusal.js). Who may, by role,
 // is asked of the session (Session.May) at the start of each act.
 
-const RULES = require( '../Rules.js' );
-const TREE = require( '../Tree.js' );
-const INTERACTION = require( '../Interaction.js' );
-const REPORT = require( '../Report.js' );
+const RULES = require( './Rules.js' );
+const TREE = require( './Tree.js' );
+const INTERACTION = require( './Interaction.js' );
+const REPORT = require( './Report.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

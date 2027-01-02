@@ -287,7 +287,7 @@ TEST( 'the user renamed in place: the server\'s owner follows at the next reques
 //---------------------------------------------------------------------
 // The instructions (plan Sidecar Edition, Step 3): Sidecar's own guide, on the page and through MCP
 
-const INSTRUCTIONS = require( '../src/Instructions.js' );
+const INSTRUCTIONS = require( '../src/model/Instructions.js' );
 
 
 TEST( 'the instructions: Sidecar\'s guide on /instructions and the MCP instructions tool, with no Server or token in it, and the address file named (plan Parameters of Interaction, Step 6); Desktop\'s guide unchanged', async function ()

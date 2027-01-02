@@ -1,1 +1,142 @@
-[]
+[
+	{
+		"Id": "thr-ym5-jd1-z3q",
+		"Anchor": {
+			"Text": "It is in two halves, since a Server has one store for its own things and a store for each project.",
+			"Prefix": "ngs, written down call by call. ",
+			"Suffix": " The Server's store. One for a S"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T21:18:31.636Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T02:41:38.599Z",
+			"Revision": 2,
+			"RevisionId": "rev-vxw-arl-eou",
+			"Outcome": "The owner answered A: two halves, a store for the Server's own things and a store for each project. The text says so already. The plan is set aside."
+		},
+		"Created": "2027-01-01T18:44:13.650Z",
+		"Replies": [
+			{
+				"Id": "rep-jkr-eqc-o1b",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T18:44:13.650Z",
+				"Text": "**Question.** Is what keeps things one port that every store answers in full, or two: one for the Server's own things and one for a project?\n\n**Choices.**\n- A. Two halves. A project's store holds one project and nothing else; the Server's store holds the settings, the list of projects, the accounts, the runs and the answers.\n- B. One port. Every store answers everything, and a Server picks one of its stores to hold its own things.\n\n**Weight.** Large, and hard to undo once a second store is written against it.\n\n**Detail.** Consensus Object Model says a Server may have several stores, each project kept in one, and that the accounts, the runs and the settings are kept in the Server's store. With A, the files of a repository answer about fifteen calls and never hear of an account. A database for a phone's projects is written without the Server's half. With B there is one list of calls to learn and one battery, but every store carries calls it is never asked, and a store for projects has to say what it does when asked for accounts. Today's `Store.js` is B by accident: it holds the settings and every project at once.\n\n**Recommendation.** A. The two halves are kept in different places for different reasons (a project travels with its repository, the Server's things stay on the Server), and a store should answer only for what it holds.\n\n**This is wrong if:** stores will in practice always come as a pair, a Server's and its projects' in the same database, so that the split is only two files where one would do."
+			},
+			{
+				"Id": "rep-ivt-nxf-2g3",
+				"By": "andre@cube12",
+				"At": "2027-01-01T21:18:31.636Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-dp8-w32-aaq",
+		"Anchor": {
+			"Text": "The files stage every file of the act beside its place and then put each in place, so a write that fails leaves the plan as it was.",
+			"Prefix": "an, WriteText and WriteThreads. ",
+			"Suffix": " Copying is the model's. A copy "
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T21:21:15.960Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T02:41:38.615Z",
+			"Revision": 2,
+			"RevisionId": "rev-vxw-arl-eou",
+			"Outcome": "The owner answered A: the files stage every file of an act and then put each in place, with no journal. The text says so already. The plan is set aside."
+		},
+		"Created": "2027-01-01T18:44:13.748Z",
+		"Replies": [
+			{
+				"Id": "rep-do2-n0e-0ia",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T18:44:13.748Z",
+				"Text": "**Question.** When one act writes several things (an apply: a new revision, the text, the threads), how far do the files go to keep them together?\n\n**Choices.**\n- A. Stage, then put in place. Every file of the act is written beside its place first, then each is moved in. A write that fails (a full disk, a file that cannot be written) leaves the plan as it was. A power cut in the instant between two moves can leave half.\n- B. A journal. The act is written down first and finished at the next start if it was cut short. Whole in every case.\n- C. As today: one file after another, each whole by itself.\n\n**Weight.** Medium. Easy to move from A to B later; the port does not change, only the files behind it.\n\n**Detail.** The port promises \"whole or not at all\" and the battery tests it against every store. Memory and a database keep the promise for free. For the files, C does not keep it: today a failure after the text is saved leaves threads that point at the old text. B keeps it fully, at the price of a new file in `.consensus` while an act is on, a recovery at start, and the question of what a second program (git, an editor) sees meanwhile. A keeps it against every failure the battery can cause, and leaves a window of a few thousandths of a second.\n\n**Recommendation.** A. It keeps the promise where failures happen in practice and adds nothing to what is on the disk.\n\n**This is wrong if:** a half-written plan after a power cut is a loss you are not willing to carry for a project kept in files, given that git holds the last commit of it."
+			},
+			{
+				"Id": "rep-zsv-8or-wce",
+				"By": "andre@cube12",
+				"At": "2027-01-01T21:21:15.960Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-vrh-ywu-kdg",
+		"Anchor": {
+			"Text": "A new project is made with a name and, when the Server has more than one kind of store, the kind.",
+			"Prefix": " below is what one has to pass. ",
+			"Suffix": " A folder for it is the files' o"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-01T21:22:11.945Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T02:41:38.631Z",
+			"Revision": 2,
+			"RevisionId": "rev-vxw-arl-eou",
+			"Outcome": "The owner answered A: a new project is made with a name and the kind of store, and Path stays an extra that only the files read. The text says so already. The plan is set aside."
+		},
+		"Created": "2027-01-01T18:44:13.760Z",
+		"Replies": [
+			{
+				"Id": "rep-sol-g67-3yb",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T18:44:13.760Z",
+				"Text": "**Question.** What does a person give to make a new project, once a Server can keep projects in more than one place?\n\n**Choices.**\n- A. A name, and the kind of store when there is more than one. A folder stays an extra that only the files read, under the name it has today (`Path`).\n- B. A name and a store, and nothing else. The files put every new project in the Server's own folder of projects; a project in a repository comes in only by opening that folder (as a Sidecar does, or `consensus <folder>`).\n- C. A name, a store, and \"where\" as one free field that each store reads in its own way.\n\n**Weight.** Medium. It is the one place in this plan where the API's face may change; easy to widen later, hard to take a field back.\n\n**Detail.** Today create_project takes a Name and an optional Path; with no Path the project goes into the Server's folder of projects. Consensus Object Model lists `Projects.Add` as a member that asks for a path on a disk, which a phone cannot give. With A nothing changes for today's callers, and a phone gives a name alone. B is the cleanest model, and takes away making a project in a chosen folder from the window of a Server. C names the same thing as A in a way that fits a database's file name too, and changes the field's name for everyone.\n\n**Recommendation.** A. No answer and no request changes, and the path is plainly the files' own business.\n\n**This is wrong if:** you want the API free of anything only one kind of machine can give, so that `Path` should leave create_project altogether (that is B)."
+			},
+			{
+				"Id": "rep-w3b-wfs-88s",
+				"By": "andre@cube12",
+				"At": "2027-01-01T21:22:11.944Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-gra-nza-qhm",
+		"Anchor": {
+			"Text": "It is a folder of its own, src/harness/, that requires nothing of Consensus, so it could serve something else.",
+			"Prefix": " the adapters for the services. ",
+			"Suffix": " The working copy's port The fol"
+		},
+		"Detached": false,
+		"Status": "contested",
+		"Reopened": false,
+		"Resolved": null,
+		"Applied": null,
+		"Created": "2027-01-01T18:44:13.773Z",
+		"Replies": [
+			{
+				"Id": "rep-x57-wzz-dyi",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T18:44:13.773Z",
+				"Text": "**Question.** Where does the harness live: the part that talks to an LLM service and loops over its tool calls?\n\n**Choices.**\n- A. A folder of its own in this repository, `src/harness/`, that requires nothing of Consensus. A test holds it to that.\n- B. A package of its own now, with its own repository and version, as `@mchiver/basic-script` is.\n- C. It stays where it is (`src/Loop.js`, the adapters), behind the port, with no folder.\n\n**Weight.** Small to medium. A to B later is a move of one folder.\n\n**Detail.** You said the harness should be logically distinct from Consensus proper. A makes the distinction one that a test can fail on, and costs nothing to release. B makes it real for other programs today, and adds a repository, a publish and a pin to every change of a run while the port is still being drawn. C draws the port and leaves the files mixed with the server's.\n\n**Recommendation.** A. The port is new and will move while steps 6 and 7 are built; a package is worth its cost once the port has stood still.\n\n**This is wrong if:** something other than Consensus is waiting to use the harness now."
+			}
+		]
+	}
+]

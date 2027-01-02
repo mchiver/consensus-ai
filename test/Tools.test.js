@@ -10,7 +10,7 @@ const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
 const HTTP = require( 'http' );
-const LLMS = require( '../src/Llms.js' );
+const LLMS = require( '../src/model/Llms.js' );
 const STORE = require( '../src/Store.js' );
 const FILES = require( '../src/Files.js' );
 const TOOLS = require( '../src/Tools.js' );
@@ -18,7 +18,7 @@ const OLLAMA = require( '../src/Ollama.js' );
 const RUNS = require( '../src/Runs.js' );
 const LLM = require( '../src/Llm.js' );
 const SERVER = require( '../src/Server.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const TOKEN = 'test-llm-token-step-4';
 

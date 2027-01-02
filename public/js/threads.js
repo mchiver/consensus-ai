@@ -99,7 +99,7 @@ angular.module( 'Consensus' ).factory( 'Threads', [ '$rootScope', 'State', 'Clie
 
 
 	//-----------------------------------------------------------------
-	// Who may do what (plan Multiuser, Step 2): the page says before the server does what src/Rules.js has. An Owner
+	// Who may do what (plan Multiuser, Step 2): the page says before the server does what src/model/Rules.js has. An Owner
 	// is the server's owner or an account in the open project's Owners folder (the root's Roles, by project); a Member
 	// resolves the threads they started; the plan's State is an Owner's.
 

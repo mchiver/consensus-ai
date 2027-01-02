@@ -13,7 +13,7 @@ const PATH = require( 'path' );
 const EVENTS = require( 'events' );
 const SERVER = require( '../src/Server.js' );
 const CDP = require( './support/Cdp.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const GUARD = 'Function Plan_BeforeStateChange(Plan, FromState, ToState, By)\nEnd Function';
 

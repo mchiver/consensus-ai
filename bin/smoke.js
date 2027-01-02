@@ -30,7 +30,7 @@ const OS = require( 'os' );
 const PATH = require( 'path' );
 const CHILD_PROCESS = require( 'child_process' );
 const SERVER = require( '../src/Server.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 const CDP = require( '../test/support/Cdp.js' );
 const SERVICE = require( '../test/support/Service.js' );
 

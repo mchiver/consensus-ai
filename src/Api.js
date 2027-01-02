@@ -24,8 +24,8 @@
 // the account's role in the project (authorize).
 
 const EXPRESS = require( 'express' );
-const PARTICIPANTS = require( './Participants.js' );
-const ROLES = require( './Roles.js' );
+const PARTICIPANTS = require( './model/Participants.js' );
+const ROLES = require( './model/Roles.js' );
 const OPERATIONS = require( './Operations.js' );
 const MCP = require( './Mcp.js' );
 

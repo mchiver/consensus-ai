@@ -41,10 +41,10 @@
 // was asked throws a Refusal (Refusal.js). Who may, by role, is asked of the session (Session.May) at the start of
 // each act; who may by the thread's own rules is Rules.js.
 
-const RULES = require( '../Rules.js' );
-const ANCHORS = require( '../Anchors.js' );
-const IDS = require( '../Ids.js' );
-const INTERACTION = require( '../Interaction.js' );
+const RULES = require( './Rules.js' );
+const ANCHORS = require( './Anchors.js' );
+const IDS = require( './Ids.js' );
+const INTERACTION = require( './Interaction.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

@@ -474,7 +474,7 @@ account's tokens; an account edits its own display and mints and revokes its own
 fixed after the Context folder, holds exactly **Owners**, **Members**, **Service** and **Watchers** (`Roles` on the
 project's registry entry in consensus.json since plan Project settings, Step 1; project.json's before; account ids, an account in one at most): an account is dragged in from the Users fold, between them to
 change role, and out with the × on its row, by an Owner of the project or the Administrator
-(`PUT /api/projects/:pid/roles`). `src/Roles.js` names the actions (read, write, resolve, state, manage, roles,
+(`PUT /api/projects/:pid/roles`). `src/model/Roles.js` names the actions (read, write, resolve, state, manage, roles,
 press; admin for the server's own routes) and what each role allows: Owners everything in the project; Members
 read, write, resolve the threads they started and press by the task's Writes; Service accounts read and write and
 press nothing; Watchers read and press the tasks that write nothing; the Administrator the server's routes and
@@ -541,7 +541,7 @@ the key with another instance's, adds the webhook secret, and names the Administ
 person's email, names and license come from the session token's claims, written there by the instance's session
 token template (`email`, `first`, `last`, `username`, `license` from the user's public metadata, `org_license` from
 the active organization's: `{ Plan, Until }` or the plan as a string, the higher valid one counting); Clerk's
-Backend API is never asked. `src/Roles.js` ranks the plans
+Backend API is never asked. `src/model/Roles.js` ranks the plans
 (`PLANS`, `PlanRank`, `PlanFor`: Owners and Members need personal). Three checks, each naming the plan it wants: at
 sign-in (`clerk_participant` in `src/Api.js`) the Administrator needs personal (plan The Server, Step 2; professional before) and an Owner or a Member of any
 project needs personal, else 401 `{ Error: 'license', Plan, Has }`, a Watcher-only or unplaced person admitted free,
@@ -630,7 +630,7 @@ Layout: `desktop/main.js`, `desktop/preload.js` and `desktop/Settings.js` the De
 `client/preload.js`, `client/Settings.js` (client.json), `client/Projects.js` and the chooser (`client/page/connect.html`,
 `connect.js`, `connect.css`) the Client; `electron/Page.js` the server for the page and the chooser, `electron/Proxy.js` the window's own API, instructions and MCP over it (Step 5.3); the runs are the
 server's:
-`src/Llms.js` the connections, `src/Runner.js` the package and the start of a run over the store,
+`src/model/Llms.js` the connections, `src/Runner.js` the package and the start of a run over the store,
 `src/Runs.js` the runs and their records, `src/Package.js` the one-shot prompt, `src/Llm.js` a connection's
 check, `src/Loop.js` the tool loop, `src/Ollama.js`, `src/Anthropic.js` and `src/OpenAI.js` its adapters, `src/Tools.js` the tools, `src/Files.js` the files of a
 folder; `public/js/llm.js` the LLMs list's data and the LLM page. `test/Desktop.test.js` and `test/Client.test.js` cover the two apps' settings, files and the page server; `test/Runs.test.js` the connections, the participants they make, the package, the check
@@ -728,20 +728,20 @@ name is Consensus-AI wherever the site names the product; the prose says Consens
 	src/Sidecar.js        the sidecar's port (hashed from the folder into 3600 to 3699), its address file and Activate
 	src/Host.js           the Server's address file (<config>/~host.json), Probe and Status (plan Rearchitecturation, Step 5)
 	src/Api.js            the routes
-	src/Instructions.js   GET /instructions: the agent guide with This server first
+	src/model/Instructions.js   GET /instructions: the agent guide with This server first
 	src/Operations.js     every operation defined once (plan MCP Server): name, description, parameters, action, the function; Route and Definition for a client
 	src/Mcp.js            the Model Context Protocol over the operations: initialize, ping, tools/list, tools/call; no transport in it
 	bin/mcp.js            the MCP stdio relay to a running server (consensus-mcp); a folder is the shim over its sidecar, --server a Url or a saved Server from desktop.json, CONSENSUS_TOKEN its token by default
-	src/Rules.js          the consensus rules, pure functions
-	src/Tree.js           a project's tree, pure functions; the Context folder's rules
-	src/Anchors.js        visible-text anchors
+	src/model/Rules.js    the consensus rules, pure functions
+	src/model/Tree.js     a project's tree, pure functions; the Context folder's rules
+	src/model/Anchors.js  visible-text anchors
 	src/Store.js          the config folder and the project folders, the archive; Open( Folder, { ReadOnly } ) for the desktop's reading of the Server's config (sidecar mode)
-	src/ProjectPort.js    export and import
-	src/Report.js         the report of a plan: Compose, Markdown, Html (plan Printing and Reporting)
-	src/Participants.js   who is calling, the States, and the settings' checks
-	src/Ids.js            global ids
+	src/model/ProjectPort.js    export and import
+	src/model/Report.js   the report of a plan: Compose, Markdown, Html (plan Printing and Reporting)
+	src/model/Participants.js   who is calling, the States, and the settings' checks
+	src/model/Ids.js      global ids
 	src/Events.js         Server-Sent Events
-	src/Llms.js           the LLM connections, each a participant of the server
+	src/model/Llms.js     the LLM connections, each a participant of the server
 	src/Runner.js         a run's lists, package and start over the store
 	src/Runs.js           the runs and their records (<config>/runs/)
 	src/Package.js        the one-shot prompt
@@ -752,7 +752,7 @@ name is Consensus-AI wherever the site names the product; the prose says Consens
 	src/OpenAI.js         the loop's adapter for OpenAI's chat completions (chatgpt, gemini, grok, openai-compatible)
 	src/Tools.js          a run's tools over the project's folder and the server
 	src/Files.js          the files of a folder: globs, Include and Exclude
-	src/View.js           the look (plan Project settings, Step 2): project.json's View in the Desktop, consensus.json's on a Server; GET and PUT /api/view
+	src/model/View.js     the look (plan Project settings, Step 2): project.json's View in the Desktop, consensus.json's on a Server; GET and PUT /api/view
 	public/               the page: index.html, css/, js/ (one controller per pane; roots.js the servers the page shows; settings.js the settings popup; project.js a project's settings; components/view-settings/ the look as a form; llm.js the LLMs and the runs)
 	test/                 node --test; Ui.test.js drives a headless browser through test/support/Cdp.js
 	.plans/               the build plans and the story of this repository

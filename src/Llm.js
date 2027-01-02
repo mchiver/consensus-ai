@@ -11,7 +11,7 @@
 //   Check( Llm ) -> { Ok: true, Result, Models? } | { Ok: false, Error, Models? }
 //   Adapter( Llm ) -> the adapter Loop.Run takes, or null for a kind the Server does not run
 
-const LLMS = require( './Llms.js' );
+const LLMS = require( './model/Llms.js' );
 const OLLAMA = require( './Ollama.js' );
 const ANTHROPIC = require( './Anthropic.js' );
 const OPENAI = require( './OpenAI.js' );

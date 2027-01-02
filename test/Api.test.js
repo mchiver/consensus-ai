@@ -10,8 +10,8 @@ const OS = require( 'os' );
 const PATH = require( 'path' );
 const HTTP = require( 'http' );
 const SERVER = require( '../src/Server.js' );
-const ROLES = require( '../src/Roles.js' );		// plan Rearchitecturation, Step 6: the plan names
-const PARTICIPANTS = require( '../src/Participants.js' );
+const ROLES = require( '../src/model/Roles.js' );		// plan Rearchitecturation, Step 6: the plan names
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 const REPO = require( './support/Repo.js' );
 const SERVICE = require( './support/Service.js' );
 

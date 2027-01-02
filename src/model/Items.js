@@ -27,9 +27,9 @@
 // goes with it and raises none of its own. What else changed with it (its Subplans, the project it left) is
 // handed beside the event's values, for a listener that shows what changed.
 
-const TREE = require( '../Tree.js' );
-const IDS = require( '../Ids.js' );
-const PORT = require( '../ProjectPort.js' );
+const TREE = require( './Tree.js' );
+const IDS = require( './Ids.js' );
+const PORT = require( './ProjectPort.js' );
 const REFUSAL = require( './Refusal.js' );
 
 const PLACES = new WeakMap();	// a place made by Place -> { Project, Parent }

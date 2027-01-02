@@ -14,7 +14,7 @@ const PATH = require( 'path' );
 const SERVER = require( '../src/Server.js' );
 const CDP = require( './support/Cdp.js' );
 const SERVICE = require( './support/Service.js' );	// plan Tool calls only, Step 3: the connections' stand-in service
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const LLM_TOKEN = 'ui-llm-token-0123456789abcdef';
 

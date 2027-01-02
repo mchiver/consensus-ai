@@ -11,8 +11,8 @@ const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
 const SERVER = require( '../src/Server.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
-const REPORT = require( '../src/Report.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
+const REPORT = require( '../src/model/Report.js' );
 
 const TEXT = [
 	'# The reported plan',

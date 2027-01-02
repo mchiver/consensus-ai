@@ -21,7 +21,7 @@
 //             the project's shape (Step 4, the Project switch),
 //   } ) -> text
 
-const TASKS = require( './Tasks.js' );
+const TASKS = require( './model/Tasks.js' );
 
 const READ_HINT = 'Read one with the read_plan tool.';
 

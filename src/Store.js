@@ -39,8 +39,8 @@
 
 const FS = require( 'fs' );
 const PATH = require( 'path' );
-const TREE = require( './Tree.js' );
-const IDS = require( './Ids.js' );
+const TREE = require( './model/Tree.js' );
+const IDS = require( './model/Ids.js' );
 const ATOMIC = require( './Atomic.js' );
 
 const SETTINGS_FILE = 'consensus.json';

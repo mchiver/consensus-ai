@@ -1,1 +1,188 @@
-[]
+[
+	{
+		"Id": "thr-gmi-h4z-p0a",
+		"Anchor": {
+			"Text": "The thirteen files go into src/model/ under the names they have, and what else in src/ uses one requires it from there.",
+			"Prefix": " The model's own rules move in. ",
+			"Suffix": " What is outside is handed in. T"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T02:39:23.277Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T02:41:38.531Z",
+			"Revision": 2,
+			"RevisionId": "rev-xt3-d7f-tbh",
+			"Outcome": "The owner answered A: the thirteen files of the model's own rules move into its folder under their names, and whatever else uses one requires it from there. The text says so already."
+		},
+		"Created": "2027-01-01T21:39:57.423Z",
+		"Replies": [
+			{
+				"Id": "rep-jj5-x1g-dhw",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T21:39:57.423Z",
+				"Text": "**Question.** Thirteen files of rules sit beside the model and are used by it. Do they move into the model's folder?\n\n**Choices.**\n- A. They move in, under their names. Whatever else uses one requires it from the model's folder.\n- B. They stay where they are, and the boundary's test carries a list of the files the model may reach.\n- C. Only the ones nothing else uses move in; the rest stay, listed.\n\n**Weight.** Medium. It is a move of files with no change inside them, and easy to undo, but it touches the first lines of most files of the server and of many tests.\n\n**Detail.** The thirteen are the rules of threads, the finding of a passage, the tree, the roles, who is asking, the switches of interaction, the report, export and import, the ids, the connections' records, the tasks, the look and the instructions: some 5,000 lines. They are what the model is made of, written before there was a folder for it. With A the folder is the whole model and the test is one sentence: nothing reaches out. With B nothing moves, and \"the model\" stays a folder plus a list. The server, the API and the pages' helpers use several of them too (the tree, the roles, who is asking); with A those files reach down into the model, which is the direction the design allows.\n\n**Recommendation.** A. A boundary with thirteen exceptions is not one, and the move changes no line of what the files do.\n\n**This is wrong if:** you see some of these (the report, export and import, the instructions) as applications over the model and not part of it; then those stay out and are handed what they need, which is a larger change than a move."
+			},
+			{
+				"Id": "rep-zkv-qft-nhq",
+				"By": "andre@cube12",
+				"At": "2027-01-02T02:39:23.277Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-qlr-y4b-h18",
+		"Anchor": {
+			"Text": "The folder gets no package.json of its own in this plan.",
+			"Prefix": "what it is handed, in one page. ",
+			"Suffix": " The steps Each step is built, p"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T02:39:46.549Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T02:41:38.568Z",
+			"Revision": 2,
+			"RevisionId": "rev-xt3-d7f-tbh",
+			"Outcome": "The owner answered A: the model stays a folder behind a test, with no package.json and no name until a program outside this repository wants it. The text says so already."
+		},
+		"Created": "2027-01-01T21:39:57.437Z",
+		"Replies": [
+			{
+				"Id": "rep-qkp-vu4-c8u",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T21:39:57.437Z",
+				"Text": "**Question.** Does the model's folder become a package of its own now, with its own package.json, or stay a folder behind a test?\n\n**Choices.**\n- A. A folder behind a test. No package.json, no name, until a program outside this repository wants it.\n- B. A package in this repository: the folder gets a package.json and a name, and Consensus takes it as a dependency of itself.\n- C. A package in a repository of its own, as the BASIC engine is.\n\n**Weight.** Small today, and easy to go from A to B or C later: the boundary is the hard part, and it is built either way.\n\n**Detail.** The plan's name says package, and the first draft had B. What a package adds over a folder is a name, a version and a way for another program to install it. Nothing outside Consensus loads the model today. B adds a second package.json to keep in step and a link in node_modules that the desktop builds have to carry. C adds a publish to every change of the model, while it still changes with every plan.\n\n**Recommendation.** A. It is the same boundary at no running cost, and it leaves the name and the home for the day there is a second user.\n\n**This is wrong if:** you want to start a second program over the model soon (a phone's back end, a server of another kind), in a repository of its own."
+			},
+			{
+				"Id": "rep-rhf-ugb-1rj",
+				"By": "andre@cube12",
+				"At": "2027-01-02T02:39:46.548Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-e26-9ww-mm7",
+		"Anchor": {
+			"Text": "They wait for the BASIC host, which is their first user, in Basic-Script Integration.",
+			"Prefix": "t holds every face to a member. ",
+			"Suffix": " The BASIC host as a user of the"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T02:41:10.871Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T02:41:38.585Z",
+			"Revision": 2,
+			"RevisionId": "rev-xt3-d7f-tbh",
+			"Outcome": "The owner answered A: the description of the model as data and the test that holds every face to a member wait for the BASIC host, in Basic-Script Integration. The text says so already."
+		},
+		"Created": "2027-01-01T21:39:57.453Z",
+		"Replies": [
+			{
+				"Id": "rep-79q-dzq-nj8",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-01T21:39:57.453Z",
+				"Text": "**Question.** Consensus Object Model asks for two things this draft leaves to later: a description of the model as data (every object, member and event), and a test that every member has its face and no face does more. Do they wait?\n\n**Choices.**\n- A. They wait for the BASIC host, in Basic-Script Integration, which is the first thing that needs the description.\n- B. They are built here, as a fourth step.\n\n**Weight.** Medium. Either order works; building it with no user risks the wrong shape.\n\n**Detail.** The members are not written down as data anywhere today; the operations are (name, parameters, events). A description of the model means declaring each object's members once, in a form a program can read. The BASIC host needs exactly that to join `plan.State = \"Finished\"` to `SetState`, and the plugin author's guide would be made from it. The test of the faces needs it too. Built here, it is shaped by guesswork about what the host will ask of it; built with the host, it is shaped by its user. Until then the faces are held to the model by how they are written: each is a few lines that find an object and call a member.\n\n**Recommendation.** A. The description should be designed together with the thing that reads it.\n\n**This is wrong if:** you want the API page and the MCP tools to be made from one description before any BASIC work begins."
+			},
+			{
+				"Id": "rep-2zm-yc6-ft8",
+				"By": "andre@cube12",
+				"At": "2027-01-02T02:41:10.870Z",
+				"Text": "A"
+			}
+		]
+	},
+	{
+		"Id": "thr-5b3-f71-xeg",
+		"Anchor": null,
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:28:28.301Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:30:42.978Z",
+			"Revision": 3,
+			"RevisionId": "rev-gcp-znd-ego",
+			"Outcome": "Step 1 accepted: the thirteen files of the model's own rules are in src/model/, and test/ModelBoundary.test.js holds the boundary with what Step 2 still has to hand in. Two steps remain; the plan stays Working."
+		},
+		"Created": "2027-01-02T03:27:29.321Z",
+		"Replies": [
+			{
+				"Id": "rep-z6e-8tz-ler",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:27:29.321Z",
+				"Text": "**Build log, Step 1: the model's own rules moved in**\n\n**What was built**\n\n- **Thirteen files moved** from `src/` into `src/model/`, each under its name: `Rules.js`, `Anchors.js`, `Tree.js`, `Roles.js`, `Participants.js`, `Interaction.js`, `Report.js`, `ProjectPort.js`, `Ids.js`, `Llms.js`, `Tasks.js`, `View.js`, `Instructions.js`. No line of what they do changed.\n- **The paths that require them** changed in 58 files: the model's own, 12 files of `src/`, the tests, `bin/docs.js`, `bin/smoke.js`, `electron/Proxy.js` and `sidecar/main.js`.\n- **The boundary's test** (`test/ModelBoundary.test.js`, new, 4 tests): the thirteen are in the folder and gone from `src/`; no file of the model requires a file of Consensus outside it; none reads a file of Consensus by its place; and what the test still allows is still used, so an allowance nothing needs fails it.\n- **What the test still allows, for Step 2 to take away:** `Plugins.js`, `PluginGate.js` and `Llm.js`, the two package.json the versions are read from, and `Report.js` and `Instructions.js` finding the stylesheet and the guides by their place.\n- **Where the files are named in words** (the repository's readme.md, and comments in the page's scripts and two tests) the new place is written.\n\n**How it was checked**\n\n- **The boundary's test:** 4 of 4.\n- **Every require in the repository** (`src/`, `src/model/`, `test/`, `bin/`, `electron/`, and the four applications) points at a file that is there: checked by a script, none missing.\n- **All non-browser test files:** 372 of 372, with no assertion changed; only the first lines that require a moved file.\n- **The Desktop's test:** 9 of 9.\n- **Ui:** five runs, and the result moves with how busy the machine is, not with the code. Two runs of this build failed the same six tests (41, 42, 43, 47, 48, 49), each a wait of ten seconds after a click. A clean copy of the last commit failed the same six. Two later runs of this build, on a quieter machine: 49 of 49, then 48 of 49 (test 43, the known one). Test 41 run alone passed.\n- **Not run:** the smoke, InteractionUi, LivePreview, ClerkSmoke and the three plugin pages' tests.\n\n**Departures,** each a thread of its own:\n\n- \"A file that moves keeps its name and its contents; only the paths that require it change.\"\n\n**A finding, reported and not acted on**\n\n- **The browser tests click by place.** A click measures where the button is and then presses there. When the page is still settling, the press can land beside the button, nothing happens, and the wait that follows runs out. Every one of the six failures is the wait after such a click. This is the likely cause and is not proven.\n- **A mistake of mine during the build:** checking that every file loads, I loaded , which started a Server over the owner's own settings folder for about two minutes. It was stopped; the address file it left was removed; the settings and the accounts were not written.\n\n**Structure**\n\n- **The folder:** `src/model/` is 28 files and 11,712 lines; the rest of `src/` is 12,263. The largest in the model are `ProjectPort.js` (1,031), `Project.js` (889), `Model.js` (786), `Report.js` (725) and `Thread.js` (724).\n- **Written more than once:** nothing new.\n- **Where a component could be cut out:** `Report.js` and `Instructions.js` are the two of the thirteen that reach for files of Consensus (a stylesheet, the guides); Step 2 hands those in. `Participants.js` reads the machine's name from the system.\n\n**To look at**\n\n- The tree of `src/`: whether the thirteen read as the model's to you now that they sit beside the objects.\n\n**Model:** Claude Fable 5.2"
+			},
+			{
+				"Id": "rep-803-bjb-p02",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:27:34.922Z",
+				"Text": "A correction to the log above: a file name fell out of one sentence. The file I loaded by mistake was `bin/consensus.js`."
+			}
+		]
+	},
+	{
+		"Id": "thr-okn-tl0-h40",
+		"Anchor": {
+			"Text": "A file that moves keeps its name and its contents; only paths change: those that require it, and until Step 2 the three by which the report finds its stylesheet and the instructions the guides.",
+			"Prefix": "nd window. Decided by the agent ",
+			"Suffix": " The model's tests stay in test/"
+		},
+		"Detached": false,
+		"Status": "resolved",
+		"Reopened": false,
+		"Resolved": {
+			"By": "andre@cube12",
+			"At": "2027-01-02T03:28:13.894Z"
+		},
+		"Applied": {
+			"By": "andre@cube12",
+			"Service": "Claude-CLI",
+			"At": "2027-01-02T03:30:42.958Z",
+			"Revision": 3,
+			"RevisionId": "rev-gcp-znd-ego",
+			"Outcome": "Three paths inside Report.js and Instructions.js changed with the move, by which they find the stylesheet and the guides; Step 2 takes them away."
+		},
+		"Created": "2027-01-02T03:27:29.356Z",
+		"Replies": [
+			{
+				"Id": "rep-jhh-a2e-46h",
+				"By": "andre@cube12",
+				"Service": "Claude-CLI",
+				"At": "2027-01-02T03:27:29.356Z",
+				"Text": "**Departure: three paths inside two of the moved files changed**\n\n**The plan says:** a file that moves keeps its name and its contents; only the paths that require it change.\n\n**What was built:** that, and three lines more. `Report.js` finds its stylesheet and `Instructions.js` finds the two guides by their place beside the file, so each of those paths is one folder longer.\n\n**Why:** without it the report has no styles and the instructions no guide. Step 2 hands both to the model, and the lines go.\n\n**The passage should read:** A file that moves keeps its name and its contents; only paths change: those that require it, and until Step 2 the three by which the report finds its stylesheet and the instructions the guides."
+			}
+		]
+	}
+]

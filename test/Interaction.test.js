@@ -8,7 +8,7 @@ const ASSERT = require( 'node:assert/strict' );
 const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
-const INTERACTION = require( '../src/Interaction.js' );
+const INTERACTION = require( '../src/model/Interaction.js' );
 const SERVER = require( '../src/Server.js' );
 
 
@@ -183,7 +183,7 @@ TEST( 'a plan\'s Personality through the API: the defaults when read, changed at
 // Step 2: how an agent is told.
 
 const PACKAGE = require( '../src/Package.js' );
-const TASKS = require( '../src/Tasks.js' );
+const TASKS = require( '../src/model/Tasks.js' );
 
 
 TEST( 'the switches are told with the project in every edition: GET /api/projects answers them filled, with their text', async function ()

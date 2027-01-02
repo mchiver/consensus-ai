@@ -2,11 +2,11 @@
 	"Id": "pln-tk0-bkl-ahk",
 	"Title": "The Model as a Package",
 	"Kind": "plan",
-	"State": "Draft",
+	"State": "Working",
 	"Created": "2026-12-31T03:48:58.776Z",
-	"Updated": "2026-12-31T03:48:58.797Z",
-	"Revision": 1,
-	"Head": "rev-c24-hk2-8ri",
+	"Updated": "2027-01-02T03:30:42.951Z",
+	"Revision": 3,
+	"Head": "rev-gcp-znd-ego",
 	"Personality": {
 		"Discretion": "partner",
 		"Pushback": "haste"

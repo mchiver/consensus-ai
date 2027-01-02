@@ -2,50 +2,63 @@
 
 ## Purpose
 
-Step 5 of Consensus Object Model: the model is a folder of its own that needs nothing above it, and a program can load it and be Consensus with no server and no window. Everything else Consensus has becomes a program over it.
+Step 4 of Consensus Object Model: the model is a folder of its own that needs nothing above it, and a program can load it and be Consensus with no server and no window.
+
+## Where this stands today
+
+The Model's Objects is built: what Consensus does is read in `src/model/`, and every one of the 78 operations is a face over it. The ports are set aside, so the model is handed the store, the runs and the rest as they are, and this plan does not change that.
+
+- **The model reaches outside its folder for sixteen files of `src/`.**
+  - Thirteen are rules of the model that were never moved in, some 5,000 lines: the rules of threads (`Rules.js`), the finding of a passage (`Anchors.js`), the tree (`Tree.js`), the roles (`Roles.js`), who is asking (`Participants.js`), the switches of interaction (`Interaction.js`), the report (`Report.js`), export and import (`ProjectPort.js`), the ids (`Ids.js`), the connections' records (`Llms.js`), the tasks (`Tasks.js`), the look (`View.js`) and the instructions (`Instructions.js`).
+  - Three are things outside the model that it reads a list or a default from: the plugins' moments and names (`Plugins.js`), the kinds of question a plugin asks (`PluginGate.js`), and what asks a connection's service (`Llm.js`), used when the model is handed none.
+- **It reads two versions itself,** Consensus's and the engine's, from their package.json.
+- **One file makes a model:** `src/Operations.js`, which requires three files of the folder to do it. The API, the MCP server and a run's tools reach the model through the faces of `Operations.js` and know nothing of its inside.
+- **Two checks are left over from before the objects:** the API's check of a route's role and the one the MCP server is handed. Every operation checks in the model now, and neither is reached for one. The header of `Operations.js` still describes the file as it was.
 
 ## What is built
 
-**The boundary.** `src/model/` asks for nothing outside itself but its ports. A test reads its files and fails when one reaches upward: no server, no route, no page, no BASIC.
+**The boundary.** No file of `src/model/` requires a file of Consensus outside the folder. A test reads the folder and fails when one does.
 
-**The way in.** One call opens the model with its stores, its runner and its clock, and answers the application object. A session is taken as a person. The names are settled here; Consensus Object Model shows them unsettled.
+- The model's own rules move in. The thirteen files go into `src/model/` under the names they have, and what else in `src/` uses one requires it from there.
+- What is outside is handed in. The model asks the plugins it is handed for their moments and their rule of names, and the gate it is handed for its kinds of question. It is always handed what asks a connection's service, and the two versions.
+- Two of the thirteen read a file of Consensus by its place: the report its stylesheet, and the instructions the guide. The model is handed both.
 
-**The programs over it.** Each is rewritten as a user of the way in, and loses whatever it knew of the inside:
+**The way in.** One file, `src/model/index.js`, is what a program requires: it answers what makes a model, the refusal and the names of the events. `Operations.js` requires that one file.
 
-- the API, a face for each member;
-- the MCP server;
-- the tools of a run;
-- the host of the BASIC plugins;
-- the Sidecar and the Server, which open the model and put faces on it.
+**The leftovers go.** The two checks that are no longer reached are removed, and the header of `Operations.js` says what the file is today: the faces.
 
-**A server with no window,** as an example a person can run: the model and the API, some twenty lines.
+**A program of twenty lines,** as a test and as the example in the folder's Readme: it opens a store, makes a model, takes a session as a person, reads a plan, sets its state and hears the event, with no server and no window. It requires the way in and the store and nothing else of Consensus.
 
-**The package.** The folder with its own package.json, its own tests and its own Readme, which Consensus takes as a dependency of itself. Whether and when it is published is the owner's.
+**The folder's Readme:** what the model is, how it is made and what it is handed, in one page.
 
-**The description.** One page made from the model: every object, member and event, from which the API page, the MCP tools and the plugin author's guide take what they say.
+The folder gets no package.json of its own in this plan.
 
 ## The steps
 
-1. The boundary's test, and whatever still reaches upward moved out.
-2. The way in, and the Server and the Sidecar opened through it.
-3. The API, MCP and a run's tools as users of the way in.
-4. The BASIC host as a user of the way in.
-5. The example of a server with no window.
-6. The package, and the description made from the model.
+Each step is built, posted and accepted by itself.
+
+1. **The model's own rules moved in,** and the boundary's test, which still allows the three outside files.
+2. **What is outside handed in;** the boundary's test allows nothing; the way in; the leftovers removed.
+3. **The program of twenty lines** and the folder's Readme.
 
 ## How it is tested
 
 - **The boundary,** by the test that reads the folder.
-- **The model alone:** its whole battery runs from inside the package, with nothing of Consensus around it.
-- **The example:** started by a test and asked a question through its API.
-- **Nothing else moved:** the tests that reach Consensus through its API pass unchanged.
+- **The model alone:** the program of twenty lines is run by a test.
+- **Nothing else moved:** every test Consensus has passes unchanged, but for the paths of the files that moved.
 
 ## What this plan leaves out
 
-- A phone application, a second window, a database store. This step is what makes them possible, and each is a plan of its own.
-- Publishing. The owner publishes.
+- The ports. The store, the runner and the working copy are handed to the model as they are; The Model's Ports is set aside.
+- The description of the model as data, and the test that holds every face to a member. They wait for the BASIC host, which is their first user, in Basic-Script Integration.
+- The BASIC host as a user of the model. It is Basic-Script Integration.
+- A server with no window. `bin/consensus.js` is one already.
+- Publishing, and a phone application or a second window.
 
 ## Decided by the agent
 
-- The package stays in this repository, as a folder, until the owner decides otherwise.
-- The package's name is settled in this plan and not before.
+- A file that moves keeps its name and its contents; only paths change: those that require it, and until Step 2 the three by which the report finds its stylesheet and the instructions the guides.
+- The model's tests stay in `test/`, with the others.
+- What makes a model keeps the name and the arguments it has today, with the versions added.
+- No operation is renamed, added or removed, and no answer changes.
+- The model may require node's own modules and `marked`, which finding a passage and the report use today.

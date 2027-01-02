@@ -40,8 +40,8 @@
 //     Did                       minted, revoked
 //     Revoke()                  async: as above
 
-const TREE = require( '../Tree.js' );
-const ROLES = require( '../Roles.js' );
+const TREE = require( './Tree.js' );
+const ROLES = require( './Roles.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

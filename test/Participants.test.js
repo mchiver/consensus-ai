@@ -6,7 +6,7 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 
 

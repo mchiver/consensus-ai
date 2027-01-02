@@ -18,7 +18,7 @@
 //   USAGE: the usage line
 
 const SERVER = require( './Server.js' );
-const PARTICIPANTS = require( './Participants.js' );
+const PARTICIPANTS = require( './model/Participants.js' );
 const SIDECAR = require( './Sidecar.js' );
 
 const USAGE = 'usage: consensus [serve | <path> | --project <folder> | mcp <folder>] [--config <folder>] [--port <port>] [--scope none|local|public] [--headless]';

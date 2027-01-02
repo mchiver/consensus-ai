@@ -4,6 +4,36 @@ Every change to the project, newest first: a plan's build, work with no plan, a 
 
 Until 2026-12-04 this document held only work that belonged to no plan; the owner then asked for everything to go here, so that the Readme stays a description of what is true today.
 
+## 2027-01-01: The Model as a Package, Step 1 accepted
+
+- **What and where:** the owner resolved the build log and its one departure; the departure is applied to the plan's text. The Readme is updated: 61 test files, 449 tests, the thirteen files named as the model's, the plan Working with Step 1 built.
+- **How it was checked:** the plan's threads read back applied and none detached.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: The Model as a Package, Step 1 built: the model's own rules moved in
+
+- **What and where:** thirteen files of rules moved from `src/` into `src/model/` with no change to what they do; the paths that require them changed in 58 files; `test/ModelBoundary.test.js` holds the boundary. The build log and one departure are on the plan. Not committed.
+- **How it was checked:** the boundary's test, a check of every require, and the tests as the build log gives them.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: Consensus Object Model updated, The Model as a Package rewritten
+
+- **What and where:** Consensus Object Model now says where it stands (the form and the events built, the ports set aside, the boundary open) and has four steps, the last being the package. The Model as a Package is rewritten against the code as it is, without the ports: the model's own rules moved into its folder, what is outside handed in, one way in, a program of twenty lines; three steps. Three questions are open as threads on it. Nothing is built.
+- **How it was checked:** what the model requires from outside its folder was counted in `src/model/`; the threads read back anchored and none of the parent's detached.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: The Model's Ports set aside
+
+- **What and where:** on the owner's word the plan is no longer a Subplan of Consensus Object Model: it is moved into the Drafts folder and stays a Draft, with its four open threads, to revisit some day. Only its store for a project serves "files today, a database later"; the rest served other goals. The Readme says so.
+- **How it was checked:** the tree read back with the plan in Drafts.
+- **Model:** Claude Fable 5.2
+
+## 2027-01-01: The Model's Ports drafted
+
+- **What and where:** the plan The Model's Ports is rewritten against the code as it stands after The Model's Objects: the store's port call by call in two halves, three stores, the runner's port, the working copy's, the clock and the ids, and seven steps. Four questions are open as threads on it. Nothing is built.
+- **How it was checked:** the calls were counted in `src/Store.js` and in `src/model/`; the threads read back anchored.
+- **Model:** Claude Fable 5.2
+
 ## 2027-01-01: The Model's Objects, Step 7 accepted: the Server's own
 
 - **What and where:** the owner resolved the build log and its four departures; each is applied to the plan's text (what of the Server's own is asked of the session; the eight faces that call the accounts and the connections themselves; the one assertion changed; what the Server's own is handed). The Readme is updated: 60 test files, 445 tests, `src/Operations.js` at 2,102 lines, all seven objects built and every operation a face. The plan has no step left; its state is the owner's to set.

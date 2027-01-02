@@ -49,8 +49,8 @@
 // A property holds what was so when the object was made; an object is frozen. A member that will not do what was
 // asked throws a Refusal (Refusal.js). Who may, by role, is asked of the session (Session.May).
 
-const ROLES = require( '../Roles.js' );
-const TASKS = require( '../Tasks.js' );
+const ROLES = require( './Roles.js' );
+const TASKS = require( './Tasks.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

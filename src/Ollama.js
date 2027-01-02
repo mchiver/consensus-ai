@@ -10,7 +10,7 @@
 //     -> { Answer, Rounds, Usage: { Prompt, Answer } }: Loop.Run with this adapter
 //   Render( Entries ) -> markdown: Loop.Render
 
-const LLMS = require( './Llms.js' );
+const LLMS = require( './model/Llms.js' );
 const LOOP = require( './Loop.js' );
 
 

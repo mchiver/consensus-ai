@@ -27,7 +27,7 @@
 //     to RESULT_LIMIT), the answer under its own heading; what the run's Output holds.
 //   A refusal, a timeout, an abort or the rounds running out throws an Error whose message says which.
 
-const LLMS = require( './Llms.js' );
+const LLMS = require( './model/Llms.js' );
 
 const ANSWER_NUDGE = 'You have used every round you had. Answer now, in words, with no tool call.';
 const RESULT_KEPT = 50000;

@@ -19,8 +19,8 @@ const FS = require( 'fs' );
 const PARTICIPANTS = require( './Participants.js' );
 const TASKS = require( './Tasks.js' );
 
-const GUIDE_PATH = PATH.join( __dirname, '..', '.guides', 'build-with-consensus.md' );
-const SIDECAR_GUIDE_PATH = PATH.join( __dirname, '..', '.guides', 'build-with-sidecar.md' );
+const GUIDE_PATH = PATH.join( __dirname, '..', '..', '.guides', 'build-with-consensus.md' );
+const SIDECAR_GUIDE_PATH = PATH.join( __dirname, '..', '..', '.guides', 'build-with-sidecar.md' );
 
 
 //---------------------------------------------------------------------

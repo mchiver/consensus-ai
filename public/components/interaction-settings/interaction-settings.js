@@ -4,7 +4,7 @@
 // Departure threads, Structure report and Change log, each a checkbox with one line saying what it does. A switch is
 // saved as it is changed, through PUT /api/interaction, into the project's own project.json; nothing waits for the
 // popup's Save. The switches, their labels and their lines come from GET /api/interaction's Shape
-// (src/Interaction.js), so a new switch shows here with no change to this component.
+// (src/model/Interaction.js), so a new switch shows here with no change to this component.
 //
 // Interface:
 //   <interaction-settings project="..."></interaction-settings>

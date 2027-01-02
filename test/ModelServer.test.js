@@ -11,9 +11,9 @@ const ASSERT = require( 'node:assert/strict' );
 const WORLD = require( './support/Model.js' );
 const MODEL = require( '../src/model/Model.js' );
 const USERS = require( '../src/Users.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
-const LLMS = require( '../src/Llms.js' );
-const VIEW = require( '../src/View.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
+const LLMS = require( '../src/model/Llms.js' );
+const VIEW = require( '../src/model/View.js' );
 
 const refuses = WORLD.Refuses;
 

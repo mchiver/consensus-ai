@@ -36,8 +36,8 @@
 const FS = require( 'fs' );
 const PATH = require( 'path' );
 const ATOMIC = require( './Atomic.js' );
-const IDS = require( './Ids.js' );
-const LLMS = require( './Llms.js' );
+const IDS = require( './model/Ids.js' );
+const LLMS = require( './model/Llms.js' );
 const LLM = require( './Llm.js' );
 const LOOP = require( './Loop.js' );
 const TOOLS = require( './Tools.js' );

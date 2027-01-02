@@ -14,7 +14,7 @@ const HTTP = require( 'http' );
 const PAGE = require( '../electron/Page.js' );
 const PROXY = require( '../electron/Proxy.js' );
 const APP = require( '../electron/App.js' );
-const INSTRUCTIONS = require( '../src/Instructions.js' );
+const INSTRUCTIONS = require( '../src/model/Instructions.js' );
 
 
 // A stand-in Server: it records every request (method, path, the Authorization and X-Consensus-Service headers, the

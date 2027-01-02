@@ -27,13 +27,13 @@
 
 const FS = require( 'fs' );
 const PACKAGE = require( './Package.js' );
-const LLMS = require( './Llms.js' );
-const TASKS = require( './Tasks.js' );
+const LLMS = require( './model/Llms.js' );
+const TASKS = require( './model/Tasks.js' );
 const TOOLS = require( './Tools.js' );
-const RULES = require( './Rules.js' );
-const PARTICIPANTS = require( './Participants.js' );
-const TREE = require( './Tree.js' );
-const INTERACTION = require( './Interaction.js' );
+const RULES = require( './model/Rules.js' );
+const PARTICIPANTS = require( './model/Participants.js' );
+const TREE = require( './model/Tree.js' );
+const INTERACTION = require( './model/Interaction.js' );
 
 const SHAPE_RUNS = 20;		// the runs the Project switch packages (Step 4)
 

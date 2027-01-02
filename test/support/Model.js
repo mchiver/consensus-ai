@@ -16,7 +16,7 @@ const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
 const STORE = require( '../../src/Store.js' );
-const PARTICIPANTS = require( '../../src/Participants.js' );
+const PARTICIPANTS = require( '../../src/model/Participants.js' );
 const MODEL = require( '../../src/model/Model.js' );
 const REFUSAL = require( '../../src/model/Refusal.js' );
 

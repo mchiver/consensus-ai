@@ -35,8 +35,8 @@
 // folder as it is after the act. A member that will not do what was asked throws a Refusal. Who may, by role, is
 // asked of the session at the start of each act.
 
-const TREE = require( '../Tree.js' );
-const IDS = require( '../Ids.js' );
+const TREE = require( './Tree.js' );
+const IDS = require( './Ids.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

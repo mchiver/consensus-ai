@@ -12,7 +12,7 @@ const OS = require( 'os' );
 const PATH = require( 'path' );
 const SERVER = require( '../src/Server.js' );
 const CDP = require( './support/Cdp.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const WRITER = 'Sub Plan_StateChanged(Plan, FromState, ToState, By)\n    Files.Write "states.txt", Plan.Title & " is " & ToState\nEnd Sub';
 

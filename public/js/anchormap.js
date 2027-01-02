@@ -1,5 +1,5 @@
 // AnchorMap - the visible text of a markdown source, as the server renders it, with the source span of every
-// character (plan UI Components, Step 3). The server (src/Anchors.js) finds a thread's passage in the plain text of
+// character (plan UI Components, Step 3). The server (src/model/Anchors.js) finds a thread's passage in the plain text of
 // marked's HTML: the tags gone (block tags as breaks), entities decoded, whitespace collapsed, the whole trimmed.
 // Build walks the Lezer markdown tree of the source instead, keeps the text of the content nodes, skips the syntax,
 // decodes the same entities and the backslash escapes, and collapses the same way, so that when its Plain equals the

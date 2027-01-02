@@ -12,7 +12,7 @@
 // nothing; nothing else depends on it.
 // The look (plan Project settings, Step 2): the shared keys of the look (the margins, the highlight, the editor, the
 // preview and Source mode, show-updated, the hidden panes, the widths) are not kept here: they are the View the
-// window's server answers in /api/me (the project's in the Desktop, the Server's on a Server; src/View.js), handed in
+// window's server answers in /api/me (the project's in the Desktop, the Server's on a Server; src/model/View.js), handed in
 // with SetView, read from it and written back through the save SetView was given when the page may change it (the
 // Administrator and the Managers on a Server), else kept for this page alone. Until it comes they read as the
 // fallback; when it comes the page hears a "consensus-view" event on window and takes the look again.

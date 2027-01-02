@@ -5,9 +5,9 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const TASKS = require( '../src/Tasks.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
-const LLMS = require( '../src/Llms.js' );
+const TASKS = require( '../src/model/Tasks.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
+const LLMS = require( '../src/model/Llms.js' );
 
 
 TEST( 'a task is filled with an id, every switch (Project and Box off) and a level; the shipped set is Answer, Enhance, Work, Explain and Session', function ()

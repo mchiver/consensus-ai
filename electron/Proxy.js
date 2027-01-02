@@ -15,7 +15,7 @@
 //   Make( { Upstream, Token, About, Guide? } ) -> an Express router for Page.Serve( { Proxy } )
 //     Upstream()   -> { Name, Url } the Server the window's calls go to now, or null (503 "no Server open in this window")
 //     Token()      -> the person's session token, or null (electron/App.js Tokens)
-//     About()      -> { Edition, Project?, Others? } for the composed instructions (src/Instructions.js Local): the
+//     About()      -> { Edition, Project?, Others? } for the composed instructions (src/model/Instructions.js Local): the
 //                     edition's name, the window's project { Id, Name } when it has one, the Desktop's other Servers' names
 //     Guide        the guide's path; the common one, .guides/build-with-consensus.md, when none
 //   NO_UPSTREAM, SIGN_IN   the two sentences the proxy answers on its own
@@ -24,8 +24,8 @@ const EXPRESS = require( 'express' );
 const PAGE = require( './Page.js' );
 const MCP = require( '../src/Mcp.js' );
 const OPERATIONS = require( '../src/Operations.js' );
-const INSTRUCTIONS = require( '../src/Instructions.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const INSTRUCTIONS = require( '../src/model/Instructions.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const BODY_LIMIT = '20mb';
 const NO_UPSTREAM = 'no Server open in this window';

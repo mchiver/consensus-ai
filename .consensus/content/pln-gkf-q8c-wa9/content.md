@@ -28,12 +28,12 @@ To specify the object model of Consensus: its objects, each with properties to r
 
 Nearer than it looks. `src/Operations.js` defines every operation once, and the API, the MCP server and the run's tools are faces of that one definition. The window goes through the API. The operations touch no file themselves: they are handed a store.
 
-What is missing:
+What was missing when this plan was written, and where each stands:
 
-- **The form.** The authority is 78 procedures in one file of 4,100 lines, not objects with members.
-- **The events.** The three moments are written into single operations. Nothing raises an event for every change.
-- **The port.** The store that is handed in is shaped like folders: a project is a path on a disk. Accounts, runs and the answers given to plugins keep files of their own beside it.
-- **The boundary.** Nothing stops the core from reaching upward. It is one folder of source with the server in it.
+- **The form.** Built, in The Model's Objects. The authority was 78 procedures in one file; it is the objects of `src/model/` now, and every operation is a face of a few lines over a member.
+- **The events.** Built, in The Model's Events. Every operation that changes something raises its before and its after.
+- **The port.** Set aside; see Getting there. The store that is handed in is shaped like folders, and accounts, runs and the answers given to plugins keep files of their own beside it.
+- **The boundary.** Open, in The Model as a Package. The model still reaches outside its folder for rules that were never moved in.
 
 ## Getting there
 
@@ -44,8 +44,11 @@ The steps:
 1. This plan: the model on paper, every operation described as a member of an object.
 2. One gate: every operation passes one place that raises the model's events.
 3. The operations' insides move into the objects, one object at a time, Thread first. Each operation shrinks to a face that finds the object and calls the member. The tests, which reach Consensus through its API, do not change and prove that nothing else did.
-4. The ports are drawn: first the store's, what the model asks of a store, with the files as its first store; then the runner's, the working copy's and the clock's.
-5. The model is a folder of its own that needs nothing above it, and can be given out as a package.
+4. The model is a folder of its own that needs nothing above it, and can be given out as a package.
+
+Steps 1 to 3 are done. Step 4 is the Subplan The Model as a Package.
+
+**Set aside: the ports.** Drawing the ports (the store's, then the runner's, the working copy's and the clock's) was a step of its own before the last. The owner set it aside on 2027-01-01: what was wanted of it was a store beside the files, such as a database, and nothing needs one yet; the rest served other aims. The model is handed the store, the runner and the rest as they are today. The design is kept in the draft The Model's Ports, which is no longer a Subplan of this plan, to revisit some day. Where this plan speaks of ports, in The model is the core, The store's port and Where the model ends, it says what they would be and not what is built.
 
 ## How the model is tested
 
@@ -54,12 +57,14 @@ The model is the core of the product, so it is tested as one: by itself, with no
 - **Every member.** What it does, what it answers, and what it leaves in the store. One test at least for each member of each table.
 - **Every refusal.** Each rule is tested from both sides: the person who may, and each kind of person who may not, with the sentence the refusal gives.
 - **Every event.** That it is raised, with what it is handed; that a before refuses and leaves nothing changed; that an after sees the change; that a fault in a listener is told and does not break the act.
-- **Every store.** One battery of tests is written against the store's port and run against each store there is. A store that passes it can be put under the model. A store kept in memory is the first beside the files: it makes the model's own tests fast, and it proves the port needs no disk.
+- **Every store.** One battery of tests is written against the store's port and run against each store there is. A store that passes it can be put under the model. A store kept in memory is the first beside the files: it makes the model's own tests fast, and it proves the port needs no disk. This waits with the port.
 - **Every face.** Each member has its face in the API and in MCP, and no face does anything a member does not. The tests Consensus has today, which reach it through the API, stay as they are and hold the outside still while the inside moves.
 - **Two at once.** Writes that arrive together on one plan come out in order and whole.
 - **With each step.** No step of Getting there is done until its tests are. A member moved into an object arrives with its tests.
 
 ## The store's port
+
+Set aside; see Getting there. This section is the design, kept for the day a second store is wanted.
 
 What the model asks of whatever keeps things. The model touches no file and no database: it calls the port.
 
@@ -499,7 +504,7 @@ Decided by the owner in the plan Basic-Script Integration, and taken as given he
 
 ## What is still to be written
 
-- The store's port call by call, with what each is handed and answers. It is written in the Subplan that draws the port, from the calls the store has today.
+- The store's port call by call, with what each is handed and answers. It is drafted in The Model's Ports, which is set aside.
 - The names of the core as a program uses it.
 - Any more members that need one kind of machine, as they are found.
 
@@ -507,7 +512,7 @@ Decided by the owner in the plan Basic-Script Integration, and taken as given he
 
 - Interface elements, forms, tools for LLM runs and the rest of what a plugin can be. They are the plan Basic-Script Integration.
 - Building it. Once the model is settled, each step of Getting there is a Subplan of this plan.
-- A second store. The port makes a database possible; writing one comes after the port.
+- The ports, and a second store. Both are set aside with The Model's Ports.
 
 ## Decided by the agent
 

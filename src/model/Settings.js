@@ -40,12 +40,12 @@
 //     Did                       changed
 //     Update( Fields )          async: as WriteLook
 
-const PARTICIPANTS = require( '../Participants.js' );
-const LLMS = require( '../Llms.js' );
-const TASKS = require( '../Tasks.js' );
-const ROLES = require( '../Roles.js' );
-const VIEW = require( '../View.js' );
-const INSTRUCTIONS = require( '../Instructions.js' );
+const PARTICIPANTS = require( './Participants.js' );
+const LLMS = require( './Llms.js' );
+const TASKS = require( './Tasks.js' );
+const ROLES = require( './Roles.js' );
+const VIEW = require( './View.js' );
+const INSTRUCTIONS = require( './Instructions.js' );
 const REFUSAL = require( './Refusal.js' );
 
 const SETTINGS_HOST_LINE = 'The settings are managed by the Server';		// plan Rearchitecturation, Step 4

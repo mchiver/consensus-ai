@@ -6,7 +6,7 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const RULES = require( '../src/Rules.js' );
+const RULES = require( '../src/model/Rules.js' );
 
 // The speakers the rules run over: the server's owner, its LLM connection, and the people and services seen.
 const PARTICIPANTS = [

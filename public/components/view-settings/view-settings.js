@@ -4,7 +4,7 @@
 // selects, the hidden panes, Source and show-updated as checkboxes, the pane widths as whole pixels (empty: the page's
 // own). Shown in the Desktop's project settings (the project's View) and in a Server's settings (the Server's View);
 // the popup that holds it saves it through PUT /api/view. The fields, their choices and defaults come from GET
-// /api/view's Shape (src/View.js).
+// /api/view's Shape (src/model/View.js).
 //
 // Interface:
 //   <view-settings form="..." shape="..."></view-settings>

@@ -25,7 +25,7 @@
 //     Did                       what the act that answered it did: created, changed, deleted
 //     Update( Fields ), Delete(), Check( Fields? )   async: as above
 
-const LLMS = require( '../Llms.js' );
+const LLMS = require( './Llms.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

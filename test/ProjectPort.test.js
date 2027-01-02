@@ -9,9 +9,9 @@ const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
 const SERVER = require( '../src/Server.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
-const PORT = require( '../src/ProjectPort.js' );
-const IDS = require( '../src/Ids.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
+const PORT = require( '../src/model/ProjectPort.js' );
+const IDS = require( '../src/model/Ids.js' );
 
 let folders = [];
 let origin = null;

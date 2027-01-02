@@ -34,8 +34,8 @@
 //   Answer( Status, Body, Type? )        an answer with its own status, or a text with a content type (the reports)
 //   IsRefusal( error ), IsAnswer( value )
 
-const PARTICIPANTS = require( './Participants.js' );
-const ROLES = require( './Roles.js' );
+const PARTICIPANTS = require( './model/Participants.js' );
+const ROLES = require( './model/Roles.js' );
 const LLM = require( './Llm.js' );
 const MODEL = require( './model/Model.js' );
 const MODEL_EVENTS = require( './model/Events.js' );

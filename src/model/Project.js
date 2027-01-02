@@ -70,13 +70,13 @@
 // project as it is after the act. A member that will not do what was asked throws a Refusal (Refusal.js). Who may,
 // by role, is asked of the session (Session.May) at the start of each act.
 
-const PORT = require( '../ProjectPort.js' );
-const TREE = require( '../Tree.js' );
-const ROLES = require( '../Roles.js' );
-const LLMS = require( '../Llms.js' );
+const PORT = require( './ProjectPort.js' );
+const TREE = require( './Tree.js' );
+const ROLES = require( './Roles.js' );
+const LLMS = require( './Llms.js' );
 const PLUGINS = require( '../Plugins.js' );
-const INTERACTION = require( '../Interaction.js' );
-const PARTICIPANTS = require( '../Participants.js' );
+const INTERACTION = require( './Interaction.js' );
+const PARTICIPANTS = require( './Participants.js' );
 const REFUSAL = require( './Refusal.js' );
 const COLLECTION = require( './Collection.js' );
 

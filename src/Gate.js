@@ -19,7 +19,7 @@
 //   state = { Open, Tier, Public, Administrator, Reason }
 
 const LICENSE = require( './License.js' );
-const ROLES = require( './Roles.js' );
+const ROLES = require( './model/Roles.js' );
 
 const MODES = [ 'window', 'headless' ];
 

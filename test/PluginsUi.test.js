@@ -11,7 +11,7 @@ const OS = require( 'os' );
 const PATH = require( 'path' );
 const SERVER = require( '../src/Server.js' );
 const CDP = require( './support/Cdp.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const GUARD = 'Function Plan_BeforeStateChange(Plan, FromState, ToState, By)\n    If Plan.Contested > 0 Then Plan_BeforeStateChange = "Settle the contested threads first."\nEnd Function\nSub Thread_WaitingOnPerson(Plan, Thread, Person)\nEnd Sub';
 

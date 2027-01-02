@@ -4,8 +4,8 @@
 	"Context": "ctx-263-g6x-2oh",
 	"ContextFolder": "fld-vi6-61j-kzx",
 	"Created": "2026-10-12T16:22:34.882Z",
-	"Updated": "2027-01-01T07:04:06.258Z",
-	"Version": 215,
+	"Updated": "2027-01-02T02:42:38.453Z",
+	"Version": 228,
 	"Items": [
 		{
 			"Kind": "folder",
@@ -108,13 +108,13 @@
 						},
 						{
 							"Kind": "plan",
-							"Id": "pln-h4j-ial-frp"
-						},
-						{
-							"Kind": "plan",
 							"Id": "pln-tk0-bkl-ahk"
 						}
 					]
+				},
+				{
+					"Kind": "plan",
+					"Id": "pln-h4j-ial-frp"
 				}
 			]
 		},
@@ -505,7 +505,7 @@
 	],
 	"Commands": [],
 	"View": {
-		"ThreadsWidth": 827,
+		"ThreadsWidth": 375,
 		"Highlight": "open",
 		"SidebarWidth": 434,
 		"ShowUpdated": false,

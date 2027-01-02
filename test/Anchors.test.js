@@ -5,7 +5,7 @@
 
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
-const ANCHORS = require( '../src/Anchors.js' );
+const ANCHORS = require( '../src/model/Anchors.js' );
 
 const MARKDOWN = [
 	'# The title',

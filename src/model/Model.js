@@ -58,12 +58,12 @@
 //   Threads, Plans, Folders, Items, Projects, Trash, Runs, Plugins, Users, Llms, Settings   what the faces need of each object: View and the rest
 //   CONTEXT_KEPT, PARENT_REFUSED   two sentences of refusal that more than one object says
 
-const RULES = require( '../Rules.js' );
-const ANCHORS = require( '../Anchors.js' );
-const PARTICIPANTS = require( '../Participants.js' );
-const TREE = require( '../Tree.js' );
-const ROLES = require( '../Roles.js' );
-const INTERACTION = require( '../Interaction.js' );
+const RULES = require( './Rules.js' );
+const ANCHORS = require( './Anchors.js' );
+const PARTICIPANTS = require( './Participants.js' );
+const TREE = require( './Tree.js' );
+const ROLES = require( './Roles.js' );
+const INTERACTION = require( './Interaction.js' );
 const MODEL_EVENTS = require( './Events.js' );
 const REFUSAL = require( './Refusal.js' );
 const THREAD = require( './Thread.js' );

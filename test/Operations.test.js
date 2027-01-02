@@ -7,7 +7,7 @@
 const TEST = require( 'node:test' );
 const ASSERT = require( 'node:assert/strict' );
 const OPERATIONS = require( '../src/Operations.js' );
-const ROLES = require( '../src/Roles.js' );
+const ROLES = require( '../src/model/Roles.js' );
 
 // The routes of the API as they were before the move, each the operation that serves it now.
 const ROUTES = [

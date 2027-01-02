@@ -8,10 +8,10 @@ const ASSERT = require( 'node:assert/strict' );
 const FS = require( 'fs' );
 const OS = require( 'os' );
 const PATH = require( 'path' );
-const IDS = require( '../src/Ids.js' );
+const IDS = require( '../src/model/Ids.js' );
 const STORE = require( '../src/Store.js' );
 const SERVER = require( '../src/Server.js' );
-const PARTICIPANTS = require( '../src/Participants.js' );
+const PARTICIPANTS = require( '../src/model/Participants.js' );
 
 const GLOBAL = /^[a-z]{3}-[0-9a-z]{3}-[0-9a-z]{3}-[0-9a-z]{3}$/;
 

@@ -36,7 +36,7 @@ const FS = require( 'fs' );
 const PATH = require( 'path' );
 const ATOMIC = require( './Atomic.js' );
 const CLERK = require( './Clerk.js' );
-const ROLES = require( './Roles.js' );
+const ROLES = require( './model/Roles.js' );
 
 const CACHE_DAYS = 14;
 const DAY = 24 * 60 * 60 * 1000;
